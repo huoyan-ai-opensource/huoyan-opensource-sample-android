@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_entry_details_title">留样资料</string>
+    <string name="sample_entry_dish">菜品</string>
+    <string name="sample_entry_choose_dish">请选择菜品</string>
+    <string name="sample_entry_stall">档口</string>
+    <string name="sample_entry_meal">餐次</string>
+    <string name="sample_entry_chef">厨师</string>
+    <string name="sample_entry_operator">留样人</string>
+    <string name="sample_entry_unset">未设置</string>
+    <string name="sample_entry_lunch">午餐</string>
+    <string name="sample_entry_retry">重新识别</string>
+    <string name="sample_entry_confirm">确认留样</string>
+    <string name="sample_entry_wait_weight">请在秤上放置留样，放稳后自动识别</string>
+    <string name="sample_entry_weight">留样克数</string>
+    <string name="sample_entry_recognized_image">本次留样识别图片</string>
+    <string name="sample_dish_picker_title">选择菜品</string>
+    <string name="sample_dish_picker_close">关闭选择</string>
+    <string name="sample_dish_picker_search">搜索菜品名称 / 档口 / 拼音首字母</string>
+    <string name="sample_dish_picker_clear">清空</string>
+    <string name="sample_dish_picker_loading">正在读取菜品…</string>
+    <string name="sample_dish_picker_load_failed">菜品读取失败，点击重试</string>
+    <string name="sample_dish_picker_count">%1$d 道菜品</string>
+    <string name="sample_dish_picker_empty">没有匹配的菜品</string>
+    <string name="sample_dish_picker_no_selection">尚未选择菜品</string>
+    <string name="sample_dish_picker_selected">已选择：%1$s</string>
+    <string name="sample_dish_picker_confirm">确认选择</string>
+    <string name="sample_dish_picker_all">全部</string>
+    <string name="sample_dish_picker_no_stall">未分档</string>
+    <string name="sample_dish_picker_category_count">%1$s\n%2$d 道</string>
+    <string name="sample_dish_picker_stall">档口：%1$s</string>
+</resources>

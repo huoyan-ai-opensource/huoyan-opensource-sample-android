@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_print_working">Printing</string>
+    <string name="sample_print_wait">Waiting for the printer result…</string>
+    <string name="sample_print_sent">Print data sent</string>
+    <string name="sample_print_sent_hint">Check that the label came out. Close to view the saved record; use Reprint in records if needed.</string>
+    <string name="sample_print_failed">Printing did not complete</string>
+    <string name="sample_print_unknown">Print result unconfirmed</string>
+    <string name="sample_print_failure_hint">The sample record is saved. Check the printer and output, then reprint from records if needed.</string>
+    <string name="sample_print_close">Close</string>
+    <string name="sample_print_reprint">Reprint</string>
+    <string name="sample_auto_print_title">Print automatically after confirmation</string>
+    <string name="sample_auto_print_hint">Automatically print a label when a sample is confirmed</string>
+    <string name="sample_printer_test_stall">Test stall</string>
+    <string name="sample_printer_test_chef">Test chef</string>
+    <string name="sample_printer_test_dish">Test dish</string>
+    <string name="sample_printer_test_operator">Test operator</string>
+</resources>

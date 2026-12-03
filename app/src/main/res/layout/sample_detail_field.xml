@@ -1,0 +1,33 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/dp_5">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="top">
+
+        <TextView
+            android:id="@+id/detailFieldLabel"
+            style="@style/ReceiptText"
+            android:layout_width="@dimen/dp_56"
+            android:textSize="@dimen/sp_7"
+            android:textColor="#637187"
+            android:paddingTop="@dimen/dp_1" />
+
+        <TextView
+            android:id="@+id/detailFieldValue"
+            style="@style/ReceiptText"
+            android:layout_width="@dimen/dp_0"
+            android:layout_weight="1"
+            android:textSize="@dimen/sp_8" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_0_5"
+        android:layout_marginTop="@dimen/dp_5"
+        android:background="#E7EBF1" />
+</LinearLayout>

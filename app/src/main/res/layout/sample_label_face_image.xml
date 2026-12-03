@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/labelFaceEvidenceCard"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:visibility="gone">
+
+    <TextView
+        style="@style/SampleDetailTitle"
+        android:text="@string/sample_face_evidence_title" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_0"
+        android:layout_weight="1">
+
+        <ImageView
+            android:id="@+id/labelFaceEvidenceImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/receipt_control_surface"
+            android:clickable="true"
+            android:contentDescription="@string/sample_face_evidence_view"
+            android:focusable="true"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <include layout="@layout/sample_face_evidence_empty" />
+    </FrameLayout>
+</LinearLayout>

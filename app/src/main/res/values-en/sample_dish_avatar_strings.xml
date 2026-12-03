@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_dish_avatar">Dish learning image</string>
+    <string name="sample_dish_avatar_default">Default dish image</string>
+</resources>

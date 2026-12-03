@@ -1,0 +1,3 @@
+<resources>
+    <dimen name="sample_preview_height">@dimen/dp_100</dimen>
+</resources>

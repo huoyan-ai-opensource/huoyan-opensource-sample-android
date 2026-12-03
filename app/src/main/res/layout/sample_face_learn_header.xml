@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dp_32"
+    android:background="#FFFFFF">
+
+    <TextView
+        android:id="@+id/navTitle"
+        style="@style/PageNavigationTitle"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/dp_80"
+        android:text="@string/sample_face_learning_title" />
+
+    <TextView
+        android:id="@+id/faceClose"
+        style="@style/ReceiptNavigationAction"
+        android:layout_width="@dimen/dp_70"
+        android:layout_height="@dimen/dp_24"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="@dimen/dp_8"
+        android:drawableStart="@drawable/land_icon_arrow_left"
+        android:paddingHorizontal="@dimen/dp_5"
+        android:text="@string/sample_face_learning_return" />
+
+    <TextView
+        android:id="@+id/faceSwitch"
+        style="@style/ReceiptNavigationAction"
+        android:layout_width="@dimen/dp_70"
+        android:layout_height="@dimen/dp_24"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="@dimen/dp_8"
+        android:text="@string/sample_face_switch_camera" />
+</FrameLayout>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_records_title">Sample records</string>
+    <string name="sample_records_search">Dish / staff / stall / barcode</string>
+    <string name="sample_records_columns">Sample details / Time</string>
+    <string name="sample_records_start">Start sampling</string>
+    <string name="sample_records_date">Sample date</string>
+    <string name="sample_records_all_dates">All dates</string>
+    <string name="sample_records_today">Today only</string>
+    <string name="sample_records_empty">No sample records</string>
+    <string name="sample_records_no_match">No matching records. Adjust the search or date filter.</string>
+    <string name="sample_records_count">%1$d records · Up to 500 shown</string>
+    <string name="sample_records_info">%1$s / %2$s / Staff: %3$s\n%4$s</string>
+    <string name="sample_records_details">Details</string>
+    <string name="sample_records_label_title">Sample details</string>
+    <string name="sample_records_details_title">Sample details</string>
+    <string name="sample_records_home">Home</string>
+    <string name="sample_records_loading_label">Loading sample details</string>
+    <string name="sample_records_dish">Dish</string>
+    <string name="sample_records_weight">Sample weight</string>
+    <string name="sample_records_stall">Stall</string>
+    <string name="sample_records_meal">Meal</string>
+    <string name="sample_records_chef">Chef</string>
+    <string name="sample_records_operator">Sample staff</string>
+    <string name="sample_records_time">Sample time</string>
+    <string name="sample_records_barcode">Barcode</string>
+</resources>

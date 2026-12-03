@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<cc.huoyan.sample.common.ui.FormScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/labelImageCard"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/land_card"
+    android:fillViewport="true">
+
+    <LinearLayout style="@style/SampleDetailCard">
+
+        <TextView
+            android:id="@+id/labelEvidence"
+            style="@style/SampleDetailTitle"
+            android:text="@string/sample_evidence_title" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dp_180"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/labelEvidenceImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/receipt_control_surface"
+                android:clickable="true"
+                android:contentDescription="@string/sample_evidence_view"
+                android:focusable="true"
+                android:scaleType="fitCenter"
+                android:visibility="gone" />
+
+            <include layout="@layout/sample_evidence_empty" />
+        </FrameLayout>
+
+        <include
+            layout="@layout/sample_label_face_image"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dp_200"
+            android:layout_marginTop="@dimen/dp_8" />
+    </LinearLayout>
+</cc.huoyan.sample.common.ui.FormScrollView>

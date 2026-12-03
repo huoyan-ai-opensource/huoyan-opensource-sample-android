@@ -1,0 +1,128 @@
+plugins { id 'com.android.library' }
+
+def clientVersion = '2.0.0'
+def guideNames = ['README.md', 'README.en.md', 'INTEGRATION_GUIDE.md', 'INTEGRATION_GUIDE.en.md']
+
+android {
+    namespace 'cc.huoyan.sample.sdk.client'
+    compileSdk 33
+    // 留样人脸 AIDL 保留原服务描述符；生成的客户端类型使用独立包名。
+    buildToolsVersion '34.0.0'
+    defaultConfig { minSdk 24 }
+    buildFeatures {
+        aidl true
+        buildConfig false
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation libs.gson
+    implementation libs.java.websocket
+    implementation libs.fastjson
+    implementation libs.okhttp3
+    implementation libs.kotlin.stdlib.jdk8
+    compileOnly 'androidx.annotation:annotation:1.2.0'
+    testImplementation libs.junit
+}
+
+tasks.withType(Test).configureEach {
+    def scratch = rootProject.file(providers.gradleProperty('testArtifactsDir')
+            .getOrElse(layout.buildDirectory.dir('tmp/client-tests').get().asFile.absolutePath))
+    systemProperty 'java.io.tmpdir', scratch.absolutePath
+    doFirst { scratch.mkdirs() }
+}
+
+def verifySdkBoundary = tasks.register('verifySdkBoundary') {
+    def sources = fileTree('src/main/java') { include '**/*.java' }
+    inputs.files(sources)
+    doLast {
+        sources.each { source ->
+            def text = source.getText('UTF-8')
+            if (text =~ /import\s+(android\.app\.Activity|android\.widget\.|androidx\.fragment\.)/ ||
+                    text =~ /import\s+[^;]*\.R;/ ||
+                    text.contains('cc.huoyan.sample.SampleApplication') ||
+                    text.contains('cc.huoyan.receipt.sdk.client')) {
+                throw new GradleException("留样客户端不得依赖宿主业务、页面或旧收菜客户端：${source}")
+            }
+        }
+    }
+}
+
+def clientJar = tasks.register('clientJar', Jar) {
+    dependsOn 'compileReleaseJavaWithJavac', verifySdkBoundary
+    archiveFileName = "huoyan-sample-client-${clientVersion}.jar"
+    destinationDirectory = layout.buildDirectory.dir('outputs/jar')
+    from layout.buildDirectory.dir('intermediates/javac/release/classes')
+    from 'src/main/resources'
+    from('consumer-rules.pro') {
+        into 'META-INF/proguard'
+        filter(org.apache.tools.ant.filters.FixCrLfFilter,
+                eol: org.apache.tools.ant.filters.FixCrLfFilter.CrLf.newInstance('lf'))
+    }
+    manifest { attributes 'Implementation-Version': clientVersion, 'Implementation-Title': 'HuoYan Sample Client' }
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('packageReleaseJar') { dependsOn clientJar }
+
+tasks.register('updateAppSdkJar', Copy) {
+    group = 'distribution'
+    description = '从留样客户端源码打包并更新 App 使用的唯一通信 JAR。'
+    from clientJar
+    into rootProject.file('app/src/main/libs')
+}
+
+tasks.register('verifyAppSdkJar') {
+    dependsOn clientJar
+    inputs.file(clientJar.flatMap { it.archiveFile })
+    inputs.file(rootProject.file("app/src/main/libs/huoyan-sample-client-${clientVersion}.jar"))
+    doLast {
+        def built = clientJar.get().archiveFile.get().asFile
+        def used = rootProject.file("app/src/main/libs/huoyan-sample-client-${clientVersion}.jar")
+        if (!used.isFile() || !Arrays.equals(built.bytes, used.bytes))
+            throw new GradleException('App 使用的留样客户端 JAR 与源码不一致，请执行 :huoyanSampleClient:updateAppSdkJar。')
+        def obsolete = ['huoyan-sdk-client-2.0.0.jar', 'huoyan-receipt-client-2.1.0.jar']
+                .findAll { rootProject.file("app/src/main/libs/${it}").exists() }
+        if (!obsolete.isEmpty())
+            throw new GradleException("App 仍包含旧通信 JAR，请删除：${obsolete.join(', ')}")
+    }
+}
+
+def compileExample = tasks.register('compileExample', JavaCompile) {
+    dependsOn clientJar
+    source fileTree('samples') { include '**/*.java' }
+    classpath = files(clientJar.flatMap { it.archiveFile }) + files(android.bootClasspath)
+    destinationDirectory = layout.buildDirectory.dir('example-classes')
+    sourceCompatibility = '11'
+    targetCompatibility = '11'
+    options.encoding = 'UTF-8'
+}
+
+tasks.register('clientDistribution', Zip) {
+    dependsOn compileExample, 'testReleaseUnitTest'
+    archiveFileName = "huoyan-sample-client-${clientVersion}.zip"
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    from(clientJar) { into 'libs' }
+    from(configurations.releaseRuntimeClasspath) { into 'libs'; include '*.jar' }
+    from guideNames
+    from 'consumer-rules.pro', 'SOURCE_ORIGINS.md'
+    from(rootProject.file('LICENSE'), rootProject.file('THIRD_PARTY_NOTICES.md'))
+    from(rootProject.file('docs/licenses')) { into 'docs/licenses' }
+    from('samples') { into 'samples' }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    inputs.files(guideNames.collect { file(it) })
+    doFirst {
+        guideNames.each { name ->
+            def guide = file(name)
+            if (!guide.isFile() || guide.length() == 0)
+                throw new GradleException("缺少留样客户端接入说明：${name}")
+        }
+    }
+}

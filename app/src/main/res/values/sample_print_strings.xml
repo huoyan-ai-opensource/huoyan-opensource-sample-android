@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_print_working">正在打印</string>
+    <string name="sample_print_wait">正在等待打印回报，请稍候…</string>
+    <string name="sample_print_sent">打印数据已发送</string>
+    <string name="sample_print_sent_hint">请核对标签出纸。关闭后可查看留样详情，需要补打时在记录中操作。</string>
+    <string name="sample_print_failed">打印未完成</string>
+    <string name="sample_print_unknown">打印结果未确认</string>
+    <string name="sample_print_failure_hint">留样记录已保存。请核对设备和出纸，处理后可在记录中补打。</string>
+    <string name="sample_print_close">关闭</string>
+    <string name="sample_print_reprint">补打</string>
+    <string name="sample_auto_print_title">确认留样后自动打印</string>
+    <string name="sample_auto_print_hint">开启后，确认留样时自动打印标签</string>
+    <string name="sample_printer_test_stall">测试档口</string>
+    <string name="sample_printer_test_chef">测试厨师</string>
+    <string name="sample_printer_test_dish">测试菜品</string>
+    <string name="sample_printer_test_operator">测试留样人</string>
+</resources>

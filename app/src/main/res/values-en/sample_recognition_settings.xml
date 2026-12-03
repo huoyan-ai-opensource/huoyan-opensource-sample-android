@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_recognition_settings_face">Consecutive face matches</string>
+    <string name="sample_recognition_settings_sample">Consecutive sample matches</string>
+    <string name="sample_recognition_settings_count">%1$d times</string>
+</resources>

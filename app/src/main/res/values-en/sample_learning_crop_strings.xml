@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_learning_crop_capture">Learning dish crops</string>
+    <string name="sample_learning_crop_frame_missing">No current frame. Check the camera.</string>
+    <string name="sample_learning_crop_session_changed">Camera or SDK changed. Capture again.</string>
+    <string name="sample_learning_crop_no_material">No dish detected. Adjust and capture again.</string>
+    <string name="sample_learning_crop_success">Saved %1$d dish crops</string>
+    <string name="sample_learning_crop_stopped">Confirmed %1$d/%2$d. Stopped; check samples.</string>
+</resources>

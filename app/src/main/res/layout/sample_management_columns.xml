@@ -1,0 +1,24 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/dp_26"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="@dimen/dp_16"
+    android:background="@drawable/land_table_header">
+
+    <TextView
+        android:id="@+id/managementColumnTitle"
+        style="@style/ReceiptText"
+        android:layout_width="@dimen/dp_0"
+        android:layout_weight="1"
+        android:layout_marginEnd="@dimen/dp_8"
+        android:text="@string/sample_ui_xml_name_details"
+        android:textSize="@dimen/sp_7_5"
+        android:textColor="#637187" />
+
+    <TextView
+        style="@style/ReceiptText"
+        android:layout_width="@dimen/dp_112"
+        android:text="@string/goods_columns_actions"
+        android:textSize="@dimen/sp_7_5"
+        android:textColor="#637187" />
+</LinearLayout>

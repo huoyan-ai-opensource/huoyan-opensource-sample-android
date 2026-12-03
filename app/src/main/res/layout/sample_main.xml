@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F2F4F8"
+    android:orientation="vertical">
+
+    <include layout="@layout/land_page_navigation" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_0"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/dp_8">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/land_card"
+                android:orientation="vertical"
+                android:padding="@dimen/dp_8">
+
+                <FrameLayout
+                    android:id="@+id/previewViewport"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/sample_preview_height">
+
+                    <cc.huoyan.sample.common.ui.RoundMaskFrameLayout
+                        android:id="@+id/previewCard"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_gravity="center"
+                        android:background="#FFFFFF"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:radiusSize="@dimen/receipt_corner_control">
+
+                        <cc.huoyan.sample.device.camera.AutoFitTextureView
+                            android:id="@+id/samplePreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <ImageView
+                            android:id="@+id/sampleFrozenImage"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="@string/sample_entry_recognized_image"
+                            android:scaleType="fitCenter"
+                            android:visibility="gone" />
+
+                        <cc.huoyan.sample.ui.LearningBoundsView
+                            android:id="@+id/recognizeBoxes"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+                    </cc.huoyan.sample.common.ui.RoundMaskFrameLayout>
+                </FrameLayout>
+
+                <include layout="@layout/sample_entry_status" />
+            </LinearLayout>
+
+            <include
+                layout="@layout/sample_entry_details"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/dp_8" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

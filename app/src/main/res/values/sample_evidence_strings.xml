@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_evidence_title">本次留样识别照片</string>
+    <string name="sample_evidence_view">查看本次识别照片</string>
+    <string name="sample_evidence_empty">暂无留样图片</string>
+    <string name="sample_evidence_loading">正在读取识别照片…</string>
+    <string name="sample_evidence_unavailable">图片暂无法查看</string>
+    <string name="sample_evidence_retry_hint">请重新加载图片</string>
+    <string name="sample_evidence_retry">重新加载</string>
+    <string name="sample_evidence_close">关闭</string>
+    <string name="sample_face_evidence_title">本次人脸识别图片</string>
+    <string name="sample_face_evidence_view">查看本次人脸识别图片</string>
+</resources>

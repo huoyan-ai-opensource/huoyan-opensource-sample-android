@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_face_learning_title">人脸学习</string>
+    <string name="sample_face_learning_return">人员管理</string>
+    <string name="sample_face_learning_current">当前人员</string>
+    <string name="sample_face_learning_capture">拍照学习</string>
+    <string name="sample_face_learning_forget">遗忘人脸</string>
+    <string name="sample_face_learning_hint">请保持一张清晰人脸，调整角度采集样本</string>
+    <string name="sample_face_learning_empty">暂无人脸样本</string>
+    <string name="sample_face_learning_empty_hint">请正对镜头，点击“拍照学习”录入人脸</string>
+    <string name="sample_face_learning_unavailable">暂时无法读取样本</string>
+    <string name="sample_face_learning_retry_hint">正在自动重试，也可点击重新核对</string>
+</resources>

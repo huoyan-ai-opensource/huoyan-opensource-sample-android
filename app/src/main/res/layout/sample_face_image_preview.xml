@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/receipt_dialog_surface"
+    android:orientation="vertical"
+    android:padding="@dimen/dp_12">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_0"
+        android:layout_weight="1">
+
+        <ImageView
+            android:id="@+id/faceImagePreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/sample_face_sample_preview"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/faceImageStatus"
+            style="@style/ReceiptText"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:padding="@dimen/dp_8"
+            android:text="@string/sample_face_working"
+            android:textColor="#637187"
+            android:textSize="@dimen/sp_8" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/faceImageClose"
+        style="@style/ReceiptAction.Secondary"
+        android:layout_marginTop="@dimen/dp_8"
+        android:layout_marginBottom="@dimen/dp_0"
+        android:text="@string/sample_face_close" />
+</LinearLayout>

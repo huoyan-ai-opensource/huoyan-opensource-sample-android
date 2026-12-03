@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_face_identify_title">Identify sampling staff</string>
+    <string name="sample_face_switch_camera">Switch camera</string>
+    <string name="sample_face_camera_name">Camera: %1$s</string>
+    <string name="sample_face_camera_missing">No camera. Switch camera or check camera settings.</string>
+    <string name="sample_face_camera_permission">Allow camera permission to use face recognition.</string>
+    <string name="sample_face_position">Face the camera. Only one person should be visible.</string>
+    <string name="sample_face_clear_position">Keep one clear face in view</string>
+    <string name="sample_face_stalled">Camera frames stopped. Check the device.</string>
+    <string name="sample_face_not_matched">No enrolled staff matched. Add face samples in staff management.</string>
+    <string name="sample_face_inactive">This staff member is inactive or belongs to another face database.</string>
+    <string name="sample_face_staff_failed">Could not read staff details. Identify again.</string>
+    <string name="sample_face_progress">Confirming %1$d / %2$d</string>
+    <string name="sample_face_service_failed">Face service unavailable. Check SDK face capabilities, license and models.</string>
+    <string name="sample_face_session_changed">Camera or SDK connection changed. Identify again.</string>
+    <string name="sample_face_close">Close</string>
+    <string name="sample_face_capture">Learn photo</string>
+    <string name="sample_face_samples_title">Face samples</string>
+    <string name="sample_face_samples_loading">Loading samples…</string>
+    <string name="sample_face_samples_failed">Could not load samples. Tap to check again.</string>
+    <string name="sample_face_samples_count">%1$d learned samples</string>
+    <string name="sample_face_samples_clear">Clear samples</string>
+    <string name="sample_face_samples_clear_confirm">Delete all face samples for this staff member from the current SDK?</string>
+    <string name="sample_face_sample_delete">Delete sample</string>
+    <string name="sample_face_sample_delete_confirm">Delete this face sample?</string>
+    <string name="sample_face_sample_description">Face sample %1$d</string>
+    <string name="sample_face_image_missing">Image unavailable</string>
+    <string name="sample_face_learned">Face sample saved</string>
+    <string name="sample_face_working">Working, please wait…</string>
+    <string name="sample_face_write_unknown">Result unconfirmed. Check the samples before trying again.</string>
+    <string name="sample_face_retry">Identify again</string>
+    <string name="sample_face_avatar">Staff portrait</string>
+    <string name="sample_face_builtin_camera">Built-in camera · %1$s</string>
+    <string name="sample_face_usb_camera">USB camera · %1$s</string>
+    <string name="sample_face_sample_preview">Face sample preview</string>
+    <string name="sample_face_confirm">Confirm</string>
+    <string name="sample_face_cancel">Cancel</string>
+</resources>

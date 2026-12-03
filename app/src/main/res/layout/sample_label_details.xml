@@ -1,0 +1,45 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/labelDetailsContent"
+    style="@style/SampleDetailCard">
+
+    <TextView
+        style="@style/SampleDetailTitle"
+        android:text="@string/sample_records_details_title" />
+
+    <include
+        android:id="@+id/labelDish"
+        layout="@layout/sample_detail_field" />
+
+    <include
+        android:id="@+id/labelGrams"
+        layout="@layout/sample_detail_field" />
+
+    <include
+        android:id="@+id/labelStall"
+        layout="@layout/sample_detail_field" />
+
+    <include
+        android:id="@+id/labelMeal"
+        layout="@layout/sample_detail_field" />
+
+    <include
+        android:id="@+id/labelChef"
+        layout="@layout/sample_detail_field" />
+
+    <include
+        android:id="@+id/labelOperator"
+        layout="@layout/sample_detail_field" />
+
+    <include
+        android:id="@+id/labelOperatorSource"
+        layout="@layout/sample_detail_field" />
+
+    <include
+        android:id="@+id/labelTime"
+        layout="@layout/sample_detail_field" />
+
+    <include
+        android:id="@+id/labelBarcode"
+        layout="@layout/sample_detail_field" />
+
+</LinearLayout>

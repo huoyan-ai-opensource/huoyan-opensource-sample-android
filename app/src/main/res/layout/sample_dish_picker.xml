@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/receipt_dialog_surface"
+    android:clipToOutline="true"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical"
+    android:padding="@dimen/dp_12">
+
+    <LinearLayout
+        android:id="@+id/materialPickerHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/materialPickerTitle"
+            style="@style/ReceiptText"
+            android:layout_width="@dimen/dp_0"
+            android:layout_weight="1"
+            android:text="@string/sample_dish_picker_title"
+            android:textSize="@dimen/sp_12"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/materialPickerClose"
+            style="@style/ReceiptAction.Secondary"
+            android:layout_width="@dimen/dp_24"
+            android:layout_marginBottom="@dimen/dp_0"
+            android:contentDescription="@string/sample_dish_picker_close"
+            android:minHeight="@dimen/dp_24"
+            android:text="×"
+            android:textSize="@dimen/sp_12" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/materialPickerSearchRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp_10"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/materialPickerSearch"
+            style="@style/ReceiptLineDialogField"
+            android:layout_width="@dimen/dp_0"
+            android:layout_height="@dimen/dp_24"
+            android:layout_marginBottom="@dimen/dp_0"
+            android:layout_weight="1"
+            android:contentDescription="@string/sample_dish_picker_search"
+            android:hint="@string/sample_dish_picker_search"
+            android:imeOptions="actionSearch|flagNoExtractUi"
+            android:inputType="text"
+            android:paddingHorizontal="@dimen/dp_6"
+            android:selectAllOnFocus="false"
+            android:textSize="@dimen/sp_8" />
+
+        <TextView
+            android:id="@+id/materialPickerClear"
+            style="@style/ReceiptAction.Secondary"
+            android:layout_width="@dimen/dp_40"
+            android:layout_marginStart="@dimen/dp_6"
+            android:layout_marginBottom="@dimen/dp_0"
+            android:minHeight="@dimen/dp_24"
+            android:text="@string/sample_dish_picker_clear"
+            android:textSize="@dimen/sp_8" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/materialPickerCount"
+        style="@style/ReceiptText"
+        android:layout_marginTop="@dimen/dp_8"
+        android:layout_marginBottom="@dimen/dp_6"
+        android:text="@string/sample_dish_picker_loading"
+        android:textColor="#637187"
+        android:textSize="@dimen/sp_7" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_0"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/materialPickerCategories"
+            android:layout_width="@dimen/dp_44"
+            android:layout_height="match_parent"
+            android:background="@drawable/land_field"
+            android:padding="@dimen/dp_4"
+            android:scrollbars="vertical" />
+
+        <FrameLayout
+            android:layout_width="@dimen/dp_0"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/dp_8"
+            android:layout_weight="1">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/materialPickerItems"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:scrollbars="vertical" />
+
+            <TextView
+                android:id="@+id/materialPickerEmpty"
+                style="@style/ReceiptText"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="@string/sample_dish_picker_empty"
+                android:textColor="#637187"
+                android:textSize="@dimen/sp_8"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/materialPickerFooter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp_10"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/materialPickerSelected"
+            style="@style/ReceiptText"
+            android:layout_width="@dimen/dp_0"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:text="@string/sample_dish_picker_no_selection"
+            android:textSize="@dimen/sp_8" />
+
+        <TextView
+            android:id="@+id/materialPickerConfirm"
+            style="@style/ReceiptAction.Primary"
+            android:layout_width="@dimen/dp_72"
+            android:layout_marginStart="@dimen/dp_8"
+            android:layout_marginBottom="@dimen/dp_0"
+            android:enabled="false"
+            android:minHeight="@dimen/dp_24"
+            android:text="@string/sample_dish_picker_confirm"
+            android:textSize="@dimen/sp_8" />
+    </LinearLayout>
+</LinearLayout>

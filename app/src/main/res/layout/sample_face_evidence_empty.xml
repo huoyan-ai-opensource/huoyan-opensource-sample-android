@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/labelFaceEvidenceEmpty"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/dp_16">
+
+    <FrameLayout
+        android:id="@+id/labelFaceEvidenceEmptyIcon"
+        android:layout_width="@dimen/dp_44"
+        android:layout_height="@dimen/dp_44"
+        android:background="@drawable/receipt_learning_empty_icon_bg"
+        android:importantForAccessibility="no"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="@dimen/dp_24"
+            android:layout_height="@dimen/dp_24"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/sample_face_learning_icon" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/labelFaceEvidenceStatus"
+        style="@style/ReceiptText"
+        android:layout_width="wrap_content"
+        android:layout_marginTop="@dimen/dp_8"
+        android:gravity="center"
+        android:text="@string/sample_evidence_loading"
+        android:textColor="#293A51"
+        android:textSize="@dimen/sp_9"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/labelFaceEvidenceRetry"
+        style="@style/ReceiptAction.Secondary"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/dp_24"
+        android:layout_marginTop="@dimen/dp_8"
+        android:layout_marginBottom="@dimen/dp_0"
+        android:minWidth="@dimen/dp_56"
+        android:paddingHorizontal="@dimen/dp_8"
+        android:text="@string/sample_evidence_retry"
+        android:visibility="gone" />
+</LinearLayout>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/receipt_dialog_surface"
+    android:clipToOutline="true"
+    android:orientation="vertical"
+    android:padding="@dimen/dp_8">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/faceTitle"
+            style="@style/ReceiptText"
+            android:layout_width="@dimen/dp_0"
+            android:layout_weight="1"
+            android:textSize="@dimen/sp_10"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/faceSwitch"
+            style="@style/ReceiptAction.Secondary"
+            android:layout_width="wrap_content"
+            android:layout_marginStart="@dimen/dp_6"
+            android:layout_marginBottom="@dimen/dp_0"
+            android:text="@string/sample_face_switch_camera" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/faceCameraName"
+        style="@style/ReceiptText"
+        android:layout_marginTop="@dimen/dp_4"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textColor="#6E7C90"
+        android:textSize="@dimen/sp_7" />
+
+    <include
+        layout="@layout/sample_face_body"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_0"
+        android:layout_marginVertical="@dimen/dp_6"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/faceStatus"
+        style="@style/ReceiptText"
+        android:minHeight="@dimen/dp_20"
+        android:layout_marginBottom="@dimen/dp_6"
+        android:gravity="center_vertical"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:textSize="@dimen/sp_8"
+        android:textColor="#6E7C90" />
+
+    <LinearLayout
+        android:id="@+id/faceActions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/faceClose"
+            style="@style/ReceiptLineDialogAction"
+            android:text="@string/sample_face_close" />
+
+        <TextView
+            android:id="@+id/faceShutter"
+            style="@style/ReceiptLineDialogAction"
+            android:layout_marginStart="@dimen/dp_6"
+            android:alpha="0.4"
+            android:background="@drawable/btn_main_bg"
+            android:enabled="false"
+            android:text="@string/sample_face_capture"
+            android:textColor="@color/white" />
+    </LinearLayout>
+</LinearLayout>

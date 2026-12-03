@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/receipt_dialog_surface"
+    android:orientation="vertical"
+    android:padding="@dimen/dp_16">
+
+    <TextView
+        android:id="@+id/printTitle"
+        style="@style/ReceiptText"
+        android:text="@string/sample_print_working"
+        android:textSize="@dimen/sp_12"
+        android:textStyle="bold" />
+
+    <ProgressBar
+        android:id="@+id/printProgress"
+        android:layout_width="@dimen/dp_24"
+        android:layout_height="@dimen/dp_24"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="@dimen/dp_12" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_100"
+        android:layout_marginTop="@dimen/dp_12"
+        android:fillViewport="true">
+
+        <TextView
+            android:id="@+id/printMessage"
+            style="@style/ReceiptText"
+            android:text="@string/sample_print_wait"
+            android:textIsSelectable="true"
+            android:textSize="@dimen/sp_9" />
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/printClose"
+        style="@style/ReceiptAction.Secondary"
+        android:layout_width="@dimen/dp_88"
+        android:layout_gravity="end"
+        android:layout_marginTop="@dimen/dp_16"
+        android:layout_marginBottom="@dimen/dp_0"
+        android:enabled="false"
+        android:text="@string/sample_print_close" />
+</LinearLayout>

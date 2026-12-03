@@ -1,0 +1,207 @@
+package cc.huoyan.sample.ui;
+
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.view.View;
+import android.widget.CompoundButton;
+import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+import cc.huoyan.sample.R;
+import cc.huoyan.sample.data.SPManager;
+import cc.huoyan.sample.device.camera.AutoFitTextureView;
+import cc.huoyan.sample.device.camera.CameraController;
+import cc.huoyan.sample.device.camera.CameraDeviceInfo;
+import cc.huoyan.sample.device.camera.CameraSize;
+
+/**
+ * 双相机角色共用一个预览所有者，切换角色及离开页面时先释放上一会话。
+ */
+final class CameraSettingsPanel {
+    interface Chooser {
+        void choose(String title, List<String> labels, List<String> ids, Consumer<String> selected);
+    }
+
+    private final ScreenActivity host;
+    private final Chooser chooser;
+    private final SPManager preferences = SPManager.getInstance();
+    private final CameraController camera = CameraController.getInstance();
+    private final AutoFitTextureView preview;
+    private final String listenerId = "settings-" + UUID.randomUUID();
+    private String role;
+    private long generation;
+
+    CameraSettingsPanel(ScreenActivity host, Chooser chooser, String role) {
+        cc.huoyan.sample.device.DevicePreferences.migrateCamera();
+        this.host = host;
+        this.chooser = chooser;
+        this.role = role;
+        preview = host.findViewById(R.id.settingsTexture);
+        preview.setFitInside(true);
+        host.findViewById(R.id.settingsRoles).setVisibility(View.VISIBLE);
+        host.findViewById(R.id.settingsMirrorRow).setVisibility(View.VISIBLE);
+        UiKit.bindAction(host.findViewById(R.id.settingsMaterialRole), host.getString(R.string.sample_ui_material_camera), () -> selectRole("material"));
+        UiKit.bindAction(host.findViewById(R.id.settingsFaceRole), host.getString(R.string.sample_ui_face_camera), () -> selectRole("face"));
+        UiKit.bindAction(host.findViewById(R.id.settingsSecondary), host.getString(R.string.sample_ui_camera_reopen), this::start);
+        UiKit.bindAction(host.findViewById(R.id.settingsSave), host.getString(R.string.button_save_config), () -> host.success(host.getString(R.string.sample_ui_camera_saved)));
+        configure();
+    }
+
+    String role() {
+        return role;
+    }
+
+    private void selectRole(String value) {
+        if (role.equals(value)) return;
+        stop();
+        role = value;
+        configure();
+        start();
+    }
+
+    private void configure() {
+        boolean material = "material".equals(role);
+        host.findViewById(R.id.settingsMaterialRole).setBackgroundResource(material ? R.drawable.land_primary : R.drawable.land_soft);
+        host.findViewById(R.id.settingsFaceRole).setBackgroundResource(material ? R.drawable.land_soft : R.drawable.land_primary);
+        ((TextView) host.findViewById(R.id.settingsMaterialRole)).setTextColor(material ? 0xFFFFFFFF : 0xFF3F3EED);
+        ((TextView) host.findViewById(R.id.settingsFaceRole)).setTextColor(material ? 0xFF3F3EED : 0xFFFFFFFF);
+        ((TextView) host.findViewById(R.id.settingsPreviewTitle)).setText(material ? R.string.sample_ui_material_camera_preview : R.string.sample_ui_face_camera_preview);
+        ((TextView) host.findViewById(R.id.settingsConfigHint)).setText(material
+                ? R.string.sample_material_camera_hint : R.string.sample_face_camera_hint);
+        String type = preferences.getString(role + "_camera_type", CameraController.UVC);
+        String id = preferences.getString(role + "_camera_id", "");
+        row(R.id.settingsType, host.getString(R.string.settings_camera_type), host.getString(CameraController.CAMERA2.equals(type) ? R.string.sample_ui_system_camera : R.string.camera_type_uvc), () ->
+                chooser.choose(host.getString(R.string.settings_camera_type), Arrays.asList(host.getString(R.string.camera_type_uvc), host.getString(R.string.sample_ui_system_camera)), Arrays.asList(CameraController.UVC, CameraController.CAMERA2), selected -> {
+                    if (selected.equals(type)) return;
+                    stop();
+                    preferences.putString(role + "_camera_type", selected);
+                    preferences.putString(role + "_camera_id", "");
+                    configure();
+                    start();
+                }));
+        row(R.id.settingsDevice, host.getString(R.string.settings_camera_select), id.isEmpty() ? host.getString(R.string.sample_ui_camera_auto) : id + "  ›", () -> {
+            List<String> labels = new ArrayList<>(), ids = new ArrayList<>();
+            camera.selectType(type);
+            for (CameraDeviceInfo device : camera.getDevices()) {
+                labels.add(device.label);
+                ids.add(device.id);
+            }
+            chooser.choose(host.getString(R.string.settings_camera_select), labels, ids, selected -> {
+                if (selected.equals(id)) return;
+                stop();
+                preferences.putString(role + "_camera_id", selected);
+                configure();
+                start();
+            });
+        });
+        row(R.id.settingsResolution, host.getString(R.string.settings_camera_resolution_label), preferences.getString(role + "_resolution", "1280*720") + "  ›", () -> {
+            List<String> sizes = new ArrayList<>();
+            for (CameraSize size : camera.getCameraSize())
+                if (!sizes.contains(size.key())) sizes.add(size.key());
+            chooser.choose(host.getString(R.string.settings_camera_resolution_pick), sizes, sizes, selected -> {
+                if (selected.equals(preferences.getString(role + "_resolution", "1280*720")))
+                    return;
+                preferences.putString(role + "_resolution", selected);
+                configure();
+                start();
+            });
+        });
+        row(R.id.settingsRotation, host.getString(R.string.sample_ui_camera_rotation), preferences.getInt(role + "_rotation", 0) + "°  ›", () ->
+                chooser.choose(host.getString(R.string.sample_ui_camera_rotation), Arrays.asList("0°", "90°", "180°", "270°"), Arrays.asList("0", "90", "180", "270"), angle -> {
+                    int value = Integer.parseInt(angle);
+                    if (value == preferences.getInt(role + "_rotation", 0)) return;
+                    preferences.putInt(role + "_rotation", value);
+                    configure();
+                    start();
+                }));
+        host.findViewById(R.id.settingsRotation).setVisibility(CameraController.UVC.equals(type) ? View.VISIBLE : View.GONE);
+        CompoundButton mirror = host.findViewById(R.id.settingsMirror);
+        mirror.setOnCheckedChangeListener(null);
+        mirror.setChecked(preferences.getBoolean(role + "_mirror"));
+        mirror.setOnCheckedChangeListener((button, checked) -> {
+            preferences.putBoolean(role + "_mirror", checked);
+            start();
+        });
+    }
+
+    private void row(int id, String label, String value, Runnable click) {
+        View row = host.findViewById(id);
+        row.setVisibility(View.VISIBLE);
+        ((TextView) row.findViewById(R.id.settingLabel)).setText(label);
+        ((TextView) row.findViewById(R.id.settingValue)).setText(value.replace("  ›", ""));
+        row.setOnClickListener(v -> {
+            try {
+                click.run();
+            } catch (RuntimeException e) {
+                host.error(e.getMessage());
+            }
+        });
+    }
+
+    void start() {
+        stop();
+        if (!host.getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED))
+            return;
+        if (host.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            host.requestPermissions(new String[]{Manifest.permission.CAMERA}, 72);
+            return;
+        }
+        String type = preferences.getString(role + "_camera_type", CameraController.UVC);
+        camera.selectType(type);
+        String id = preferences.getString(role + "_camera_id", "");
+        List<CameraDeviceInfo> devices = camera.getDevices();
+        if (id.isEmpty() && !devices.isEmpty()) id = devices.get(0).id;
+        if (id.isEmpty()) return;
+        for (CameraDeviceInfo device : devices) {
+            if (device.id.equals(id)) {
+                ((TextView) host.findViewById(R.id.settingsDevice).findViewById(R.id.settingValue)).setText(device.label);
+                break;
+            }
+        }
+        camera.selectCamera(id);
+        preferences.putString(CameraController.CAMERA2.equals(type) ? "camera2_resolution_" + id : "fbl_" + id, preferences.getString(role + "_resolution", "1280*720"));
+        preferences.putInt("cameraRotation", preferences.getInt(role + "_rotation", 0));
+        camera.setMirrorEnabled(preferences.getBoolean(role + "_mirror"));
+        long active = generation;
+        java.util.concurrent.atomic.AtomicBoolean firstFrame = new java.util.concurrent.atomic.AtomicBoolean();
+        camera.addListener(listenerId, frame -> {
+            if (firstFrame.getAndSet(true)) return;
+            host.runOnUiThread(() -> {
+                if (generation != active) return;
+                host.findViewById(R.id.settingsPreviewEmpty).setVisibility(View.GONE);
+                // 识别区域框：按首帧真实尺寸初始化，供拖拽调整
+                View areaView = host.findViewById(R.id.settingsRecognizeArea);
+                if ("material".equals(role) && areaView instanceof cc.huoyan.sample.device.camera.ResizableDashedBoxView) {
+                    cc.huoyan.sample.device.camera.ResizableDashedBoxView box =
+                            (cc.huoyan.sample.device.camera.ResizableDashedBoxView) areaView;
+                    box.setOriginalImageSize(frame.getWidth(), frame.getHeight());
+                    box.setVisibility(View.VISIBLE);
+                }
+                // 设备可能协商到另一支持尺寸，首帧后以实际输出回显并保存当前角色。
+                for (CameraSize size : camera.getCameraSize()) {
+                    if ((size.width == frame.getWidth() && size.height == frame.getHeight())
+                            || (size.width == frame.getHeight() && size.height == frame.getWidth())) {
+                        preferences.putString(role + "_resolution", size.key());
+                        ((TextView) host.findViewById(R.id.settingsResolution).findViewById(R.id.settingValue)).setText(size.key());
+                        break;
+                    }
+                }
+            });
+        });
+        camera.bind(preview);
+    }
+
+    void stop() {
+        generation++;
+        camera.removeListener(listenerId);
+        camera.unbind(preview);
+        host.findViewById(R.id.settingsPreviewEmpty).setVisibility(View.VISIBLE);
+        View areaView = host.findViewById(R.id.settingsRecognizeArea);
+        if (areaView != null) areaView.setVisibility(View.GONE);
+    }
+}

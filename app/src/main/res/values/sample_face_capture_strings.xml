@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_face_identify_title">识别留样人员</string>
+    <string name="sample_face_switch_camera">切换相机</string>
+    <string name="sample_face_camera_name">当前相机：%1$s</string>
+    <string name="sample_face_camera_missing">相机未连接，请切换相机或检查相机设置</string>
+    <string name="sample_face_camera_permission">请允许相机权限后使用人脸功能</string>
+    <string name="sample_face_position">请正对相机，保持画面中只有一人</string>
+    <string name="sample_face_clear_position">请保持一张清晰人脸</string>
+    <string name="sample_face_stalled">相机画面已中断，请检查设备</string>
+    <string name="sample_face_not_matched">未匹配到已录入人员，请先在人员管理中学习</string>
+    <string name="sample_face_inactive">该人员已停用或不属于当前人脸底库</string>
+    <string name="sample_face_staff_failed">人员资料读取失败，请重新识别</string>
+    <string name="sample_face_progress">正在确认 %1$d / %2$d</string>
+    <string name="sample_face_service_failed">人脸服务不可用，请检查 SDK 的人脸能力、授权和模型</string>
+    <string name="sample_face_session_changed">相机或 SDK 连接已变化，请重新识别</string>
+    <string name="sample_face_close">关闭</string>
+    <string name="sample_face_capture">拍照学习</string>
+    <string name="sample_face_samples_title">人脸样本</string>
+    <string name="sample_face_samples_loading">正在读取样本…</string>
+    <string name="sample_face_samples_failed">样本读取失败，点此重新核对</string>
+    <string name="sample_face_samples_count">已学习 %1$d 张</string>
+    <string name="sample_face_samples_clear">清空样本</string>
+    <string name="sample_face_samples_clear_confirm">删除此人员在当前 SDK 的全部人脸样本？</string>
+    <string name="sample_face_sample_delete">删除样本</string>
+    <string name="sample_face_sample_delete_confirm">删除这张人脸样本？</string>
+    <string name="sample_face_sample_description">人脸样本 %1$d</string>
+    <string name="sample_face_image_missing">原图不可用</string>
+    <string name="sample_face_learned">人脸样本已保存</string>
+    <string name="sample_face_working">正在处理，请稍候…</string>
+    <string name="sample_face_write_unknown">操作未确认，请核对样本后再操作</string>
+    <string name="sample_face_retry">重新识别</string>
+    <string name="sample_face_avatar">人员头像</string>
+    <string name="sample_face_builtin_camera">系统相机 · %1$s</string>
+    <string name="sample_face_usb_camera">USB 相机 · %1$s</string>
+    <string name="sample_face_sample_preview">人脸样本预览</string>
+    <string name="sample_face_confirm">确认</string>
+    <string name="sample_face_cancel">取消</string>
+</resources>

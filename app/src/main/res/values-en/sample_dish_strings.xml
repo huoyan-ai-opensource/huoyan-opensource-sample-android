@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_dish_add">Add dish</string>
+    <string name="sample_dish_edit">Edit dish</string>
+    <string name="sample_dish_name">Dish name</string>
+    <string name="sample_dish_name_hint">Enter a dish name</string>
+    <string name="sample_dish_name_error">Enter a dish name with 1–50 characters</string>
+    <string name="sample_dish_save">Save</string>
+    <string name="sample_dish_save_failed">Could not save. Please retry.</string>
+    <string name="sample_dish_duplicate">A dish with this name exists. Edit that dish.</string>
+    <string name="sample_dish_stall_invalid">Select a valid serving stall.</string>
+    <string name="sample_dish_stall_label">Serving stall (optional)</string>
+    <string name="sample_dish_stall_choose">Select serving stall</string>
+    <string name="sample_dish_stall_unset">Not set</string>
+    <string name="sample_dish_stall_loading">Loading stalls…</string>
+    <string name="sample_dish_stall_load_failed">Could not load stalls. Tap to retry.</string>
+    <string name="sample_dish_missing">Dish deleted. Select another dish.</string>
+    <string name="sample_dish_delete">Delete</string>
+    <string name="sample_dish_delete_title">Delete dish</string>
+    <string name="sample_dish_delete_confirm">Delete “%1$s”? Past sample records will be kept.</string>
+    <string name="sample_dish_deleted">Dish deleted</string>
+    <string name="sample_dish_sample_count">Samples: %1$d</string>
+    <string name="sample_dish_load_failed">Could not load the dish. Select it again.</string>
+</resources>

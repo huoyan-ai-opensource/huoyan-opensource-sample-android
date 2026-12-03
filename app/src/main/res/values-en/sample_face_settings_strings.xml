@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_face_setting_title">Identify sampling staff</string>
+    <string name="sample_face_setting_hint">Identify staff when starting a batch. Turning this off keeps staff records and face samples.</string>
+    <string name="sample_face_staff_title">Staff management</string>
+    <string name="sample_face_staff_search">Search staff names</string>
+    <string name="sample_face_staff_columns">Staff / Status / Face enrollment</string>
+    <string name="sample_face_staff_add">Add staff</string>
+    <string name="sample_face_staff_all">All staff</string>
+    <string name="sample_face_staff_active">Active</string>
+    <string name="sample_face_staff_inactive">Inactive</string>
+    <string name="sample_face_staff_filter">Staff status</string>
+    <string name="sample_face_staff_empty">No staff yet. Use the Add staff button.</string>
+    <string name="sample_face_staff_no_match">No matching staff. Change the search or status filter.</string>
+    <string name="sample_face_staff_count">Staff: %1$d</string>
+    <string name="sample_face_staff_learn">Face samples</string>
+    <string name="sample_face_staff_edit">Edit</string>
+    <string name="sample_face_staff_delete">Delete</string>
+    <string name="sample_face_staff_delete_title">Delete staff</string>
+    <string name="sample_face_staff_delete_message">Deactivate “%1$s” and keep historical samples and face images? You can restore this person in Edit.</string>
+    <string name="sample_face_staff_deleted">Staff member deactivated</string>
+    <string name="sample_face_staff_name">Staff name</string>
+    <string name="sample_face_staff_edit_title">Edit staff</string>
+    <string name="sample_face_staff_save">Save</string>
+    <string name="sample_face_staff_name_hint">Enter the staff name</string>
+    <string name="sample_face_staff_name_error">Enter a staff name of 1 to 40 characters</string>
+    <string name="sample_face_staff_enable">Active staff member</string>
+    <string name="sample_face_staff_avatar_default">Default staff avatar</string>
+    <string name="sample_face_camera_hint">Face camera settings are independent. Face detection uses the full image without recognition-area cropping.</string>
+    <string name="sample_material_camera_hint">Material and face camera settings are independent. Drag the dashed frame to set the material recognition area.</string>
+</resources>

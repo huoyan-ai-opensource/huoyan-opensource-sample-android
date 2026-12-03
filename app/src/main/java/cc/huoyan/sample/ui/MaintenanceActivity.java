@@ -1,0 +1,360 @@
+package cc.huoyan.sample.ui;
+
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.Settings;
+import android.widget.CompoundButton;
+import android.widget.TextView;
+
+import androidx.core.content.FileProvider;
+
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Arrays;
+
+import cc.huoyan.sample.BuildConfig;
+import cc.huoyan.sample.R;
+import cc.huoyan.sample.data.SPManager;
+import cc.huoyan.sample.data.RecognitionSettings;
+import cc.huoyan.sample.common.LocalePreference;
+import cc.huoyan.sample.common.ui.AlertConfirmDialogListener;
+import cc.huoyan.sample.common.ui.AlertDialog;
+import cc.huoyan.sample.common.ui.SelectOptionDialog;
+
+/**
+ * 留样系统设置：沿用收菜授权、安装包下载、语言和退出应用页面。
+ */
+public final class MaintenanceActivity extends ScreenActivity {
+    public static final String SDK_APK_URL = cc.huoyan.sdk.client.deployment.SdkShell.DEFAULT_APK_URL;
+    public static final String CLIENT_APK_URL = "http://f.huoyan.cc/apk/sample_app_lastest.apk";
+    private static final String SDK_PACKAGE = "cc.huoyan";
+    private boolean authorization, awaitingPermission;
+    private ActivationController activation;
+    private String authorizationText;
+    private InstallTarget pendingApk;
+
+    private enum InstallTarget {
+        SDK(SDK_APK_URL, SDK_PACKAGE, "object_sdk_lastest.apk", R.string.receipt_get_sdk,
+                R.string.receipt_sdk_download_confirm, R.string.receipt_sdk_downloading,
+                R.string.receipt_sdk_download_error, R.string.receipt_sdk_invalid_apk,
+                R.string.receipt_sdk_install_error, R.string.receipt_sdk_permission),
+        CLIENT(CLIENT_APK_URL, BuildConfig.APPLICATION_ID, "sample_app_lastest.apk", R.string.receipt_get_client,
+                R.string.receipt_client_download_confirm, R.string.receipt_client_downloading,
+                R.string.receipt_client_download_error, R.string.receipt_client_invalid_apk,
+                R.string.receipt_client_install_error, R.string.receipt_client_permission);
+
+        final String url, packageName, fileName;
+        final int title, confirmation, downloading, downloadError, invalidApk, installError, permission;
+
+        InstallTarget(String url, String packageName, String fileName, int title, int confirmation,
+                      int downloading, int downloadError, int invalidApk, int installError, int permission) {
+            this.url = url;
+            this.packageName = packageName;
+            this.fileName = fileName;
+            this.title = title;
+            this.confirmation = confirmation;
+            this.downloading = downloading;
+            this.downloadError = downloadError;
+            this.invalidApk = invalidApk;
+            this.installError = installError;
+            this.permission = permission;
+        }
+    }
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (state != null) {
+            authorization = state.getBoolean("authorization");
+            authorizationText = state.getString("authorizationText");
+            awaitingPermission = state.getBoolean("awaitingPermission");
+            String target = state.getString("pendingInstallTarget");
+            if (target != null) pendingApk = InstallTarget.valueOf(target);
+            else if (state.getBoolean("pendingApk")) pendingApk = InstallTarget.SDK;
+        }
+        SelectOptionDialog.listen(getSupportFragmentManager(), this, "maintenanceLanguage", (position, value) -> {
+            LocalePreference.set(this, value);
+            authorizationText = null;
+            recreate();
+        });
+        if (state == null) authorization = getIntent().getBooleanExtra("authorization", false);
+        activation = new ActivationController(this);
+        render();
+        cc.huoyan.sample.SampleApplication.getInstance().sdkState.observe(this, value -> {
+            if (authorization) renderAuthorization(value);
+        });
+        if (state == null && getIntent().getBooleanExtra("activate", false))
+            getWindow().getDecorView().post(activation::open);
+    }
+
+    private void render() {
+        setContentView(authorization ? R.layout.receipt_authorization : R.layout.receipt_maintenance);
+        ((TextView) findViewById(R.id.navTitle)).setText(authorization ? R.string.receipt_authorization : R.string.home_maintenance_title);
+        ((TextView) findViewById(R.id.navBack)).setText(R.string.home_back);
+        findViewById(R.id.navBack).setOnClickListener(v -> onBackPressed());
+        if (authorization) {
+            ((TextView) findViewById(R.id.app_version)).setText(BuildConfig.VERSION_NAME);
+            ((TextView) findViewById(R.id.device_model)).setText(Build.MODEL);
+            String version;
+            try {
+                version = getPackageManager().getPackageInfo(SDK_PACKAGE, 0).versionName;
+            } catch (Exception e) {
+                version = getString(R.string.receipt_not_installed);
+            }
+            ((TextView) findViewById(R.id.sdk_version)).setText(version);
+            // SDK 未提供的字段保持不可用，不以 Android ID 冒充硬件序列号。
+            ((TextView) findViewById(R.id.hardware_serial)).setText(R.string.text_unavailable);
+            if (authorizationText != null)
+                ((TextView) findViewById(R.id.authorizationInfo)).setText(authorizationText);
+            findViewById(R.id.authorizationRefresh).setOnClickListener(v -> readAuthorization());
+            findViewById(R.id.authorizationObject).setOnClickListener(v -> activate());
+        } else {
+            String language = LocalePreference.get(this);
+            ((TextView) findViewById(R.id.maintenanceLanguageValue)).setText(
+                    "zh".equals(language) ? R.string.receipt_language_zh :
+                            "en".equals(language) ? R.string.receipt_language_en : R.string.receipt_language_system);
+            findViewById(R.id.maintenanceAuthorization).setOnClickListener(v -> {
+                authorization = true;
+                render();
+                readAuthorization();
+            });
+            findViewById(R.id.maintenanceSdk).setOnClickListener(v -> confirmDownload(InstallTarget.SDK));
+            findViewById(R.id.maintenanceClient).setOnClickListener(v -> confirmDownload(InstallTarget.CLIENT));
+            CompoundButton faceEnabled = findViewById(R.id.maintenanceFaceSwitch);
+            faceEnabled.setOnCheckedChangeListener(null);
+            faceEnabled.setChecked(SPManager.getInstance().getBoolean("sample_face_enabled"));
+            faceEnabled.setOnCheckedChangeListener((button, enabled) -> {
+                SPManager preferences = SPManager.getInstance();
+                if (preferences.getBoolean("sample_face_enabled") == enabled) return;
+                preferences.putBoolean("sample_face_enabled", enabled);
+                preferences.putInt("sample_face_revision", preferences.getInt("sample_face_revision", 0) + 1);
+            });
+            bindRecognitionSetting(R.id.recognitionSettingsFace, R.string.sample_recognition_settings_face,
+                    "sampleFaceConfirmations", RecognitionSettings::faceConfirmations, RecognitionSettings::setFaceConfirmations);
+            bindRecognitionSetting(R.id.recognitionSettingsSample, R.string.sample_recognition_settings_sample,
+                    "sampleDishConfirmations", RecognitionSettings::sampleConfirmations, RecognitionSettings::setSampleConfirmations);
+            findViewById(R.id.maintenanceLanguage).setOnClickListener(v -> SelectOptionDialog.show(
+                    getSupportFragmentManager(), "maintenanceLanguage", getString(R.string.receipt_language),
+                    Arrays.asList(getString(R.string.receipt_language_system), getString(R.string.receipt_language_zh),
+                            getString(R.string.receipt_language_en)), Arrays.asList("system", "zh", "en"),
+                    LocalePreference.get(this)));
+            findViewById(R.id.maintenanceQuit).setOnClickListener(v -> finishAffinity());
+        }
+    }
+
+    private void bindRecognitionSetting(int id, int title, String key,
+                                        java.util.function.IntSupplier current, java.util.function.IntConsumer save) {
+        android.view.View row = findViewById(id);
+        ((TextView) row.findViewById(R.id.recognitionSettingLabel)).setText(title);
+        TextView value = row.findViewById(R.id.recognitionSettingValue);
+        value.setText(getString(R.string.sample_recognition_settings_count, current.getAsInt()));
+        java.util.List<String> labels = new java.util.ArrayList<>(), values = new java.util.ArrayList<>();
+        for (int count = RecognitionSettings.MIN_CONFIRMATIONS; count <= RecognitionSettings.MAX_CONFIRMATIONS; count++) {
+            labels.add(getString(R.string.sample_recognition_settings_count, count));
+            values.add(String.valueOf(count));
+        }
+        row.setOnClickListener(v -> SelectOptionDialog.show(getSupportFragmentManager(), key, getString(title),
+                labels, values, String.valueOf(current.getAsInt())));
+        SelectOptionDialog.listen(getSupportFragmentManager(), this, key, (position, selected) -> {
+            if (position < 0 || position >= values.size() || !values.get(position).equals(selected))
+                return;
+            int count = Integer.parseInt(selected);
+            save.accept(count);
+            if (!authorization)
+                ((TextView) findViewById(id).findViewById(R.id.recognitionSettingValue))
+                        .setText(getString(R.string.sample_recognition_settings_count, count));
+        });
+    }
+
+    private void activate() {
+        if (!busy) activation.open();
+    }
+
+    private void readAuthorization() {
+        if (busy) return;
+        authorizationText = null;
+        ((TextView) findViewById(R.id.authorizationInfo)).setText(R.string.text_unavailable);
+        cc.huoyan.sample.SampleApplication.getInstance().sdkState.refresh();
+    }
+
+    private void renderAuthorization(cc.huoyan.sample.sdk.SdkState value) {
+        cc.huoyan.sdk.client.model.StatusSnapshot state = value.snapshot;
+        Boolean valid = state == null ? null : state.getCertificateValid();
+        authorizationText = getString(valid == null ? R.string.receipt_unknown
+                : valid ? R.string.panel_activation_status_active : R.string.panel_activation_status_inactive);
+        ((TextView) findViewById(R.id.authorizationInfo)).setText(authorizationText);
+        ((TextView) findViewById(R.id.service_expire_time)).setText(state == null || state.getCertificateValidUntil() == null ? getString(R.string.text_unavailable) : state.getCertificateValidUntil());
+        ((TextView) findViewById(R.id.serial_type)).setText(R.string.text_unavailable);
+    }
+
+    private void confirmDownload(InstallTarget target) {
+        if (busy || getSupportFragmentManager().findFragmentByTag("confirm") != null) return;
+        new AlertDialog(getString(target.title), getString(target.confirmation, target.url),
+                getString(R.string.button_confirm), getString(R.string.button_cancel), new AlertConfirmDialogListener() {
+            @Override
+            public void onConfirm() {
+                downloadApk(target);
+            }
+
+            @Override
+            public void onCancel() {
+            }
+        }).show(getSupportFragmentManager(), "confirm");
+    }
+
+    private File apkFile(InstallTarget target) {
+        return new File(getCacheDir(), "sdk-install/" + target.fileName);
+    }
+
+    /**
+     * 后台下载到专用缓存；校验真实包名后才交给系统安装器。
+     */
+    private void downloadApk(InstallTarget target) {
+        task(getString(target.downloading), () -> {
+            File apk = apkFile(target);
+            File directory = apk.getParentFile();
+            if (!directory.isDirectory() && !directory.mkdirs())
+                throw new IOException(getString(target.downloadError));
+            File partial = File.createTempFile("download-", ".apk", directory);
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL(target.url);
+                for (int redirects = 0; redirects <= 5; redirects++) {
+                    connection = (HttpURLConnection) url.openConnection();
+                    connection.setConnectTimeout(15000);
+                    connection.setReadTimeout(30000);
+                    connection.setInstanceFollowRedirects(false);
+                    int code = connection.getResponseCode();
+                    if (Arrays.asList(301, 302, 303, 307, 308).contains(code)) {
+                        String location = connection.getHeaderField("Location");
+                        if (location == null || redirects == 5)
+                            throw new IOException(getString(target.downloadError));
+                        url = new URL(url, location);
+                        if (!"https".equals(url.getProtocol()) && !"http".equals(url.getProtocol()))
+                            throw new IOException(getString(target.downloadError));
+                        connection.disconnect();
+                        continue;
+                    }
+                    if (code != 200)
+                        throw new IOException(getString(target.downloadError) + " (HTTP " + code + ")");
+                    long total = 0;
+                    long lastProgress = 0;
+                    try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(partial)) {
+                        byte[] buffer = new byte[32768];
+                        int count;
+                        while ((count = input.read(buffer)) != -1) {
+                            total += count;
+                            if (Thread.currentThread().isInterrupted() || total > 512L * 1024 * 1024)
+                                throw new IOException(getString(target.downloadError));
+                            output.write(buffer, 0, count);
+                            long now = android.os.SystemClock.elapsedRealtime();
+                            if (now - lastProgress >= 200) {
+                                lastProgress = now;
+                                showDownloadProgress(total, connection.getContentLengthLong());
+                            }
+                        }
+                        output.getFD().sync();
+                    }
+                    if (total == 0 || (connection.getContentLengthLong() >= 0 && total != connection.getContentLengthLong()))
+                        throw new IOException(getString(target.downloadError));
+                    validateApk(partial, target);
+                    if (apk.exists() && !apk.delete())
+                        throw new IOException(getString(target.downloadError));
+                    if (!partial.renameTo(apk))
+                        throw new IOException(getString(target.downloadError));
+                    return target;
+                }
+                throw new IOException(getString(target.downloadError));
+            } finally {
+                if (connection != null) connection.disconnect();
+                partial.delete();
+            }
+        }, downloaded -> {
+            pendingApk = downloaded;
+            installApk();
+        }, true);
+    }
+
+    private void validateApk(File file, InstallTarget target) throws IOException {
+        PackageInfo archive = getPackageManager().getPackageArchiveInfo(file.getAbsolutePath(), 0);
+        if (archive == null || !target.packageName.equals(archive.packageName))
+            throw new IOException(getString(target.invalidApk));
+    }
+
+    /**
+     * 下载进度复用识物的横向进度弹窗；回调只更新当前页面仍持有的等待框。
+     */
+    private void showDownloadProgress(long downloaded, long total) {
+        runOnUiThread(() -> {
+            androidx.fragment.app.Fragment fragment = getSupportFragmentManager().findFragmentByTag("work");
+            if (!isFinishing() && fragment instanceof cc.huoyan.sample.common.ui.LoadingDialog) {
+                ((cc.huoyan.sample.common.ui.LoadingDialog) fragment).setDownloadProgress(downloaded, total);
+            }
+        });
+    }
+
+    private void installApk() {
+        if (pendingApk == null) return;
+        InstallTarget target = pendingApk;
+        try {
+            File apk = apkFile(target);
+            validateApk(apk, target);
+            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+                awaitingPermission = true;
+                startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".sdkfiles", apk);
+            startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+            pendingApk = null;
+        } catch (Exception e) {
+            awaitingPermission = false;
+            pendingApk = null;
+            error(getString(target.installError));
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (awaitingPermission) {
+            awaitingPermission = false;
+            if (Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls())
+                installApk();
+            else {
+                InstallTarget target = pendingApk;
+                pendingApk = null;
+                error(getString(target == null ? R.string.receipt_sdk_permission : target.permission));
+            }
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (busy || activation.working()) return;
+        if (authorization) {
+            authorization = false;
+            render();
+        } else super.onBackPressed();
+    }
+
+    @Override
+    protected void onPostResume() {
+        super.onPostResume();
+        if (activation != null) activation.render();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putBoolean("authorization", authorization);
+        state.putString("authorizationText", authorizationText);
+        state.putBoolean("awaitingPermission", awaitingPermission);
+        if (pendingApk != null) state.putString("pendingInstallTarget", pendingApk.name());
+        super.onSaveInstanceState(state);
+    }
+}

@@ -1,0 +1,129 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F2F4F8">
+
+    <include layout="@layout/land_page_navigation" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_0"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/dp_16"
+        android:paddingTop="@dimen/dp_6"
+        android:paddingBottom="@dimen/dp_8">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dp_28"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="@dimen/dp_6">
+
+            <EditText
+                android:id="@+id/managementSearch"
+                android:layout_width="@dimen/dp_0"
+                android:layout_weight="1"
+                android:layout_height="@dimen/dp_24"
+                android:hint="@string/sample_ui_xml_search_name"
+                android:fontFamily="@font/retail_sans"
+                android:background="@drawable/receipt_control_surface"
+                android:paddingHorizontal="@dimen/dp_5"
+                android:textSize="@dimen/sp_7"
+                android:textColor="#293A51"
+                android:textColorHint="#637187"
+                android:singleLine="true"
+                android:inputType="text"
+                android:imeOptions="actionSearch" />
+
+            <TextView
+                android:id="@+id/managementSort"
+                android:layout_width="@dimen/dp_64"
+                android:layout_height="@dimen/dp_24"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/dp_3"
+                android:textSize="@dimen/sp_7"
+                android:textColor="#293A51"
+                android:background="@drawable/receipt_control_surface"
+                android:fontFamily="@font/retail_sans"
+                android:includeFontPadding="false"
+                android:text="@string/sample_records_all_dates"
+                android:drawableEnd="@drawable/baseline_keyboard_arrow_down_24"
+                android:drawablePadding="@dimen/dp_0"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginStart="@dimen/dp_4" />
+
+            <TextView
+                android:id="@+id/managementPricing"
+                android:layout_width="@dimen/dp_64"
+                android:layout_height="@dimen/dp_24"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/dp_3"
+                android:textSize="@dimen/sp_7"
+                android:textColor="#293A51"
+                android:background="@drawable/receipt_control_surface"
+                android:fontFamily="@font/retail_sans"
+                android:includeFontPadding="false"
+                android:text="@string/sample_ui_xml_all_statuses"
+                android:drawableEnd="@drawable/baseline_keyboard_arrow_down_24"
+                android:drawablePadding="@dimen/dp_0"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginStart="@dimen/dp_4" />
+
+            <TextView
+                android:layout_width="@dimen/dp_44"
+                android:layout_height="@dimen/dp_24"
+                android:textSize="@dimen/sp_7"
+                android:textColor="#FFFFFF"
+                android:fontFamily="@font/retail_sans"
+                android:includeFontPadding="false"
+                android:text="@string/sample_ui_xml_add_entry"
+                android:id="@+id/managementAdd"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/dp_2"
+                android:background="@drawable/land_primary"
+                android:clickable="true"
+                android:focusable="true"
+                android:layout_marginStart="@dimen/dp_4" />
+        </LinearLayout>
+
+        <include layout="@layout/sample_management_columns" />
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dp_0"
+            android:layout_weight="1"
+            android:background="@drawable/land_table_body">
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/managementList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:textSize="@dimen/sp_8"
+                android:textColor="#637187"
+                android:fontFamily="@font/retail_sans"
+                android:includeFontPadding="false"
+                android:id="@+id/managementEmpty"
+                android:gravity="center" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/managementCount"
+            style="@style/ReceiptText"
+            android:paddingTop="@dimen/dp_6"
+            android:textSize="@dimen/sp_7"
+            android:textColor="#637187" />
+    </LinearLayout>
+</LinearLayout>

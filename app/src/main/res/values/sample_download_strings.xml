@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_get_client">获取客户端</string>
+    <string name="receipt_client_download_confirm">下载并安装火眼留样客户端的最新版本？\n%1$s</string>
+    <string name="receipt_client_downloading">正在下载火眼留样客户端</string>
+    <string name="receipt_client_download_error">客户端下载失败，请检查网络后重试</string>
+    <string name="receipt_client_invalid_apk">安装包不是有效的火眼留样客户端</string>
+    <string name="receipt_client_install_error">无法打开客户端安装器，请重试</string>
+    <string name="receipt_client_permission">请允许安装未知来源应用后重试</string>
+</resources>

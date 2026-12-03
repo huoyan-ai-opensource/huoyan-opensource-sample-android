@@ -1,0 +1,16 @@
+<resources>
+
+    <style name="SampleDetailCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/land_card</item>
+        <item name="android:padding">@dimen/dp_8</item>
+    </style>
+
+    <style name="SampleDetailTitle" parent="ReceiptText">
+        <item name="android:textSize">@dimen/sp_9</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:layout_marginBottom">@dimen/dp_8</item>
+    </style>
+</resources>

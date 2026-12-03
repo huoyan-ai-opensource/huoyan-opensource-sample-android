@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_face_learning_title">Face learning</string>
+    <string name="sample_face_learning_return">Staff</string>
+    <string name="sample_face_learning_current">Current staff</string>
+    <string name="sample_face_learning_capture">Capture and learn</string>
+    <string name="sample_face_learning_forget">Forget face</string>
+    <string name="sample_face_learning_hint">Keep one clear face in view and capture different angles.</string>
+    <string name="sample_face_learning_empty">No face samples</string>
+    <string name="sample_face_learning_empty_hint">Face the camera and tap “Capture and learn” to enroll.</string>
+    <string name="sample_face_learning_unavailable">Samples are temporarily unavailable</string>
+    <string name="sample_face_learning_retry_hint">Retrying automatically. Tap to check again.</string>
+</resources>

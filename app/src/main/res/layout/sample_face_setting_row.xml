@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/maintenanceFace"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_26"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/ReceiptText"
+            android:layout_width="@dimen/dp_0"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/dp_8"
+            android:text="@string/sample_face_setting_title"
+            android:textSize="@dimen/sp_9" />
+
+        <cc.huoyan.sample.common.ui.LandscapeSwitch
+            android:id="@+id/maintenanceFaceSwitch"
+            android:layout_width="@dimen/dp_26"
+            android:layout_height="@dimen/dp_24"
+            android:contentDescription="@string/sample_face_setting_title"
+            android:showText="false"
+            android:thumb="@drawable/land_switch_thumb"
+            android:track="@drawable/land_switch_track"
+            android:splitTrack="false"
+            android:switchMinWidth="@dimen/dp_26"
+            android:thumbTint="@null"
+            android:trackTint="@null" />
+    </LinearLayout>
+
+    <TextView
+        style="@style/ReceiptText"
+        android:layout_marginTop="@dimen/dp_2"
+        android:layout_marginBottom="@dimen/dp_4"
+        android:text="@string/sample_face_setting_hint"
+        android:textColor="#6E7C90"
+        android:textSize="@dimen/sp_7" />
+</LinearLayout>

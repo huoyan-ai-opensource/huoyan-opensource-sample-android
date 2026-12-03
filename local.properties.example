@@ -1,0 +1,2 @@
+# 改为本机 Android SDK 路径，复制为 local.properties；本机配置不提交。
+sdk.dir=D:/AndroidSDK

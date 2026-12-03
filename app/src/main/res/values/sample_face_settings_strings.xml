@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_face_setting_title">留样人脸识别</string>
+    <string name="sample_face_setting_hint">开启后，每批留样先识别留样人；关闭后保留人员和人脸样本。</string>
+    <string name="sample_face_staff_title">人员管理</string>
+    <string name="sample_face_staff_search">搜索人员姓名</string>
+    <string name="sample_face_staff_columns">人员 / 状态 / 人脸录入</string>
+    <string name="sample_face_staff_add">新增人员</string>
+    <string name="sample_face_staff_all">全部人员</string>
+    <string name="sample_face_staff_active">在职</string>
+    <string name="sample_face_staff_inactive">已停用</string>
+    <string name="sample_face_staff_filter">人员状态</string>
+    <string name="sample_face_staff_empty">暂无人员，点击右上角新增</string>
+    <string name="sample_face_staff_no_match">未找到匹配人员，请调整搜索或筛选条件</string>
+    <string name="sample_face_staff_count">共 %1$d 人</string>
+    <string name="sample_face_staff_learn">人脸学习</string>
+    <string name="sample_face_staff_edit">编辑</string>
+    <string name="sample_face_staff_delete">删除</string>
+    <string name="sample_face_staff_delete_title">删除人员</string>
+    <string name="sample_face_staff_delete_message">删除后停用“%1$s”，保留历史留样和人脸样本；可在编辑中恢复。</string>
+    <string name="sample_face_staff_deleted">人员已停用</string>
+    <string name="sample_face_staff_name">人员名称</string>
+    <string name="sample_face_staff_edit_title">编辑人员</string>
+    <string name="sample_face_staff_save">保存</string>
+    <string name="sample_face_staff_name_hint">请输入人员姓名</string>
+    <string name="sample_face_staff_name_error">请输入1至40个字符的人员姓名</string>
+    <string name="sample_face_staff_enable">在职人员</string>
+    <string name="sample_face_staff_avatar_default">默认人员头像</string>
+    <string name="sample_face_camera_hint">人脸相机独立保存设备、分辨率、镜像和旋转，直接使用完整原图检测，不裁剪识别区域。</string>
+    <string name="sample_material_camera_hint">物料与人脸相机参数独立保存。物料相机可拖动虚线框设置识别区域。</string>
+</resources>

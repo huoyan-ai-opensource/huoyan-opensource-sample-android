@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_evidence_title">Recognition photo for this sample</string>
+    <string name="sample_evidence_view">View recognition photo</string>
+    <string name="sample_evidence_empty">No sample images</string>
+    <string name="sample_evidence_loading">Loading recognition photo…</string>
+    <string name="sample_evidence_unavailable">Image currently unavailable</string>
+    <string name="sample_evidence_retry_hint">Try loading the image again.</string>
+    <string name="sample_evidence_retry">Reload</string>
+    <string name="sample_evidence_close">Close</string>
+    <string name="sample_face_evidence_title">Face recognition image for this sample</string>
+    <string name="sample_face_evidence_view">View face recognition image</string>
+</resources>

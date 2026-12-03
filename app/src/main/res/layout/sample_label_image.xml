@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/labelImageCard"
+    style="@style/SampleDetailCard"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/labelEvidence"
+        style="@style/SampleDetailTitle"
+        android:text="@string/sample_evidence_title" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_180">
+
+        <ImageView
+            android:id="@+id/labelEvidenceImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/receipt_control_surface"
+            android:clickable="true"
+            android:contentDescription="@string/sample_evidence_view"
+            android:focusable="true"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <include layout="@layout/sample_evidence_empty" />
+    </FrameLayout>
+
+    <include
+        layout="@layout/sample_label_face_image"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dp_200"
+        android:layout_marginTop="@dimen/dp_8" />
+</LinearLayout>

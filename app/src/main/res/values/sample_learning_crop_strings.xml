@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_learning_crop_capture">正在学习菜品小图</string>
+    <string name="sample_learning_crop_frame_missing">暂无有效画面，请检查相机</string>
+    <string name="sample_learning_crop_session_changed">相机或 SDK 已变化，请重新拍摄</string>
+    <string name="sample_learning_crop_no_material">未检测到菜品，请调整后重拍</string>
+    <string name="sample_learning_crop_success">已保存 %1$d 张菜品小图</string>
+    <string name="sample_learning_crop_stopped">已确认 %1$d/%2$d 张，已停止，请核对样本</string>
+</resources>
