@@ -60,7 +60,13 @@ def clientJar = tasks.register('clientJar', Jar) {
     archiveFileName = "huoyan-sample-client-${clientVersion}.jar"
     destinationDirectory = layout.buildDirectory.dir('outputs/jar')
     from layout.buildDirectory.dir('intermediates/javac/release/classes')
-    from 'src/main/resources'
+    from('src/main/resources') {
+        // 仅规范化已知文本配置；二进制资源必须保留原始字节。
+        filesMatching('raw/config') {
+            filter(org.apache.tools.ant.filters.FixCrLfFilter,
+                    eol: org.apache.tools.ant.filters.FixCrLfFilter.CrLf.newInstance('lf'))
+        }
+    }
     from('consumer-rules.pro') {
         into 'META-INF/proguard'
         filter(org.apache.tools.ant.filters.FixCrLfFilter,
