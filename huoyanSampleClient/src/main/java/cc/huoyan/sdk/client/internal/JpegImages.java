@@ -22,7 +22,7 @@ final class JpegImages {
             throw new IllegalStateException("Bitmap 转 JPEG 失败");
         }
         byte[] jpeg = out.toByteArray();
-        return new ImageRequestParcel(null, jpeg, jpeg.length, bitmap.getWidth(), bitmap.getHeight(),
+        return ImageRequestParcel.inlineBytes(jpeg, jpeg.length, bitmap.getWidth(), bitmap.getHeight(),
                 ImageRequestParcel.FORMAT_JPEG);
     }
 }

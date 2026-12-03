@@ -6,3 +6,6 @@ gradlew text eol=lf
 *.ttf binary
 *.jar binary
 *.so binary
+*.docx binary
+*.jks binary
+*.pro text eol=lf

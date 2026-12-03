@@ -24,7 +24,9 @@ bash gradlew :huoyanSampleClient:clientDistribution
 
 On Windows use `.\gradlew.bat`. The JAR is written to `build/outputs/jar/`, and the ZIP to `build/distributions/`. The App consumes `../app/src/main/libs/huoyan-sample-client-2.0.0.jar`; normal App builds do not refresh it.
 
-`clientDistribution` requires the four bilingual Markdown documents, compiles the example and runs Release unit tests. Its ZIP contains the JAR, runtime dependencies, samples, shrinker rules and notices. The host still configures its Manifest, permissions and model-readiness checks.
+`clientDistribution` requires the four bilingual Markdown documents and both Word guides, compiles the example and runs Release unit tests. Its ZIP contains the JAR, complete runtime dependencies, `runtime-dependencies.json`, both Word guides in `docs/`, samples, shrinker rules and notices. The dependency manifest records the resolved coordinates and SHA-256 of every runtime library; release preparation verifies each file. The host still configures its Manifest, permissions and model-readiness checks.
+
+The Word files are `huoyan-sample-client-2.0.0-integration-guide.zh-CN.docx` and `.en.docx`. `scripts/build-integration-guides.py` generates them from the complete Markdown guides into `app/src/main/libs/`. Source files, ZIP `docs/` and Release Assets keep identical names and bytes. Each document embeds the Markdown normalized to LF and its source checksum; regenerate and visually review Word after editing a guide. See the [six release assets](../docs/releasing.md).
 
 Remove the old `huoyan-sdk-client-2.0.0.jar` and `huoyan-receipt-client-2.1.0.jar` when migrating. The former receiving facade becomes `cc.huoyan.sample.sdk.client.HuoyanSampleClient`; the material compatibility package remains unchanged.
 

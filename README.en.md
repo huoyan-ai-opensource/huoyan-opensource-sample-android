@@ -2,7 +2,7 @@
 
 An Android food sampling application for canteens, restaurants and central kitchens. It combines dish learning and recognition, stable weighing, optional operator face verification, local sample records and label printing. The client JAR can also be integrated into your own Android application.
 
-[简体中文](README.md) · [GitHub](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android) · [Quick start](docs/quickstart.md) · [Documentation](docs/README.md) · [HuoYan website and activation](https://www.huoyan.cc)
+[简体中文](README.md) · [GitHub](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android) · [Download v2.0.0](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android/releases/tag/v2.0.0) · [Quick start](docs/quickstart.md) · [Documentation](docs/README.md) · [HuoYan website and activation](https://www.huoyan.cc)
 
 Application source retains the repository's existing [Apache License 2.0](LICENSE). The recognition engine, models and device authorization are supplied by a separately installed HuoYan SDK. Libraries, fonts and scale components retain their own [third-party terms](THIRD_PARTY_NOTICES.md).
 
@@ -49,6 +49,10 @@ bash gradlew :huoyanSampleClient:verifyAppSdkJar :huoyanSampleClient:compileExam
 ```
 
 On Windows use `.\gradlew.bat`. After changing communication source, run `:huoyanSampleClient:updateAppSdkJar` before rebuilding the App. The client module exports the JAR and distribution ZIP. See [build instructions](docs/build.md) and [release requirements](docs/releasing.md) for signing and artifact checks.
+
+GitHub `v2.0.0` provides six assets: a signed Release APK, the client ZIP, the standalone JAR, Chinese and English Word integration guides, and `SHA256SUMS`. The Word files contain the full integration guides and use identical names and bytes in `app/src/main/libs/`, the ZIP's `docs/`, and Release Assets. The default APK uses the [public Demo signature](signing/README.md) for non-commercial open-source experiments and tests. Production integrations must use their own private signing identity.
+
+Build verification and release workflows run manually; pushing code or a tag does not publish automatically. Release preparation checks the actual APK package, version and signature, source JAR, complete runtime libraries, guide provenance and five payload checksums, and records the source commit. See [CHANGELOG.md](CHANGELOG.md).
 
 [Test documentation](docs/testing.md) describes coverage and hardware limits. Version-specific results must come from that version's actual reports; earlier or synthetic tests do not establish acceptance of the new version against real models.
 

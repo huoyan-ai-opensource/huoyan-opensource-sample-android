@@ -461,7 +461,7 @@ public final class AidlSdkBridge implements SdkChannelBridge {
             }
         }
         return bytes.length <= ImageRequestParcel.MAX_INLINE_BYTES
-                ? new ImageRequestParcel(null, bytes, bytes.length, 0, 0, format) : null;
+                ? ImageRequestParcel.inlineBytes(bytes, bytes.length, 0, 0, format) : null;
     }
 
     // ---- 绑定与商品 CRUD（SDK 尾插；错误模型同上——回执 code/reason 透传） ----
@@ -754,7 +754,7 @@ public final class AidlSdkBridge implements SdkChannelBridge {
             }
         }
         return bytes.length <= 256 * 1024
-                ? new ImageRequestParcel(null, bytes, bytes.length, width, height, format) : null;
+                ? ImageRequestParcel.inlineBytes(bytes, bytes.length, width, height, format) : null;
     }
 
     // ---- 图像载体构造（detect/recognize/itemLearn/batchLearn 入参） ----
@@ -813,14 +813,11 @@ public final class AidlSdkBridge implements SdkChannelBridge {
         if (image == null) {
             return;
         }
-        SharedMemory memory = image.getSharedMemory();
-        if (memory != null) {
-            memory.close();
-        }
+        image.closeSharedMemory();
     }
 
     /**
-     * 构造 bytes 降级图像载体（小图 ≤1MB，仍需 API 27+）：RGB888 紧凑帧内联传递
+     * 构造 bytes 降级图像载体（API 24+，小图 ≤1MB）：RGB888 紧凑帧内联传递
      * （超限由对端 validate 回执 code=-1 裁决）。
      *
      * @param rgbFrame RGB888 紧凑帧（长度必须等于 width*height*3）
@@ -831,7 +828,7 @@ public final class AidlSdkBridge implements SdkChannelBridge {
      */
     public static ImageRequestParcel newBytesRequest(byte[] rgbFrame, int width, int height) {
         requireRgb888Frame(rgbFrame, width, height);
-        return new ImageRequestParcel(null, rgbFrame, rgbFrame.length, width, height,
+        return ImageRequestParcel.inlineBytes(rgbFrame, rgbFrame.length, width, height,
                 ImageRequestParcel.FORMAT_RGB888);
     }
 

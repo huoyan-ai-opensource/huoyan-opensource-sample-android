@@ -1,0 +1,160 @@
+name: Android 实验版本发布
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的现有版本 tag，例如 v2.0.0'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 测试与 Release 打包
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
+      app_version: ${{ steps.version.outputs.app_version }}
+      app_code: ${{ steps.version.outputs.app_code }}
+      client_version: ${{ steps.version.outputs.client_version }}
+    env:
+      TZ: Asia/Shanghai
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - name: 获取版本源码
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ inputs.tag }}
+      - name: 记录源码版本
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: 核对 tag 与源码默认版本
+        id: version
+        run: |
+          python3 -B - <<'PY'
+          import importlib.util
+          import os
+          import pathlib
+          spec = importlib.util.spec_from_file_location('release', 'scripts/prepare-release.py')
+          release = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(release)
+          versions = release.read_versions()
+          release.check_tag(os.environ['RELEASE_TAG'], versions['appVersion'])
+          with pathlib.Path(os.environ['GITHUB_OUTPUT']).open('a', encoding='utf-8') as output:
+              output.write(f"app_version={versions['appVersion']}\n")
+              output.write(f"app_code={versions['versionCode']}\n")
+              output.write(f"client_version={versions['clientVersion']}\n")
+          PY
+      - name: 设置 JDK 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: 设置 Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: platform-tools
+      - name: 安装项目构建组件
+        run: sdkmanager 'platform-tools' 'platforms;android-33' 'build-tools;30.0.3' 'build-tools;34.0.0'
+      - name: 发布校验脚本回归
+        run: python3 -B -m unittest discover -s scripts/tests -p 'test_*.py'
+      - name: 测试与打包
+        run: |
+          bash gradlew --no-daemon --console=plain \
+            :app:testDebugUnitTest \
+            :huoyanSampleClient:testDebugUnitTest \
+            :huoyanSampleClient:verifyAppSdkJar \
+            :huoyanSampleClient:compileExample \
+            :huoyanSampleClient:clientDistribution \
+            :app:assembleRelease :app:assembleDebugAndroidTest \
+            :app:lintDebug :app:lintRelease \
+            :huoyanSampleClient:lintDebug :huoyanSampleClient:lintRelease
+      - name: 整理六项附件与源码校验记录
+        run: python3 -B scripts/prepare-release.py --tag "$RELEASE_TAG" --require-clean --output build/distributions/release
+      - name: 保存客户端一致性证据
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-client-jar-comparison
+          path: |
+            app/src/main/libs/huoyan-sample-client-*.jar
+            huoyanSampleClient/build/outputs/jar/*.jar
+            huoyanSampleClient/build/generated/aidl_source_output_dir/release/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: 保存测试、Lint 与发布校验记录
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-test-reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+            huoyanSampleClient/build/reports/
+            huoyanSampleClient/build/test-results/
+            build/reports/release-verification.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: 交付发布附件
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-files
+          path: build/distributions/release/*
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: 创建 GitHub Release
+    needs: build
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ inputs.tag }}
+      RELEASE_COMMIT: ${{ needs.build.outputs.source_sha }}
+      APP_VERSION: ${{ needs.build.outputs.app_version }}
+      APP_CODE: ${{ needs.build.outputs.app_code }}
+      CLIENT_VERSION: ${{ needs.build.outputs.client_version }}
+    steps:
+      - name: 获取同一版本的校验脚本
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.build.outputs.source_sha }}
+      - name: 获取已验证附件
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-files
+          path: release
+      - name: 再次核对六附件与摘要
+        run: python3 -B scripts/prepare-release.py --tag "$RELEASE_TAG" --verify-assets-only --output release
+      - name: 发布实验版本
+        shell: bash
+        run: |
+          printf '本版本由提交 `%s` 构建。\n\n' "$RELEASE_COMMIT" > release-notes.md
+          printf '留样 App %s（versionCode %s），客户端 JAR %s。\n\n' "$APP_VERSION" "$APP_CODE" "$CLIENT_VERSION" >> release-notes.md
+          cat >> release-notes.md <<'EOF'
+          - 菜品、档口和人员管理；菜品学习保留同帧检测框小图。
+          - 稳定称重后连续识别并冻结原图，用户确认后保存留样记录及图片。
+          - 可选人员人脸核验，保留本次确认完整帧；标签打印及历史补打。
+          - 中文 / English 界面和独立物料、人脸通信 JAR。
+
+          APK 使用仓库公开的 Demo 签名，仅供非商业开源实验与测试。识别需另行安装并激活配套火眼 SDK；App 和客户端 JAR 不包含识别引擎或模型。生产集成须使用自己的私有签名。
+
+          Assets 恰好包含签名 Release APK、客户端交付 ZIP、独立 JAR、中英文 Word 接入指南及 SHA256SUMS。Word 在源码、ZIP docs/ 和 Assets 同名同字节，Assets 不设置自定义展示名。SHA256SUMS 仅列五个实际附件。源码与校验报告可追溯到上方提交；升级和签名说明见 CHANGELOG.md、docs/version-compatibility.md、docs/releasing.md。
+          EOF
+          gh release create "$RELEASE_TAG" --repo "$GH_REPO" --verify-tag \
+            --title "火眼留样客户端 ${RELEASE_TAG}" \
+            --notes-file release-notes.md release/*

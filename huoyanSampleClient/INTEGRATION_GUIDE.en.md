@@ -9,13 +9,19 @@ Applies to client JAR 2.0.0. The complete application is HuoYan Food Sampling Cl
 | Component | Purpose |
 | --- | --- |
 | Client JAR | `huoyan-sample-client-2.0.0.jar`, containing material and face APIs |
-| Distribution ZIP | JAR, runtime dependencies, bilingual Markdown guides, sample, shrinker rules and notices |
+| Distribution ZIP | JAR, runtime libraries and checksums, bilingual Markdown, Chinese and English Word guides in `docs/`, sample, shrinker rules and notices |
+| Chinese Word guide | `huoyan-sample-client-2.0.0-integration-guide.zh-CN.docx` |
+| English Word guide | `huoyan-sample-client-2.0.0-integration-guide.en.docx` |
 | Recommended facade | `cc.huoyan.sample.sdk.client.HuoyanSampleClient` |
 | Material compatibility API | `cc.huoyan.sdk.client.HuoyanSdkClient` and its existing models |
 | External SDK | Separately installed `cc.huoyan`; owns authorization, models, engine and shared samples |
 | Host requirements | Android API 24+ / Java 11; local AIDL requires API 27+ |
 
 App, JAR and SDK versions are managed independently. The JAR provides no camera UI, scale, printer, business database, weight gate or user confirmation. Implement these in the host. Contact [HuoYan](https://www.huoyan.cc) to confirm device, chip, host package, authorization and model support before using real recognition.
+
+`scripts/build-integration-guides.py` generates the Word guides from this Markdown guide and its Chinese counterpart into `app/src/main/libs/`. The distribution ZIP's `docs/` and GitHub Release Assets use the same filenames and bytes. Each Word file records its Markdown SHA-256 in `META-INF/source.json`. After editing a guide, regenerate and visually review Word before `clientDistribution`. Release preparation verifies the document, version, source hash and identical content in all three locations; it does not convert or rename Word files.
+
+GitHub `v2.0.0` has six assets: `huoyan-sample-2.0.0-release.apk`, the client ZIP, the standalone JAR, both Word guides and `SHA256SUMS`. The checksum file lists the five actual payloads and excludes itself. Assets have no custom display labels. See the [release process](../docs/releasing.md).
 
 ## 2. Configure the host
 

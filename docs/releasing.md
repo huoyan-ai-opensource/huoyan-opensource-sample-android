@@ -1,42 +1,58 @@
-# 版本交付
+# GitHub 版本交付
 
-## 发布前核对
+主仓库为 [huoyan-ai-opensource/huoyan-opensource-sample-android](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android)。开发提交进入 `develop`，验证后合入 `main`；已公开 tag 不移动。App 默认版本、应用名称、README 和变更记录应一致。当前 App / JAR 均为 2.0.0，App versionCode 为 1；JAR 版本仍由模块独立维护。
 
-App `versionName`、`versionCode`、应用名称、README 和截图描述应指向同一版本。通信 JAR 使用模块自己的 `clientVersion`；本次 App 与 JAR 都为 2.0.0，不意味着今后必须同步递增。实际 SDK 版本单独记录。
+## 六项附件
 
-发布依据是已验证的源码提交、签名 APK、可编译示例和真实校验结果。没有实际远程工作流运行时，不写“GitHub CI 已通过”；本仓库的文档和本地构建也不会自动创建远程仓库或发布 Release。
+| Release Asset 原始文件名 | 内容 |
+| --- | --- |
+| `huoyan-sample-2.0.0-release.apk` | 已签名的完整 App |
+| `huoyan-sample-client-2.0.0.zip` | 客户端 JAR、全部运行库、依赖摘要、Markdown / Word、示例及许可 |
+| `huoyan-sample-client-2.0.0.jar` | 唯一物料 / 人脸通信 JAR，宿主仍须提供运行库 |
+| `huoyan-sample-client-2.0.0-integration-guide.zh-CN.docx` | 完整中文接入指南 |
+| `huoyan-sample-client-2.0.0-integration-guide.en.docx` | 完整英文接入指南 |
+| `SHA256SUMS` | 五个实际附件的 SHA-256，清单不包含自身 |
 
-仓库提供 `.github/workflows/build.yml`，在 GitHub Actions 中手动运行。它校验已提交 JAR、运行单测和 Lint、构建 Debug APK 及客户端分发包，并上传附件和 SHA256SUMS；不创建仓库、tag 或 Release，不使用正式签名。
+该集合与收菜已发布版本的附件类型一致，留样 App / JAR 均使用自己的 2.0.0 版本号。GitHub Assets 不设置自定义展示名，不混入 Debug APK、测试 APK、校验报告或额外压缩包。
 
-## 本地准备
+两份 Word 的源文件位于 `app/src/main/libs/`，从完整 Markdown 生成；ZIP 的 `docs/` 和 Release Assets 必须同名同字节，不能单独另存或再转换。Word 内 `META-INF/source.json` 记录版本、语言、源码路径及 LF 规范化 Markdown 的 SHA-256，`META-INF/source.md` 保存同一份规范化正文。
 
-GitHub 主仓库为 [huoyan-ai-opensource/huoyan-opensource-sample-android](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android)。首次以已验证的 2.0.0 源码快照初始化 main 和 develop；原 CNB 历史独立保留。后续开发提交到 develop，验证后合入 main；代码推送不自动创建 tag 或 Release。
+## 本地准备与校验
+
+先明确[签名](../signing/README.md)和[升级兼容](version-compatibility.md)。默认 Debug / Release 使用公开的 `signing/huoyan-sample-demo.jks`，仅供非商业开源实验与测试。正式 Release 必须在未入库的 `local.properties` 中完整配置四项私有签名参数；缺项构建直接失败。更换签名不能直接覆盖旧签名应用，不能用清数据掩盖问题。
 
 ```powershell
+# 修改通信源码后显式更新，发布校验不会替换源码树中的 JAR。
+.\gradlew.bat :huoyanSampleClient:updateAppSdkJar
+python -B scripts/build-integration-guides.py
+python -B scripts/build-integration-guides.py --check
 .\gradlew.bat :app:testDebugUnitTest :huoyanSampleClient:testDebugUnitTest
 .\gradlew.bat :huoyanSampleClient:verifyAppSdkJar :huoyanSampleClient:compileExample
-.\gradlew.bat :huoyanSampleClient:clientDistribution :app:assembleRelease :app:lintRelease
+.\gradlew.bat :huoyanSampleClient:clientDistribution :app:assembleRelease :app:assembleDebugAndroidTest
+.\gradlew.bat :app:lintDebug :app:lintRelease :huoyanSampleClient:lintDebug :huoyanSampleClient:lintRelease
+python -B -m unittest discover -s scripts/tests -p "test_*.py"
+python -B scripts/prepare-release.py --output build/distributions/release
 ```
 
-客户端源码改变时先单独运行 `:huoyanSampleClient:updateAppSdkJar`，提交实际 JAR 后重新检查。发布过程不应静默覆盖源码树中的 JAR。确认最终 Release APK 已签名、包名正确、版本可升级，并在指定设备做对应范围回归。
+生成 Word 需要 Python 与 `python-docx`；修改 Markdown 后重新生成、逐页审阅再提交 Word。普通 Gradle 构建只消费已提交文档，不自动重新生成。Linux / macOS 使用 `bash gradlew`。
 
-## 附件
+`prepare-release.py` 实际核对 APK 的 `output-metadata.json`、`aapt dump badging` 包名 / 版本、`apksigner verify` 签名；核对源码构建和 App 引用 JAR 的字节、JAR 版本与边界；核对 Word 正文和来源；核对 ZIP 内 JAR、Word、四份 Markdown、示例、混淆规则及许可的同源字节。ZIP 中 `runtime-dependencies.json` 记录本次解析的所有运行 JAR、坐标和摘要，逐项检查 Gson、WebSocket、SLF4J、fastjson、OkHttp、Okio、Kotlin 及其它传递依赖，拒绝漏包和清单外 JAR。
 
-| 文件 | 内容 |
-| --- | --- |
-| `huoyan-sample-2.0.0-release.apk` | 实际签名的完整 App；未签名产物须先完成签名与验证 |
-| `huoyan-sample-client-2.0.0.jar` | 唯一物料 / 人脸通信 JAR，宿主仍需运行库 |
-| `huoyan-sample-client-2.0.0.zip` | JAR、运行库、双语 Markdown 指南、示例、混淆规则和许可 |
-| `SHA256SUMS` | 上述实际附件的 SHA-256，不包含清单自身 |
+通过后脚本才整理六附件及五行摘要，并将源码提交、工作树状态、签名证书摘要、Word 来源和附件摘要写入 `build/reports/release-verification.json`。可用 `--report <路径>` 改变记录位置，记录必须位于六附件目录之外。本地审阅允许未提交工作树并如实标记；最终提交后以 `--require-clean` 重跑，发布 tag 校验再加 `--tag v2.0.0`。指定 tag 时必须已存在并指向当前提交。
 
-JAR ZIP 中保留 `README.md`、`README.en.md`、`INTEGRATION_GUIDE.md`、`INTEGRATION_GUIDE.en.md`、`samples/`、`consumer-rules.pro` 与第三方声明。不将原始业务库、设备配置、人脸、样本照片、激活码或正式私钥放进 ZIP。当前交付约定为 Markdown 指南；没有生成并验证的 Word 文件不得列为已有附件。
+维护当前工作区时，中间产物、日志及本机校验记录按 `AGENTS.md` 统一放在工作区 `codexFile/`，通过 `--output` / `--report` 和测试临时目录配置指定路径；正式源码、两份 Word 与发行 JAR 仍在项目内。
 
-摘要必须从最终附件重新计算。PowerShell 可用 `Get-FileHash -Algorithm SHA256 <文件>`；Linux 用 `sha256sum`，macOS 用 `shasum -a 256`。检查 APK 签名与包名不能由 SHA-256 代替。
+## 手动 GitHub Actions
 
-## 公开内容
+- `build.yml`：仅 `workflow_dispatch`。从选择的分支提交执行单测、示例、App / 客户端 Lint、Debug / Release 打包和完整六附件校验，上传附件及独立报告，不创建 tag 或 Release。
+- `release.yml`：仅 `workflow_dispatch`，输入现有的 `vMAJOR.MINOR.PATCH` tag。检出该 tag，核对它与 App 默认版本，记录实际源码提交，再构建并验证。发布 job 重新检出同一提交，下载已核附件，再核六文件集合及 SHA256SUMS 后创建 Release。
 
-截图按[截图说明](images/README.md)提供中文与英文版本，只使用合成图和演示记录。逐张检查人脸、留样照片、姓名、设备号、IP、授权信息及日志。
+所有外部 Actions 固定到与收菜工作流相同的提交。推送代码或 tag 都不会自动发布；发布权限只授予 `publish` job，检出不保留凭证。没有真实运行结果时，不把静态校验或本地结果写成 GitHub CI 已通过。
 
-确认 README 相对链接和图片存在，许可证与供应商声明齐全，版本和签名说明与实际构建一致。未明确授权的供应商构件不因工程名带 opensource 而自动获得再分发权。
+维护者也可先手动运行 `build.yml`，确认该提交的 CI 后创建 `v2.0.0`，将同一提交本地校验的六份附件上传到 GitHub Draft Release，逐项复核后发布；此时不再重复运行 `release.yml`。上传必须保留原始文件名，label 留空，复核 Release `target_commitish` / tag 提交、附件数量与下载后的 SHA-256。
 
-实际发布、推送、创建 tag 和公开仓库操作由维护者在验证完成后执行。已公开 tag 不移动，已下载的附件不静默替换；修订附件应重新计算摘要并明确说明。
+## 公开内容与修订
+
+截图遵循[截图说明](images/README.md)，只使用合成图与演示资料。附件不包含业务数据库、设备偏好、真实人脸或留样图、激活码、正式密钥。源码中公开 Demo 密钥已明确标识，不代表生产签名或 SDK 运行授权。
+
+摘要从最终附件计算；PowerShell 用 `Get-FileHash -Algorithm SHA256 <文件>`，Linux 用 `sha256sum -c SHA256SUMS`。SHA-256 不能代替 APK 签名校验。已经公开的附件不静默替换，修订内容应使用新的版本并重新记录来源与摘要。

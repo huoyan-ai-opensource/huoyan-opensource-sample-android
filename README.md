@@ -2,7 +2,7 @@
 
 面向食堂、餐饮与集中供餐场景的 Android 食品留样客户端。提供菜品学习与识别、稳定称重、留样人员核验、本地留样记录及标签打印；也可将同仓库的通信 JAR 接入自己的 Android 应用。
 
-[English](README.en.md) · [GitHub](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android) · [第一次运行](docs/quickstart.md) · [文档导航](docs/README.md) · [官网与激活联系](https://www.huoyan.cc)
+[English](README.en.md) · [GitHub](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android) · [下载 v2.0.0](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android/releases/tag/v2.0.0) · [第一次运行](docs/quickstart.md) · [文档导航](docs/README.md) · [官网与激活联系](https://www.huoyan.cc)
 
 自有业务源码沿用仓库现有的 [Apache License 2.0](LICENSE)。识别引擎、模型和设备运行授权由另行安装的火眼 SDK 提供；第三方库、字体及秤驱动分别遵循[第三方声明](THIRD_PARTY_NOTICES.md)。
 
@@ -49,6 +49,10 @@ Android API 24+；本机 AIDL 需要 API 27+。WebSocket 默认地址为 `ws://1
 ```
 
 修改通信源码后先执行 `:huoyanSampleClient:updateAppSdkJar`，再校验并构建 App。JAR / ZIP 由 `huoyanSampleClient` 模块导出；完整命令、签名与附件约定见[构建](docs/build.md)和[发布](docs/releasing.md)。
+
+GitHub `v2.0.0` 提供六项附件：签名 Release APK、客户端 ZIP、独立 JAR、中英文 Word 接入指南及 `SHA256SUMS`。两份 Word 来自完整接入指南，在源码 `app/src/main/libs/`、ZIP `docs/` 和 Release Assets 同名同字节。默认 APK 使用[公开 Demo 签名](signing/README.md)，用于非商业开源实验与测试；正式集成须配置自己的私有签名。
+
+构建检查和版本发布均须手动运行 GitHub Actions；推送代码或 tag 不自动发版。发布脚本校验真实 APK 包名、版本及签名、JAR 一致性、完整运行库、文档来源与五个附件摘要，记录构建提交。变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 测试覆盖及硬件验收边界见[测试说明](docs/testing.md)。新版本的构建和真机结果以该版本实际报告为准，不将旧版或替身测试当作新版本真实模型验收。
 

@@ -5,6 +5,7 @@ local.properties
 *.iml
 *.jks
 *.keystore
+!signing/huoyan-sample-demo.jks
 *.apk
 *.aab
 *.log
@@ -21,5 +22,7 @@ captures/
 *.pfx
 *.pem
 *.key
+__pycache__/
+*.py[cod]
 .DS_Store
 

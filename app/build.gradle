@@ -28,6 +28,16 @@ def generateLocalizedAppName = tasks.register('generateSampleLocalizedAppName') 
 """, 'UTF-8')
     }
 }
+
+// 公开演示签名与正式签名分开；正式配置缺项时中止，避免产物被错误签名。
+def signingProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) localPropertiesFile.withInputStream { signingProperties.load(it) }
+def signingKeys = ['signing.storeFile', 'signing.storePassword', 'signing.keyAlias', 'signing.keyPassword']
+def configuredSigningKeys = signingKeys.count { signingProperties.getProperty(it)?.trim() }
+if (configuredSigningKeys != 0 && configuredSigningKeys != signingKeys.size())
+    throw new GradleException('正式签名必须完整配置 storeFile、storePassword、keyAlias、keyPassword 四项。')
+
 android {
     namespace 'cc.huoyan.sample'
     compileSdk 33
@@ -39,7 +49,29 @@ android {
         versionName appVersionName
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        demo {
+            storeFile rootProject.file('signing/huoyan-sample-demo.jks')
+            storePassword 'huoyan-demo'
+            keyAlias 'huoyan-sample-demo'
+            keyPassword 'huoyan-demo'
+        }
+        if (configuredSigningKeys == signingKeys.size()) {
+            production {
+                storeFile rootProject.file(signingProperties.getProperty('signing.storeFile'))
+                storePassword signingProperties.getProperty('signing.storePassword')
+                keyAlias signingProperties.getProperty('signing.keyAlias')
+                keyPassword signingProperties.getProperty('signing.keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.demo }
+        release {
+            signingConfig configuredSigningKeys == signingKeys.size() ? signingConfigs.production : signingConfigs.demo
+            minifyEnabled false
+        }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_11
         targetCompatibility JavaVersion.VERSION_11

@@ -3,6 +3,7 @@ package cc.huoyan.app.aidl;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.SharedMemory;
+import android.os.Build;
 
 import androidx.annotation.RequiresApi;
 
@@ -58,8 +59,7 @@ public final class ImageRequestParcel implements Parcelable {
     /**
      * SharedMemory 载体（API 27+ 大图主路径）；null=未使用。
      */
-    @RequiresApi(27)
-    private final SharedMemory sharedMemory;
+    private final MemoryCarrier sharedMemory;
 
     private final byte[] bytes;
 
@@ -90,10 +90,18 @@ public final class ImageRequestParcel implements Parcelable {
     @RequiresApi(27)
     public ImageRequestParcel(SharedMemory sharedMemory, byte[] bytes,
                               int size, int width, int height, int format) {
-        this(null, sharedMemory, bytes, size, width, height, format);
+        this(null, sharedMemory == null ? null : new Api27MemoryCarrier(sharedMemory), bytes,
+                size, width, height, format);
     }
 
-    private ImageRequestParcel(String shmKey, SharedMemory sharedMemory, byte[] bytes,
+    /**
+     * API 24+ 的内联载体入口；WS 不需要解析或加载 SharedMemory 类型。
+     */
+    public static ImageRequestParcel inlineBytes(byte[] bytes, int size, int width, int height, int format) {
+        return new ImageRequestParcel(null, null, bytes, size, width, height, format);
+    }
+
+    private ImageRequestParcel(String shmKey, MemoryCarrier sharedMemory, byte[] bytes,
                                int size, int width, int height, int format) {
         this.shmKey = shmKey;
         this.sharedMemory = sharedMemory;
@@ -116,7 +124,21 @@ public final class ImageRequestParcel implements Parcelable {
      */
     @RequiresApi(27)
     public SharedMemory getSharedMemory() {
-        return sharedMemory;
+        return sharedMemory == null ? null : (SharedMemory) sharedMemory.value();
+    }
+
+    /**
+     * 只检查载体种类，低版本 WS 不调用返回 API 27 类型的访问器。
+     */
+    public boolean hasSharedMemory() {
+        return sharedMemory != null;
+    }
+
+    /**
+     * 释放发送方持有的共享内存；内联载体为空操作，所有权边界不变。
+     */
+    public void closeSharedMemory() {
+        if (sharedMemory != null) sharedMemory.close();
     }
 
     /**
@@ -206,7 +228,7 @@ public final class ImageRequestParcel implements Parcelable {
         }
         long effective;
         if (sharedMemory != null) {
-            int capacity = sharedMemory.getSize();
+            int capacity = sharedMemory.size();
             if (size <= 0) {
                 return "sharedMemory 载体必须携带有效字节数 size（>0）";
             }
@@ -238,7 +260,7 @@ public final class ImageRequestParcel implements Parcelable {
 
     private ImageRequestParcel(Parcel parcel) {
         shmKey = parcel.readString();
-        sharedMemory = (SharedMemory) parcel.readValue(ImageRequestParcel.class.getClassLoader());
+        sharedMemory = readSharedMemory(parcel);
         bytes = parcel.createByteArray();
         size = parcel.readInt();
         width = parcel.readInt();
@@ -249,7 +271,7 @@ public final class ImageRequestParcel implements Parcelable {
     @Override
     public void writeToParcel(Parcel parcel, int flags) {
         parcel.writeString(shmKey);
-        parcel.writeValue(sharedMemory);
+        parcel.writeValue(sharedMemoryValue());
         parcel.writeByteArray(bytes);
         parcel.writeInt(size);
         parcel.writeInt(width);
@@ -259,7 +281,7 @@ public final class ImageRequestParcel implements Parcelable {
 
     @Override
     public int describeContents() {
-        return sharedMemory != null ? sharedMemory.describeContents() : 0;
+        return sharedMemory != null ? sharedMemory.value().describeContents() : 0;
     }
 
     @Override
@@ -276,14 +298,14 @@ public final class ImageRequestParcel implements Parcelable {
                 && height == that.height
                 && format == that.format
                 && Objects.equals(shmKey, that.shmKey)
-                && Objects.equals(sharedMemory, that.sharedMemory)
+                && Objects.equals(sharedMemoryValue(), that.sharedMemoryValue())
                 && java.util.Arrays.equals(bytes, that.bytes);
     }
 
     @Override
     public int hashCode() {
         int result = Objects.hashCode(shmKey);
-        result = 31 * result + Objects.hashCode(sharedMemory);
+        result = 31 * result + Objects.hashCode(sharedMemoryValue());
         result = 31 * result + java.util.Arrays.hashCode(bytes);
         result = 31 * result + size;
         result = 31 * result + width;
@@ -294,7 +316,7 @@ public final class ImageRequestParcel implements Parcelable {
     @Override
     public String toString() {
         return "ImageRequestParcel(shmKey=" + shmKey + ", sharedMemory="
-                + (sharedMemory == null ? "null" : sharedMemory.getSize() + "B") + ", bytes="
+                + (sharedMemory == null ? "null" : sharedMemory.size() + "B") + ", bytes="
                 + (bytes == null ? "null" : bytes.length + "B")
                 + ", size=" + size + ", width=" + width + ", height=" + height + ", format=" + format + ")";
     }
@@ -310,4 +332,55 @@ public final class ImageRequestParcel implements Parcelable {
             return new ImageRequestParcel[size];
         }
     };
+
+    private Parcelable sharedMemoryValue() {
+        return sharedMemory == null ? null : sharedMemory.value();
+    }
+
+    private static MemoryCarrier readSharedMemory(Parcel parcel) {
+        Parcelable value = (Parcelable) parcel.readValue(ImageRequestParcel.class.getClassLoader());
+        if (value == null) return null;
+        if (Build.VERSION.SDK_INT < 27)
+            throw new IllegalStateException("SharedMemory 载体需要 Android API 27+");
+        return Api27MemoryCarrier.from(value);
+    }
+
+    /**
+     * 普通载体只依赖低版本接口；平台新类型和操作集中在 API 27 实现中。
+     */
+    private interface MemoryCarrier {
+        Parcelable value();
+
+        int size();
+
+        void close();
+    }
+
+    @RequiresApi(27)
+    private static final class Api27MemoryCarrier implements MemoryCarrier {
+        private final SharedMemory memory;
+
+        Api27MemoryCarrier(SharedMemory memory) {
+            this.memory = memory;
+        }
+
+        static MemoryCarrier from(Parcelable value) {
+            return new Api27MemoryCarrier((SharedMemory) value);
+        }
+
+        @Override
+        public Parcelable value() {
+            return memory;
+        }
+
+        @Override
+        public int size() {
+            return memory.getSize();
+        }
+
+        @Override
+        public void close() {
+            memory.close();
+        }
+    }
 }

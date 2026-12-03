@@ -11,7 +11,8 @@
 - 确认留样保存后按打印设置开关决定是否自动打印一次，并结束本次登记，不提供继续留样；开关默认开启、即时保存，不影响手动补打和打印测试。设置页复用识物的 USB ESC/POS、纸宽和测试交互，设置及记录详情不展示标签预览；实际输出固定食品留样标签模板。记录无已打印/未打印状态或筛选；记录行及详情可手动补打。打印弹窗阻止操作，回执后保留成功或异常信息，只能用户关闭；内部尝试凭证防止重建或进程重启自动重发。USB ESC/POS成功仅代表数据已发送，不代表物理出纸。
 - 中文注释和日志；手动修改使用 apply_patch。Java/XML 交付前使用 Android Studio 格式化。
 - 用户可见文案使用中英文资源，餐次与设备协议等历史持久值保持兼容并在显示时映射，不随语言切换改写业务名称。公开截图只用隔离演示数据和合成图，不包含实际人脸、留样照片、人员资料或授权。
-- JDK 使用 D:/JDK，Gradle 缓存 D:/Gradle；临时文件仅工作区根 codexFile。远程创建、推送和发布须由用户明确授权；主仓库为 GitHub `huoyan-ai-opensource/huoyan-opensource-sample-android`，main 保存当前交付源码，develop 准备后续版本。GitHub 使用已验证源码快照初始化；原 CNB 仓库 `xinhaizhikong/huoyan-client/huoyan-opensource-sample-android` 及其历史独立保留，不改变其可见性，不向 GitHub 追加旧 CNB 历史。
+- JDK 使用 D:/JDK，Gradle 缓存 D:/Gradle；临时文件仅工作区根 codexFile。远程创建、推送和发布须由用户明确授权；唯一维护仓库为 GitHub `huoyan-ai-opensource/huoyan-opensource-sample-android`，main 保存当前交付源码，develop 准备后续版本。
+- 版本发布参照收菜：提供签名 Release APK、完整客户端 ZIP、独立 JAR、中英文 Word 接入指南及 SHA256SUMS 共六项附件。Word 源文件在 app/src/main/libs，ZIP 的 docs/ 与 Release 附件须保持同名同字节，详情见 docs/releasing.md。签名默认使用本项目公开 Demo 密钥，正式签名仅从未入库的 local.properties 读取，部分配置必须失败。
 
 
 - SDK连接、系统设置、相机、电子秤及主页状态卡直接复用收菜原版交互，单域接识物；安装地址取识物 SdkShell.DEFAULT_APK_URL，校验包名 cc.huoyan。

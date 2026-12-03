@@ -272,14 +272,14 @@ public interface SdkChannelBridge {
      * 按当前通道构造 JPEG/PNG 字节载体；AIDL 大图使用共享内存，无法承载时返回 null。
      */
     default ImageRequestParcel createPhotoRequest(byte[] bytes, int format) {
-        return new ImageRequestParcel(null, bytes, bytes.length, 0, 0, format);
+        return ImageRequestParcel.inlineBytes(bytes, bytes.length, 0, 0, format);
     }
 
     /**
      * 构造保留几何的编码图像载体；所有权只在单次调用期间有效。
      */
     default ImageRequestParcel createEncodedImageRequest(byte[] bytes, int width, int height, int format) {
-        return new ImageRequestParcel(null, bytes, bytes.length, width, height, format);
+        return ImageRequestParcel.inlineBytes(bytes, bytes.length, width, height, format);
     }
 
     /**

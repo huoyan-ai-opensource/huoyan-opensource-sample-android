@@ -9,13 +9,19 @@
 | 项目 | 内容 |
 | --- | --- |
 | 通信 JAR | `huoyan-sample-client-2.0.0.jar`，同时含物料与人脸接口 |
-| 交付 ZIP | JAR、运行库、双语 Markdown 指南、示例、混淆规则、许可 |
+| 交付 ZIP | JAR、运行库及摘要清单、双语 Markdown、`docs/` 中英文 Word、示例、混淆规则、许可 |
+| 中文 Word | `huoyan-sample-client-2.0.0-integration-guide.zh-CN.docx` |
+| English Word | `huoyan-sample-client-2.0.0-integration-guide.en.docx` |
 | 推荐 facade | `cc.huoyan.sample.sdk.client.HuoyanSampleClient` |
 | 兼容物料 API | `cc.huoyan.sdk.client.HuoyanSdkClient` 及原有模型 |
 | 外部 SDK | 另行安装的 `cc.huoyan`；管理授权、模型、引擎和共享样本 |
 | 宿主 | Android API 24+ / Java 11；本机 AIDL 要求 API 27+ |
 
 App、JAR 与 SDK 版本独立。JAR 不提供相机 UI、电子秤、标签打印、业务数据库、重量门禁或人工确认；这些由宿主实现。先向[火眼](https://www.huoyan.cc)确认设备、芯片、宿主包名、授权和模型，再接入真实识别。
+
+Word 由 `scripts/build-integration-guides.py` 从本指南及英文指南生成，源码交付位置为 `app/src/main/libs/`。客户端 ZIP 的 `docs/` 与 GitHub Release Assets 复制同名、同字节文档；`META-INF/source.json` 记录对应 Markdown 的 SHA-256。修改指南后先重新生成和审阅 Word，再运行 `clientDistribution`。发布脚本校验正文、版本、源摘要及三处内容一致性；Word 不另外转换或重命名。
+
+GitHub `v2.0.0` 使用六项附件：`huoyan-sample-2.0.0-release.apk`、客户端 ZIP、独立 JAR、上述两份 Word 和 `SHA256SUMS`。摘要清单仅包含五个实际附件，不包含自身；Assets 不设置自定义展示名。完整流程见[发布说明](../docs/releasing.md)。
 
 ## 2. 宿主配置
 

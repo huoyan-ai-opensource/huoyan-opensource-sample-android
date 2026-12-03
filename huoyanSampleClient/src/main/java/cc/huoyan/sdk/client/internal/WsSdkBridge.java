@@ -338,7 +338,7 @@ public final class WsSdkBridge implements SdkChannelBridge {
                 || rgbFrame.length != (long) width * height * 3) {
             throw new IllegalArgumentException("RGB888 帧长度必须等于正数 width*height*3");
         }
-        return new ImageRequestParcel(null, rgbFrame, rgbFrame.length, width, height,
+        return ImageRequestParcel.inlineBytes(rgbFrame, rgbFrame.length, width, height,
                 ImageRequestParcel.FORMAT_RGB888);
     }
 
@@ -476,7 +476,7 @@ public final class WsSdkBridge implements SdkChannelBridge {
         if (!isConnected())
             return new PhotoUploadResultParcel(LOCAL_DISCONNECTED, "SDK 未连接，请求未发送", null);
         if (image == null || image.getBytes() == null || image.getBytes().length == 0
-                || image.getSharedMemory() != null || image.getShmKey() != null
+                || image.hasSharedMemory() || image.getShmKey() != null
                 || (image.getFormat() != ImageRequestParcel.FORMAT_JPEG
                 && image.getFormat() != ImageRequestParcel.FORMAT_PNG)) {
             return new PhotoUploadResultParcel(-7, "需 JPEG/PNG 字节载体", null);
@@ -883,7 +883,7 @@ public final class WsSdkBridge implements SdkChannelBridge {
         if (image == null || image.getFormat() != ImageRequestParcel.FORMAT_JPEG)
             return toRgbPayload(image);
         byte[] bytes = image.getBytes();
-        if (bytes == null || image.getSharedMemory() != null || image.getShmKey() != null) {
+        if (bytes == null || image.hasSharedMemory() || image.getShmKey() != null) {
             return ImagePayload.error("WS JPEG 只支持 bytes 载体");
         }
         int size = image.getSize() == 0 ? bytes.length : image.getSize();
@@ -938,7 +938,7 @@ public final class WsSdkBridge implements SdkChannelBridge {
         }
         byte[] bytes = image.getBytes();
         int present = (image.getShmKey() != null ? 1 : 0)
-                + (image.getSharedMemory() != null ? 1 : 0) + (bytes != null ? 1 : 0);
+                + (image.hasSharedMemory() ? 1 : 0) + (bytes != null ? 1 : 0);
         if (present != 1) {
             return ImagePayload.error("图像载体必须为 shmKey/sharedMemory/bytes 恰选一");
         }

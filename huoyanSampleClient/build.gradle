@@ -2,6 +2,9 @@ plugins { id 'com.android.library' }
 
 def clientVersion = '2.0.0'
 def guideNames = ['README.md', 'README.en.md', 'INTEGRATION_GUIDE.md', 'INTEGRATION_GUIDE.en.md']
+def integrationGuides = ['zh-CN', 'en'].collect { language ->
+    rootProject.file("app/src/main/libs/huoyan-sample-client-${clientVersion}-integration-guide.${language}.docx")
+}
 
 android {
     namespace 'cc.huoyan.sample.sdk.client'
@@ -104,25 +107,54 @@ def compileExample = tasks.register('compileExample', JavaCompile) {
     options.encoding = 'UTF-8'
 }
 
+def runtimeManifest = layout.buildDirectory.file('outputs/jar/runtime-dependencies.json')
+def writeRuntimeDependencies = tasks.register('writeRuntimeDependencies') {
+    inputs.files(configurations.releaseRuntimeClasspath)
+    inputs.property('clientVersion', clientVersion)
+    outputs.file(runtimeManifest)
+    doLast {
+        def artifacts = configurations.releaseRuntimeClasspath.resolvedConfiguration.resolvedArtifacts
+                .findAll { it.file.isFile() && it.file.name.endsWith('.jar') }.sort { it.file.name }
+        if (artifacts.collect { it.file.name }.toSet().size() != artifacts.size())
+            throw new GradleException('运行库包含同名 JAR，不能生成可验证的客户端交付包。')
+        def dependencies = artifacts.collect { artifact ->
+            def id = artifact.moduleVersion.id
+            [file: artifact.file.name, group: id.group, module: id.name, version: id.version,
+             sha256: java.security.MessageDigest.getInstance('SHA-256').digest(artifact.file.bytes).encodeHex().toString()]
+        }
+        def target = runtimeManifest.get().asFile
+        target.parentFile.mkdirs()
+        target.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(
+                [schema: 1, clientVersion: clientVersion, dependencies: dependencies])) + '\n', 'UTF-8')
+    }
+}
+
 tasks.register('clientDistribution', Zip) {
-    dependsOn compileExample, 'testReleaseUnitTest'
+    dependsOn compileExample, 'testReleaseUnitTest', writeRuntimeDependencies
     archiveFileName = "huoyan-sample-client-${clientVersion}.zip"
     destinationDirectory = layout.buildDirectory.dir('distributions')
     from(clientJar) { into 'libs' }
     from(configurations.releaseRuntimeClasspath) { into 'libs'; include '*.jar' }
+    from(runtimeManifest)
     from guideNames
     from 'consumer-rules.pro', 'SOURCE_ORIGINS.md'
     from(rootProject.file('LICENSE'), rootProject.file('THIRD_PARTY_NOTICES.md'))
     from(rootProject.file('docs/licenses')) { into 'docs/licenses' }
+    from(integrationGuides) { into 'docs' }
     from('samples') { into 'samples' }
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     inputs.files(guideNames.collect { file(it) })
+    inputs.files(integrationGuides)
     doFirst {
         guideNames.each { name ->
             def guide = file(name)
             if (!guide.isFile() || guide.length() == 0)
                 throw new GradleException("缺少留样客户端接入说明：${name}")
+        }
+        integrationGuides.each { guide ->
+            if (!guide.isFile() || guide.length() == 0)
+                throw new GradleException("缺少有效的中英文 Word 接入指南：${guide.name}")
         }
     }
 }

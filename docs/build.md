@@ -44,10 +44,16 @@ App 只引用 `app/src/main/libs/huoyan-sample-client-2.0.0.jar`，不会在普�
 | Release APK | `app/build/outputs/apk/release/`，文件名以实际签名构建输出为准 |
 | 通信 JAR | `huoyanSampleClient/build/outputs/jar/huoyan-sample-client-2.0.0.jar` |
 | 客户端 ZIP | `huoyanSampleClient/build/distributions/huoyan-sample-client-2.0.0.zip` |
+| 中文 Word | `app/src/main/libs/huoyan-sample-client-2.0.0-integration-guide.zh-CN.docx` |
+| 英文 Word | `app/src/main/libs/huoyan-sample-client-2.0.0-integration-guide.en.docx` |
+
+Word 从模块的两份完整 Markdown 指南生成，修改指南时运行 `python -B scripts/build-integration-guides.py`，审阅排版后用 `--check` 核对来源与代码完整性。Gradle 只消费已提交 Word；`clientDistribution` 缺任一语言文档直接失败，复制到 ZIP `docs/` 时不转换。ZIP 同时包含本次解析的 `runtime-dependencies.json`，列出所有运行 JAR 的坐标及 SHA-256。
+
+完整发布构建后执行 `python -B scripts/prepare-release.py --output build/distributions/release`。脚本调用 SDK Build Tools 的 `aapt` 和 `apksigner` 核对真实 APK，并核对 JAR、双 Word、ZIP、运行库及六附件摘要；本机通过 `ANDROID_HOME` / `ANDROID_SDK_ROOT` 或 `local.properties` 定位工具。`--report` 可指定六附件目录外的来源校验记录。完整发布顺序见[发布说明](releasing.md)。
 
 ## 签名
 
-Debug 构建使用本机 Android 调试签名。不要把本机 `~/.android/debug.keystore` 或正式密钥提交到仓库。Release 的签名方式与实际构建配置一起核对；未签名 APK 不能作为可安装正式附件。任何公开演示签名均不替代生产签名或 SDK 运行授权。
+Debug 和默认 Release 使用本项目公开的 [Demo 签名](../signing/README.md)，仅供非商业开源实验与测试。Release 在未入库的 `local.properties` 中完整配置 `signing.storeFile`、`signing.storePassword`、`signing.keyAlias`、`signing.keyPassword` 时才使用正式签名；配置缺项直接失败，全部未配置才使用 Demo。不要提交本机调试密钥或正式私钥。未签名 APK 不能作为发布附件，公开 Demo 密钥不提供生产身份或 SDK 运行授权。
 
 升级已安装应用时，包名、签名及递增的 `versionCode` 必须兼容。无法覆盖安装时先检查这些值，不用卸载或清数据来掩盖问题。
 
