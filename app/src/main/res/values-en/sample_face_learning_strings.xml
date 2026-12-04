@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sample_face_learning_title">Face learning</string>
-    <string name="sample_face_learning_return">Staff</string>
+    <string name="sample_face_learning_title">Face enrollment</string>
+    <string name="sample_face_learning_return">Staff management</string>
     <string name="sample_face_learning_current">Current staff</string>
     <string name="sample_face_learning_capture">Capture and learn</string>
     <string name="sample_face_learning_forget">Forget face</string>

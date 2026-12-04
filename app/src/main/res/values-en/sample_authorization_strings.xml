@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_authorization_reading">Loading license details…</string>
+    <string name="sample_authorization_read_failed">Could not load all license details: %1$s</string>
+    <string name="sample_authorization_connection_failed">SDK not connected. Check its installation and connection address.</string>
+</resources>

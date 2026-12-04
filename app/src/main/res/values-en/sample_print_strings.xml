@@ -11,7 +11,7 @@
     <string name="sample_print_reprint">Reprint</string>
     <string name="sample_auto_print_title">Print automatically after confirmation</string>
     <string name="sample_auto_print_hint">Automatically print a label when a sample is confirmed</string>
-    <string name="sample_printer_test_stall">Test stall</string>
+    <string name="sample_printer_test_stall">Test serving station</string>
     <string name="sample_printer_test_chef">Test chef</string>
     <string name="sample_printer_test_dish">Test dish</string>
     <string name="sample_printer_test_operator">Test operator</string>

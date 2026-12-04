@@ -1,9 +1,6 @@
 package cc.huoyan.sample.common;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import cc.huoyan.sample.R;
@@ -14,12 +11,15 @@ import cc.huoyan.sample.SampleApplication;
  */
 public final class AppText {
     private static final Map<String, Integer> MESSAGES = messages();
-    private static final List<String> MESSAGE_KEYS = new ArrayList<>(MESSAGES.keySet());
-
-    static {
-        // 先匹配完整错误，避免“人员资料不存在”先被较短的“资料不存在”替换。
-        MESSAGE_KEYS.sort(Comparator.comparingInt(String::length).reversed());
-    }
+    private static final String[] DIAGNOSTIC_PREFIXES = {
+            "识别编码 ", "模型下载 ", "今日已留样 ", "原生相机打开失败（",
+            "原生相机打开失败：", "原生相机采集失败：", "原生相机会话创建失败：",
+            "原生相机图像读取失败：", "USB 相机打开失败：", "顶尖秤连接失败：",
+            "设备串口连接失败：", "电子秤连接中断："
+    };
+    private static final String[] DIAGNOSTIC_SUFFIXES = {
+            "，请在 SDK 连接页检查激活和模型", "，菜名读取失败，请手工确认", " 尚无对应菜名，请手工确认"
+    };
 
     private AppText() {
     }
@@ -32,14 +32,38 @@ public final class AppText {
         if (original == null) return "";
         if (!"en".equals(LocalePreference.locale(SampleApplication.getInstance()).getLanguage()))
             return original;
-        String translated = original;
-        for (String key : MESSAGE_KEYS)
-            if (translated.contains(key))
-                translated = translated.replace(key, text(MESSAGES.get(key)));
+        String translated = diagnosticMessage(original);
         // 外部 SDK 的原始诊断用于排错，保留其内容，不凭字符串猜测业务成功或失败。
         String detailsPrefix = text(R.string.sample_core_external_details, "");
         return containsChinese(translated) && !translated.startsWith(detailsPrefix)
                 ? text(R.string.sample_core_external_details, translated) : translated;
+    }
+
+    private static String diagnosticMessage(String original) {
+        Integer resource = MESSAGES.get(original);
+        if (resource != null) return text(resource);
+        // 只解析本地约定的完整诊断及边界，避免改写远端原文中同名的菜品或人员。
+        for (String key : DIAGNOSTIC_PREFIXES)
+            if (original.startsWith(key)) {
+                String prefix = text(MESSAGES.get(key));
+                String detail = original.substring(key.length());
+                if (prefix.endsWith(":")) prefix += " ";
+                if (key.endsWith("（") && detail.endsWith("）"))
+                    detail = detail.substring(0, detail.length() - 1) + ")";
+                return prefix + diagnosticMessage(detail);
+            }
+        for (String key : DIAGNOSTIC_SUFFIXES)
+            if (original.endsWith(key))
+                return diagnosticMessage(original.substring(0, original.length() - key.length()))
+                        + text(MESSAGES.get(key));
+        if (original.matches("[0-9]+ 份"))
+            return original.substring(0, original.length() - 2) + text(R.string.sample_core_message_091);
+        if (original.contains("\n")) {
+            String[] lines = original.split("\n", -1);
+            for (int i = 0; i < lines.length; i++) lines[i] = diagnosticMessage(lines[i]);
+            return android.text.TextUtils.join("\n", lines);
+        }
+        return original;
     }
 
     public static String meal(String stored) {
@@ -212,8 +236,8 @@ public final class AppText {
         messages.put("设备串口没有读写权限，请检查设备系统配置", R.string.sample_core_message_149);
         messages.put("串口已关闭", R.string.sample_core_message_150);
         messages.put("设备串口连接失败：", R.string.sample_core_message_151);
-        messages.put("未获电子秤 USB 权限，可使用手工数量", R.string.sample_core_message_152);
-        messages.put("未找到配置的电子秤，可使用手工数量", R.string.sample_core_message_153);
+        messages.put("未获电子秤 USB 权限，请授权后再留样", R.string.sample_core_message_152);
+        messages.put("未找到配置的电子秤，请连接后再留样", R.string.sample_core_message_153);
         messages.put("电子秤无法打开", R.string.sample_core_message_154);
         messages.put("电子秤连接中断：", R.string.sample_core_message_155);
         messages.put("恒定", R.string.sample_core_message_156);
@@ -230,6 +254,14 @@ public final class AppText {
         messages.put("请完整填写留样信息，每项最多40字", R.string.sample_core_message_167);
         messages.put("请输入有效的留样克数", R.string.sample_core_message_168);
         messages.put("留样克数须大于0且不超过100000g", R.string.sample_core_message_169);
+        messages.put("菜品样本未收到回执", R.string.sample_translation_dish_samples_no_reply);
+        messages.put("菜品样本分页异常", R.string.sample_translation_dish_samples_page_invalid);
+        messages.put("人脸样本地址无效", R.string.sample_translation_face_sample_address_invalid);
+        messages.put("人脸样本原图不可用", R.string.sample_translation_face_sample_original_unavailable);
+        messages.put("人脸原图过大", R.string.sample_translation_face_original_too_large);
+        messages.put("人脸原图解码失败", R.string.sample_translation_face_original_decode_failed);
+        messages.put("样本图片读取失败", R.string.sample_translation_sample_image_read_failed);
+        messages.put("样本原图过大", R.string.sample_translation_sample_original_too_large);
         return messages;
     }
 }

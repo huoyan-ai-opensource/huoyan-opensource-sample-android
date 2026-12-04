@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sample_dish_learn_action">Learn</string>
-    <string name="sample_ui_staff">Personnel</string>
+    <string name="sample_dish_learn_action">Learning</string>
+    <string name="sample_ui_staff">Staff</string>
     <string name="sample_ui_catalog_title">%1$s management</string>
     <string name="sample_ui_catalog_search">Search %1$s names</string>
     <string name="sample_ui_catalog_columns">%1$s / Details</string>
@@ -14,7 +14,7 @@
     <string name="sample_ui_name_invalid">Enter a name with 1 to 50 characters.</string>
     <string name="sample_ui_list_failed">Could not load the list. Try again.</string>
     <string name="sample_ui_operation_failed">Operation failed</string>
-    <string name="sample_ui_check_input">Check the input.</string>
+    <string name="sample_ui_check_input">Check your input.</string>
     <string name="sample_ui_client_version">Client: v%1$s</string>
     <string name="sample_ui_sdk_connection_mode">SDK connection: %1$s</string>
     <string name="sample_ui_activation_querying">Loading license models…</string>
@@ -31,18 +31,18 @@
     <string name="sample_ui_camera_saved">Camera settings saved</string>
     <string name="sample_ui_material_camera_preview">Material camera · Live preview</string>
     <string name="sample_ui_face_camera_preview">Face camera · Live preview</string>
-    <string name="sample_ui_system_camera">System camera</string>
-    <string name="sample_ui_camera_auto">Auto select  ›</string>
+    <string name="sample_ui_system_camera">Built-in camera</string>
+    <string name="sample_ui_camera_auto">Automatic ›</string>
     <string name="sample_ui_camera_rotation">USB image rotation</string>
-    <string name="sample_ui_camera_preview_hint">The preview preserves its aspect ratio. Configure material and face cameras separately. One camera can be shared between the two tasks.</string>
+    <string name="sample_ui_camera_preview_hint">The preview keeps its aspect ratio. Configure material and face cameras separately. One camera can be shared between the two tasks.</string>
     <string name="sample_ui_device_not_found">No device found. Connect a device first.</string>
     <string name="sample_ui_connection_config">Connection settings</string>
-    <string name="sample_ui_scale_connection">Scale connection</string>
-    <string name="sample_ui_scale_aclas_port">Aclas scale port</string>
+    <string name="sample_ui_scale_connection">Scale connection type</string>
+    <string name="sample_ui_scale_aclas_port">Aclas scale serial port</string>
     <string name="sample_ui_device_serial_port">Device serial port</string>
     <string name="sample_ui_usb_serial_scale">USB serial scale</string>
     <string name="sample_ui_choose">Select</string>
-    <string name="sample_ui_aclas_reading_ports">Loading Aclas scale ports</string>
+    <string name="sample_ui_aclas_reading_ports">Loading Aclas scale serial ports…</string>
     <string name="sample_ui_aclas_driver_failed">The Aclas scale driver could not be loaded on this device.</string>
     <string name="sample_ui_choose_scale">Select scale</string>
     <string name="sample_ui_device_protocol">Device protocol</string>
@@ -56,7 +56,7 @@
     <string name="sample_ui_serial_save">Save serial settings</string>
     <string name="sample_ui_serial_saved">Serial settings saved</string>
     <string name="sample_ui_scale_connect_weight">Connect and view weight</string>
-    <string name="sample_ui_choose_aclas_port">Select an Aclas scale port first.</string>
+    <string name="sample_ui_choose_aclas_port">Select an Aclas scale serial port first.</string>
     <string name="sample_ui_invalid_baud">Enter a valid baud rate, such as 9600.</string>
     <string name="sample_ui_unsupported_baud">Select a supported baud rate, such as 9600.</string>
     <string name="sample_ui_invalid_serial_path">Enter a valid device serial path, such as /dev/ttyS1.</string>
@@ -74,18 +74,18 @@
     <string name="sample_ui_learning_empty">No learning images yet</string>
     <string name="sample_ui_learning_retry_hint">Tap to retry, or check the SDK connection.</string>
     <string name="sample_ui_learning_capture_hint">Place a dish in front of the camera and tap Capture to learn.</string>
-    <string name="sample_ui_learning_delete">Delete learning image</string>
-    <string name="sample_ui_learning_delete_confirm">Delete this learning image?</string>
-    <string name="sample_ui_learning_deleted">Learning image deleted</string>
+    <string name="sample_ui_learning_delete">Delete learned image</string>
+    <string name="sample_ui_learning_delete_confirm">Delete this learned image?</string>
+    <string name="sample_ui_learning_deleted">Learned image deleted</string>
     <string name="sample_ui_learning_forget">Forget dish</string>
-    <string name="sample_ui_learning_forget_confirm">Forget all learning images for “%1$s”?</string>
-    <string name="sample_ui_learning_forgetting">Forgetting dish</string>
+    <string name="sample_ui_learning_forget_confirm">Forget all learned images for “%1$s”?</string>
+    <string name="sample_ui_learning_forgetting">Forgetting…</string>
     <string name="sample_ui_learning_forgotten">Dish forgotten</string>
     <string name="sample_ui_learning_context_changed">The SDK connection or dish changed. Check the learning images again.</string>
     <string name="sample_ui_learning_delete_connection_changed">The SDK connection changed. No further images were deleted. Check before retrying.</string>
     <string name="sample_ui_learning_delete_no_reply">No deletion result was received. Check the samples before retrying.</string>
     <string name="sample_ui_learned_image_description">Learned image %1$d</string>
-    <string name="sample_ui_missing_image_description">Sample %1$d has no image</string>
+    <string name="sample_ui_missing_image_description">Original image unavailable for sample %1$d</string>
     <string name="sample_ui_camera_frame_missing">No valid camera frame. Open the camera or check camera settings.</string>
     <string name="sample_ui_camera_encode_failed">Could not encode the camera image.</string>
     <string name="sample_ui_camera_decode_failed">Could not decode the camera image.</string>
@@ -142,7 +142,7 @@
     <string name="sample_ui_xml_mirror_image">Mirror image</string>
     <string name="sample_ui_xml_lan_sdk">LAN SDK</string>
     <string name="sample_ui_xml_connect_sdk">Connect to recognition SDK</string>
-    <string name="sample_ui_xml_sampling_entry">Record sample</string>
+    <string name="sample_ui_xml_sampling_entry">Sample registration</string>
     <string name="sample_ui_xml_records_reprint">Sample records and reprints</string>
     <string name="sample_ui_xml_name">Name</string>
     <string name="sample_ui_xml_name_details">Name / details</string>
@@ -151,8 +151,8 @@
     <string name="sample_ui_xml_choose_dish">Select a dish  ›</string>
     <string name="sample_ui_xml_all_statuses">All statuses</string>
     <string name="sample_ui_xml_face_camera">Face camera</string>
-    <string name="sample_ui_xml_device_activation">Device authorization and activation</string>
-    <string name="sample_ui_xml_device_models">Device authorization and models</string>
+    <string name="sample_ui_xml_device_activation">Device license and activation</string>
+    <string name="sample_ui_xml_device_models">Device license and models</string>
     <string name="sample_ui_xml_device_status">Device status</string>
     <string name="sample_ui_xml_recognition_test">Test recognition</string>
     <string name="sample_ui_xml_sdk_pending">Recognition SDK · Not connected</string>

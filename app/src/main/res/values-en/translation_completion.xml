@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_translation_dish_samples_no_reply">No response was received for dish samples</string>
+    <string name="sample_translation_dish_samples_page_invalid">The dish sample pages are invalid. Reload the samples</string>
+    <string name="sample_translation_face_sample_address_invalid">The face sample address is invalid</string>
+    <string name="sample_translation_face_sample_original_unavailable">The original face sample image is unavailable</string>
+    <string name="sample_translation_face_original_too_large">The original face image is too large</string>
+    <string name="sample_translation_face_original_decode_failed">Could not decode the original face image</string>
+    <string name="sample_translation_sample_image_read_failed">Could not load the sample image</string>
+    <string name="sample_translation_sample_original_too_large">The original sample image is too large</string>
+    <string name="sample_scale_aclas_connection_failed">Aclas scale connection failed: %1$s</string>
+    <string name="sample_scale_serial_connection_failed">Device serial port connection failed: %1$s</string>
+    <string name="sample_scale_connection_interrupted">Scale connection interrupted: %1$s</string>
+</resources>

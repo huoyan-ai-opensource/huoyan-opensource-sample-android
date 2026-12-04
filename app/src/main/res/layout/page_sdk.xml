@@ -77,7 +77,7 @@
                 android:textColor="#293A51"
                 android:fontFamily="@font/retail_sans"
                 android:includeFontPadding="false"
-                android:text="@string/land_sdk_save_first"
+                android:text="@string/land_connection_untested"
                 android:id="@+id/sdkLocalStatus"
                 android:layout_marginTop="@dimen/dp_6" />
 
@@ -88,7 +88,7 @@
                 android:textColor="#293A51"
                 android:fontFamily="@font/retail_sans"
                 android:includeFontPadding="false"
-                android:text="@string/sdk_local_help"
+                android:text="@string/sdk_local_aidl_help"
                 android:id="@+id/sdkLocalTitle"
                 android:layout_marginTop="@dimen/dp_6" />
         </LinearLayout>

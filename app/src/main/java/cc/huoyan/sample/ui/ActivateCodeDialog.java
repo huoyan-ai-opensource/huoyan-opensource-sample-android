@@ -177,12 +177,16 @@ public class ActivateCodeDialog extends DialogFragment {
     private void buildKeyboard(LinearLayout keyboard, LayoutInflater inflater) {
         String[] rows = {"123456789", "QWERTYUP", "ASDFGHJKL", "ZXCVBNM"};
         int gap = (int) getResources().getDimension(R.dimen.dp_4);
-        int width = getResources().getDimensionPixelSize(R.dimen.dp_32);
+        // 窄屏按九列实际可用宽度收缩，保留标准高度和退格的两列占位。
+        int padding = getResources().getDimensionPixelSize(R.dimen.dp_6) * 2;
+        int width = Math.min(getResources().getDimensionPixelSize(R.dimen.dp_32),
+                Math.max(1, (dialogWidth() - padding - 8 * gap) / 9));
         for (String row : rows) {
             for (int index = 0; index < row.length(); index++) {
                 String character = row.substring(index, index + 1);
                 View key = keyboard.findViewWithTag("activation-key-" + character);
                 LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) key.getLayoutParams();
+                params.width = width;
                 params.leftMargin = index == 0 ? 0 : gap;
                 key.setLayoutParams(params);
                 key.setOnClickListener(view -> insert(character));
@@ -233,6 +237,12 @@ public class ActivateCodeDialog extends DialogFragment {
         return Math.round(value * getResources().getDisplayMetrics().density);
     }
 
+    private int dialogWidth() {
+        View decor = requireActivity().getWindow().getDecorView();
+        int width = decor.getWidth() > 0 ? decor.getWidth() : getResources().getDisplayMetrics().widthPixels;
+        return Math.max(1, Math.min(getResources().getDimensionPixelSize(R.dimen.dp_348), width - dp(32)));
+    }
+
     /**
      * 限制弹窗边界并隐藏系统输入法，矮窗口保留固定取消和激活按钮。
      */
@@ -245,9 +255,11 @@ public class ActivateCodeDialog extends DialogFragment {
         window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN | WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         View decor = requireActivity().getWindow().getDecorView();
-        ((BoundedDialogLayout) requireView()).setMaxHeight(decor.getHeight() - dp(32));
-        window.setLayout(Math.min(getResources().getDimensionPixelSize(R.dimen.dp_348),
-                decor.getWidth() - dp(32)), WindowManager.LayoutParams.WRAP_CONTENT);
+        // 恢复的 Fragment 可能早于宿主首帧启动，零尺寸不能转成负窗口宽高。
+        android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
+        int height = decor.getHeight() > 0 ? decor.getHeight() : metrics.heightPixels;
+        ((BoundedDialogLayout) requireView()).setMaxHeight(height - dp(32));
+        window.setLayout(dialogWidth(), WindowManager.LayoutParams.WRAP_CONTENT);
         editText.requestFocus();
     }
 

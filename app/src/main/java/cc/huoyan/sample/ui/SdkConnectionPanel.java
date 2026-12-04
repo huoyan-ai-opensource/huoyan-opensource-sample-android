@@ -2,6 +2,7 @@ package cc.huoyan.sample.ui;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -24,10 +25,12 @@ import java.util.concurrent.Executors;
 import cc.huoyan.sample.R;
 import cc.huoyan.sample.common.ui.AlertConfirmDialogListener;
 import cc.huoyan.sample.common.ui.AlertDialog;
+import cc.huoyan.sample.common.ui.LoadingDialog;
 import cc.huoyan.sample.data.SPManager;
 import cc.huoyan.sdk.client.HuoyanSdkClient;
 import cc.huoyan.sdk.client.SdkConfig;
 import cc.huoyan.sdk.client.SdkDiscovery;
+import cc.huoyan.sdk.client.model.StatusSnapshot;
 
 /**
  * 识物 SDK 连接页的静态布局与交互，后台任务不持有页面 Context。
@@ -65,7 +68,8 @@ final class SdkConnectionPanel implements SdkConnectionPresenter.View {
         SdkConnectionPresenter.Store store = new SdkConnectionPresenter.Store() {
             @Override
             public boolean isLan() {
-                return sp.contains("sdk_lan") ? sp.getBoolean("sdk_lan") : !SdkConfig.DEFAULT_WS_ENDPOINT.equals(sp.getString("sdk_url", SdkConfig.DEFAULT_WS_ENDPOINT));
+                // 按业务实际使用的通道显示；历史本机 WS 仍归入 WS，不冒充 AIDL。
+                return !sp.getBoolean("sdk_local_aidl");
             }
 
             @Override
@@ -83,7 +87,13 @@ final class SdkConnectionPanel implements SdkConnectionPresenter.View {
         address.setText(state == null ? store.ip() : state.getString("address", store.ip()));
         address.setContentDescription(activity.getString(R.string.land_sdk_device_ip));
         presenter.restore(state == null ? store.isLan() : state.getBoolean("lan"));
-        activity.findViewById(R.id.sdkAidl).setOnClickListener(v -> presenter.selectLocal());
+        activity.findViewById(R.id.sdkAidl).setOnClickListener(v -> {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) {
+                activity.error(activity.getString(R.string.sdk_local_aidl_requires_android));
+                return;
+            }
+            presenter.selectLocal();
+        });
         activity.findViewById(R.id.sdkWs).setOnClickListener(v -> presenter.selectLan());
         probe.setOnClickListener(v -> presenter.query(false, address.getText().toString()));
         discover.setOnClickListener(v -> presenter.query(true, address.getText().toString()));
@@ -117,7 +127,7 @@ final class SdkConnectionPanel implements SdkConnectionPresenter.View {
         activity.findViewById(R.id.sdkLocalContent).setVisibility(lan ? View.GONE : View.VISIBLE);
         activity.findViewById(R.id.sdkActions).setVisibility(lan ? View.VISIBLE : View.GONE);
         address.setEnabled(lan);
-        ((TextView) activity.findViewById(R.id.sdkLocalStatus)).setText(R.string.land_sdk_save_first);
+        ((TextView) activity.findViewById(R.id.sdkLocalStatus)).setText(R.string.land_connection_untested);
         resetQuery();
     }
 
@@ -141,6 +151,7 @@ final class SdkConnectionPanel implements SdkConnectionPresenter.View {
 
     @Override
     public void resetQuery() {
+        closeLoading();
         setBusy(false);
         status.setText(R.string.land_connection_untested);
         showAddresses(java.util.Collections.emptyList());
@@ -148,28 +159,48 @@ final class SdkConnectionPanel implements SdkConnectionPresenter.View {
 
     @Override
     public void querying(boolean scan, String ip) {
+        closeLoading();
         setBusy(true);
         showAddresses(java.util.Collections.emptyList());
-        status.setText(scan ? activity.getString(R.string.ws_scanning) : activity.getString(R.string.ws_testing, ip));
+        status.setText(R.string.land_connection_untested);
+        if (activity.getSupportFragmentManager().isStateSaved()) return;
+        LoadingDialog loading = new LoadingDialog(scan ? activity.getString(R.string.ws_scanning)
+                : activity.getString(R.string.ws_testing, ip));
+        loading.setCancelAction(() -> {
+            presenter.cancel();
+            resetQuery();
+        });
+        loading.showNow(activity.getSupportFragmentManager(), "sdkQuery");
     }
 
     @Override
     public void queryResult(boolean scan, String ip, Boolean result, List<String> found) {
+        closeLoading();
         setBusy(false);
         if (scan) {
-            status.setText(found.isEmpty() ? activity.getString(R.string.ws_not_found)
-                    : activity.getString(R.string.ws_found, found.size()));
             showAddresses(found);
-        } else if (result)
-            status.setText(activity.getString(R.string.ws_test_success, ip));
-        else status.setText(activity.getString(R.string.ws_test_failed, ip));
+            if (found.isEmpty()) activity.error(activity.getString(R.string.ws_not_found));
+            else activity.success(activity.getString(R.string.ws_found, found.size()));
+        } else {
+            boolean connected = Boolean.TRUE.equals(result);
+            status.setText(connected ? R.string.receipt_sdk_available : R.string.receipt_sdk_unavailable);
+            if (connected) activity.success(activity.getString(R.string.ws_test_success, ip));
+            else activity.error(activity.getString(R.string.ws_test_failed, ip));
+        }
+    }
+
+    private void closeLoading() {
+        androidx.fragment.app.Fragment previous = activity.getSupportFragmentManager().findFragmentByTag("sdkQuery");
+        if (previous instanceof LoadingDialog)
+            ((LoadingDialog) previous).dismissAllowingStateLoss();
     }
 
     @Override
     public void localResult(Boolean result) {
         TextView local = activity.findViewById(R.id.sdkLocalStatus);
-        if (result) local.setText(R.string.land_sdk_connected);
-        else local.setText(R.string.land_sdk_save_first);
+        if (Boolean.TRUE.equals(result)) local.setText(R.string.land_sdk_connected);
+        else local.setText(Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1
+                ? R.string.sdk_local_aidl_requires_android : R.string.sdk_local_unavailable);
     }
 
     private String connectionLabel(boolean connected) {
@@ -233,6 +264,7 @@ final class SdkConnectionPanel implements SdkConnectionPresenter.View {
     }
 
     void close() {
+        closeLoading();
         presenter.detach();
         worker.shutdownNow();
         ui.removeCallbacksAndMessages(null);
@@ -250,15 +282,18 @@ final class SdkConnectionPanel implements SdkConnectionPresenter.View {
 
         @Override
         public Boolean connectLocal() throws Exception {
-            SdkConfig config = android.os.Build.VERSION.SDK_INT >= 27 ? SdkConfig.aidl() : SdkConfig.websocket(SdkConfig.DEFAULT_WS_ENDPOINT);
-            try (HuoyanSdkClient client = HuoyanSdkClient.create(context, config)) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1
+                    || !SPManager.getInstance().getBoolean("sdk_local_aidl")) return false;
+            try (HuoyanSdkClient client = HuoyanSdkClient.create(context, SdkConfig.aidl())) {
                 client.connect();
                 long until = android.os.SystemClock.elapsedRealtime() + 6000;
                 while (!client.isConnected() && android.os.SystemClock.elapsedRealtime() < until) {
                     if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
                     Thread.sleep(100);
                 }
-                return client.isConnected() && client.getStatus() != null;
+                if (!client.isConnected()) return false;
+                StatusSnapshot state = client.getStatus();
+                return state != null && state.getCode() == 0;
             }
         }
 

@@ -1,16 +1,16 @@
 <resources>
 
-    <string name="activate_scan_code">Scan to Activate</string>
+    <string name="activate_scan_code">Scan to activate</string>
 
     <string name="activation_backspace">Delete; hold to repeat</string>
 
     <string name="activation_clear">Clear</string>
 
-    <string name="activation_input_description">Enter 16 characters, grouped in fours</string>
+    <string name="activation_input_description">Enter the 16-character activation code, grouped in fours</string>
 
-    <string name="activation_input_title">Activation code</string>
+    <string name="activation_input_title">Enter activation code</string>
 
-    <string name="activation_keyboard_hint">Uppercase and digits; no 0, I or O</string>
+    <string name="activation_keyboard_hint">Uppercase letters and digits only; no 0, I or O</string>
 
     <string name="button_cancel">Cancel</string>
 
@@ -20,15 +20,15 @@
 
     <string name="button_forget">Forget</string>
 
-    <string name="button_ok">OK</string>
+    <string name="button_ok">Confirm</string>
 
-    <string name="button_save_config">Save Settings</string>
+    <string name="button_save_config">Save settings</string>
 
     <string name="button_save_learning">Save</string>
 
     <string name="camera_type_uvc">USB camera</string>
 
-    <string name="checkout_sdk_connection">Connection</string>
+    <string name="checkout_sdk_connection">Connection type</string>
 
     <string name="cloud_title">Cloud services</string>
 
@@ -56,7 +56,7 @@
 
     <string name="home_checkout_unavailable">Unavailable</string>
 
-    <string name="home_copyright">广州芯海智控科技有限公司</string>
+    <string name="home_copyright">Guangzhou Xinhai Intelligent Control Technology Co., Ltd.</string>
 
     <string name="home_enter_checkout">Start sampling</string>
 
@@ -64,7 +64,7 @@
 
     <string name="home_goods_title">Staff management</string>
 
-    <string name="home_maintenance_subtitle">Authorization · Device information</string>
+    <string name="home_maintenance_subtitle">License details · About device</string>
 
     <string name="home_maintenance_title">System settings</string>
 
@@ -88,7 +88,7 @@
 
     <string name="home_sdk_starting">Starting SDK, please wait…</string>
 
-    <string name="home_sdk_subtitle">Connection status · Authorization</string>
+    <string name="home_sdk_subtitle">Connection status · License</string>
 
     <string name="home_sdk_title">SDK connection</string>
 
@@ -96,19 +96,19 @@
 
     <string name="home_shop_subtitle">Manage sampling stations</string>
 
-    <string name="home_shop_title">Station management</string>
+    <string name="home_shop_title">Serving station management</string>
 
-    <string name="home_title">HuoYan Food Sampling</string>
+    <string name="home_title">FireEyes Food Sampling</string>
 
     <string name="home_waiting_review">Awaiting approval</string>
 
     <string name="land_activate_device">Activate device</string>
 
-    <string name="land_camera_display_settings">Camera image</string>
+    <string name="land_camera_display_settings">Image settings</string>
 
     <string name="land_chevron">›</string>
 
-    <string name="land_connection_type">Connection</string>
+    <string name="land_connection_type">Connection type</string>
 
     <string name="land_connection_untested">Connection not tested</string>
 
@@ -132,7 +132,7 @@
 
     <string name="land_save_connection">Save connection</string>
 
-    <string name="land_sdk_aidl">Local</string>
+    <string name="land_sdk_aidl">Local AIDL</string>
 
     <string name="land_sdk_connected">SDK connected</string>
 
@@ -146,7 +146,7 @@
 
     <string name="land_sdk_version">SDK version</string>
 
-    <string name="land_sdk_ws">LAN</string>
+    <string name="land_sdk_ws">LAN WS</string>
 
     <string name="land_title_authorization">Device license</string>
 
@@ -156,7 +156,7 @@
 
     <string name="language_setting">Language</string>
 
-    <string name="learning_capture">Capture</string>
+    <string name="learning_capture">Capture and learn</string>
 
     <string name="learning_edit">Edit</string>
 
@@ -164,7 +164,7 @@
 
     <string name="learning_images">Learned images</string>
 
-    <string name="learning_load_more">Swipe up for more images</string>
+    <string name="learning_load_more">Swipe up to load more images</string>
 
     <string name="learning_loading_more">Loading more images…</string>
 
@@ -174,7 +174,7 @@
 
     <string name="learning_remove_image">Delete this learned image</string>
 
-    <string name="learning_title">Learning management</string>
+    <string name="learning_title">Learning</string>
 
     <string name="panel_activation_button">Activate</string>
 
@@ -194,7 +194,7 @@
 
     <string name="panel_device_model">Device model</string>
 
-    <string name="panel_hardware_serial">Hardware serial</string>
+    <string name="panel_hardware_serial">Hardware serial number</string>
 
     <string name="printer_error_not_connected">Printer not connected</string>
 
@@ -222,13 +222,13 @@
 
     <string name="printer_working">Connecting and processing the print request. Allow USB access if prompted.</string>
 
-    <string name="receipt_sdk_available">connected</string>
+    <string name="receipt_sdk_available">Connected</string>
 
-    <string name="receipt_sdk_unavailable">disconnected</string>
+    <string name="receipt_sdk_unavailable">Disconnected</string>
 
     <string name="sdk_connection_saved">SDK connection saved (%1$s)</string>
 
-    <string name="sdk_discovery_empty">Tap LAN discovery to find devices</string>
+    <string name="sdk_discovery_empty">Tap Find LAN devices to search the local network.</string>
 
     <string name="sdk_local_help">Use the SDK on this device. No IP address is needed.</string>
 
@@ -276,7 +276,7 @@
 
     <string name="toast_printer_connected">Connected</string>
 
-    <string name="ws_discover">Search LAN</string>
+    <string name="ws_discover">Find LAN devices</string>
 
     <string name="ws_found">SDK addresses found: %1$d. Select an address.</string>
 
@@ -306,7 +306,7 @@
 
     <string name="receipt_learning_reload">Reload</string>
 
-    <string name="receipt_learning_management">Dishes</string>
+    <string name="receipt_learning_management">Dish management</string>
 
     <string name="receipt_learning_switch">Switch dish</string>
 
@@ -318,7 +318,7 @@
 
     <string name="home_learning_subtitle">Dish details · Capture to learn</string>
 
-    <string name="receipt_authorization">Authorization</string>
+    <string name="receipt_authorization">License details</string>
 
     <string name="receipt_get_sdk">Get SDK</string>
 
@@ -328,11 +328,11 @@
 
     <string name="receipt_language_system">Follow system</string>
 
-    <string name="receipt_language_zh">简体中文</string>
+    <string name="receipt_language_zh">Simplified Chinese</string>
 
     <string name="receipt_not_installed">Not installed</string>
 
-    <string name="receipt_refresh_authorization">Refresh authorization</string>
+    <string name="receipt_refresh_authorization">Refresh license details</string>
 
     <string name="receipt_sdk_download_confirm">Download and install the object SDK?\n%1$s</string>
 
@@ -344,7 +344,7 @@
 
     <string name="receipt_sdk_invalid_apk">This package is not a valid object SDK</string>
 
-    <string name="receipt_sdk_permission">Allow installation from unknown sources and try again</string>
+    <string name="receipt_sdk_permission">Allow installation from this source, then try again.</string>
 
     <string name="receipt_unknown">Unknown</string>
 

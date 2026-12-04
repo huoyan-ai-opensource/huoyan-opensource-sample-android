@@ -71,7 +71,8 @@ public class SampleNavigationDeviceTest {
             settle();
             scenario.onActivity(activity -> {
                 cc.huoyan.sample.sdk.SdkState state = SampleApplication.getInstance().sdkState.getValue();
-                if (state == null || !state.ready()) assertFalse(activity.findViewById(R.id.saveSample).isEnabled());
+                if (state == null || !state.ready())
+                    assertFalse(activity.findViewById(R.id.saveSample).isEnabled());
             });
             capture("entry");
         }
@@ -83,19 +84,25 @@ public class SampleNavigationDeviceTest {
 
     @Test
     public void activationInputAndModelChoiceSurviveRecreationWithoutSubmitting() throws Exception {
-        try (ActivityScenario<MaintenanceActivity> scenario = ActivityScenario.launch(new Intent(InstrumentationRegistry.getInstrumentation().getTargetContext(), MaintenanceActivity.class).putExtra("authorization", true))) {
+        try (SampleFaceUiFixture fixture = new SampleFaceUiFixture();
+             ActivityScenario<MaintenanceActivity> scenario = ActivityScenario.launch(new Intent(InstrumentationRegistry.getInstrumentation().getTargetContext(), MaintenanceActivity.class).putExtra("authorization", true))) {
+            SampleFaceUiFixture.settle();
             onView(withId(R.id.authorizationObject)).perform(click());
             scenario.onActivity(activity -> {
                 View root = activity.getSupportFragmentManager().findFragmentByTag("activationInput").requireView();
                 ((android.widget.EditText) root.findViewById(R.id.editText)).setText("1234ABCD");
             });
             scenario.recreate();
+            SampleFaceUiFixture.settle();
             scenario.onActivity(activity -> {
                 View root = activity.getSupportFragmentManager().findFragmentByTag("activationInput").requireView();
                 assertEquals("1234ABCD", ((android.widget.EditText) root.findViewById(R.id.editText)).getText().toString());
+                assertTrue("重建后的激活输入窗口必须限制在实际屏幕宽度内",
+                        root.getWidth() > 0 && root.getWidth() <= activity.getResources().getDisplayMetrics().widthPixels);
             });
             capture("activation-input");
             onView(withId(R.id.cancel)).perform(click());
+            SampleFaceUiFixture.settle();
             scenario.onActivity(activity -> {
                 ActivationModel model = new androidx.lifecycle.ViewModelProvider(activity).get(ActivationModel.class);
                 model.models = java.util.Collections.singletonList(new cc.huoyan.sdk.client.model.LicenseModel("test", "测试模型（不提交）", "test", false));
@@ -105,13 +112,14 @@ public class SampleNavigationDeviceTest {
             scenario.onActivity(activity -> {
                 ActivationModel model = new androidx.lifecycle.ViewModelProvider(activity).get(ActivationModel.class);
                 assertEquals(ActivationModel.Stage.CHOOSING, model.stage.getValue());
-                assertNotNull(activity.getSupportFragmentManager().findFragmentByTag("modelChoice"));
+                assertNotNull(activity.getSupportFragmentManager().findFragmentByTag("selectOption"));
                 int choices = 0;
                 for (androidx.fragment.app.Fragment fragment : activity.getSupportFragmentManager().getFragments())
-                    if ("modelChoice".equals(fragment.getTag())) choices++;
+                    if ("selectOption".equals(fragment.getTag())) choices++;
                 assertEquals(1, choices);
+                assertNull("恢复模型选择时不能再用授权等待窗遮挡操作", activity.getSupportFragmentManager().findFragmentByTag("work"));
             });
-            onView(withId(R.id.choiceCancel)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
+            onView(withId(R.id.selectCancel)).inRoot(androidx.test.espresso.matcher.RootMatchers.isDialog()).perform(click());
             scenario.onActivity(activity -> assertEquals(ActivationModel.Stage.IDLE, new androidx.lifecycle.ViewModelProvider(activity).get(ActivationModel.class).stage.getValue()));
         }
     }

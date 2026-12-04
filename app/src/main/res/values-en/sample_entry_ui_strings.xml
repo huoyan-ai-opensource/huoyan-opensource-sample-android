@@ -3,10 +3,10 @@
     <string name="sample_entry_details_title">Sample details</string>
     <string name="sample_entry_dish">Dish</string>
     <string name="sample_entry_choose_dish">Select a dish</string>
-    <string name="sample_entry_stall">Stall</string>
+    <string name="sample_entry_stall">Serving station</string>
     <string name="sample_entry_meal">Meal</string>
     <string name="sample_entry_chef">Chef</string>
-    <string name="sample_entry_operator">Operator</string>
+    <string name="sample_entry_operator">Sampling staff</string>
     <string name="sample_entry_unset">Not set</string>
     <string name="sample_entry_lunch">Lunch</string>
     <string name="sample_entry_retry">Recognize again</string>
@@ -16,7 +16,7 @@
     <string name="sample_entry_recognized_image">Recognition image for this sample</string>
     <string name="sample_dish_picker_title">Select dish</string>
     <string name="sample_dish_picker_close">Close selection</string>
-    <string name="sample_dish_picker_search">Search dish / stall / initials</string>
+    <string name="sample_dish_picker_search">Search dish / serving station / initials</string>
     <string name="sample_dish_picker_clear">Clear</string>
     <string name="sample_dish_picker_loading">Loading dishes…</string>
     <string name="sample_dish_picker_load_failed">Could not load dishes. Tap to retry.</string>
@@ -26,7 +26,7 @@
     <string name="sample_dish_picker_selected">Selected: %1$s</string>
     <string name="sample_dish_picker_confirm">Confirm selection</string>
     <string name="sample_dish_picker_all">All</string>
-    <string name="sample_dish_picker_no_stall">No stall</string>
+    <string name="sample_dish_picker_no_stall">No serving station</string>
     <string name="sample_dish_picker_category_count">%1$s\n%2$d</string>
-    <string name="sample_dish_picker_stall">Stall: %1$s</string>
+    <string name="sample_dish_picker_stall">Serving station: %1$s</string>
 </resources>

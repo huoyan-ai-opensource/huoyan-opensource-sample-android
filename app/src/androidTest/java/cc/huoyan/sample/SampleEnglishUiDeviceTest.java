@@ -107,7 +107,7 @@ public final class SampleEnglishUiDeviceTest {
         try (ActivityScenario<HomeActivity> home = ActivityScenario.launch(HomeActivity.class)) {
             await(home, activity -> "Samples today: 1".equals(text(activity.findViewById(R.id.homeStoreSubtitle))));
             onView(withId(R.id.homeLearning)).check(matches(hasDescendant(withText("Dish management"))));
-            onView(withId(R.id.homeShop)).check(matches(hasDescendant(withText("Station management"))));
+            onView(withId(R.id.homeShop)).check(matches(hasDescendant(withText("Serving station management"))));
             onView(withId(R.id.homeGoods)).check(matches(hasDescendant(withText("Staff management"))));
             home.recreate();
             await(home, activity -> "Samples today: 1".equals(text(activity.findViewById(R.id.homeStoreSubtitle))));
@@ -218,6 +218,22 @@ public final class SampleEnglishUiDeviceTest {
         String original = "设备返回未知错误 E900";
         assertTrue("外部原诊断必须保留用于排错", AppText.diagnostic(original).contains(original));
         assertTrue(AppText.diagnostic(original).startsWith("Service or device details: "));
+        String remote = "设备返回：档口“关闭窗口”中的菜品“电子秤炖菜”提示“菜品资料不存在” E900";
+        assertEquals("远端未知诊断中的业务名及已知词组必须原样保留",
+                AppText.text(R.string.sample_core_external_details, remote), AppText.diagnostic(remote));
+        String business = "菜品名称：关闭电子秤饭";
+        assertEquals("打印字段标题不是诊断前缀，不能递归替换业务名称",
+                AppText.text(R.string.sample_core_external_details, business), AppText.diagnostic(business));
+        assertEquals(AppText.text(R.string.sample_core_message_117) + "E900",
+                AppText.diagnostic("原生相机打开失败：E900"));
+        assertEquals(AppText.text(R.string.sample_core_message_115) + "7)",
+                AppText.diagnostic("原生相机打开失败（7）"));
+        assertEquals(AppText.text(R.string.sample_core_message_039) + AppText.text(R.string.sample_core_message_011),
+                AppText.diagnostic("设备已停用，请在 SDK 连接页检查激活和模型"));
+        assertEquals("Recognition ready\nThe dish does not exist",
+                AppText.diagnostic("识别服务已就绪\n菜品资料不存在"));
+        assertEquals(AppText.text(R.string.sample_core_external_details, "Recognition ready\n" + remote),
+                AppText.diagnostic("识别服务已就绪\n" + remote));
         assertEquals("Lunch", AppText.meal(history.meal));
         Bitmap english = null, chinese = null;
         try {

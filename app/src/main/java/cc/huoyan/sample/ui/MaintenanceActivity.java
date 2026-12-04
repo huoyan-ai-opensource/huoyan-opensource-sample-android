@@ -24,6 +24,12 @@ import cc.huoyan.sample.common.LocalePreference;
 import cc.huoyan.sample.common.ui.AlertConfirmDialogListener;
 import cc.huoyan.sample.common.ui.AlertDialog;
 import cc.huoyan.sample.common.ui.SelectOptionDialog;
+import cc.huoyan.sample.device.DeviceInformation;
+import cc.huoyan.sdk.client.HuoyanSdkClient;
+import cc.huoyan.sdk.client.SdkConfig;
+import cc.huoyan.sdk.client.model.Capability;
+import cc.huoyan.sdk.client.model.CertInfo;
+import cc.huoyan.sdk.client.model.StatusSnapshot;
 
 /**
  * 留样系统设置：沿用收菜授权、安装包下载、语言和退出应用页面。
@@ -34,7 +40,6 @@ public final class MaintenanceActivity extends ScreenActivity {
     private static final String SDK_PACKAGE = "cc.huoyan";
     private boolean authorization, awaitingPermission;
     private ActivationController activation;
-    private String authorizationText;
     private InstallTarget pendingApk;
 
     private enum InstallTarget {
@@ -70,7 +75,6 @@ public final class MaintenanceActivity extends ScreenActivity {
         super.onCreate(state);
         if (state != null) {
             authorization = state.getBoolean("authorization");
-            authorizationText = state.getString("authorizationText");
             awaitingPermission = state.getBoolean("awaitingPermission");
             String target = state.getString("pendingInstallTarget");
             if (target != null) pendingApk = InstallTarget.valueOf(target);
@@ -78,16 +82,18 @@ public final class MaintenanceActivity extends ScreenActivity {
         }
         SelectOptionDialog.listen(getSupportFragmentManager(), this, "maintenanceLanguage", (position, value) -> {
             LocalePreference.set(this, value);
-            authorizationText = null;
             recreate();
         });
         if (state == null) authorization = getIntent().getBooleanExtra("authorization", false);
-        activation = new ActivationController(this);
-        render();
-        cc.huoyan.sample.SampleApplication.getInstance().sdkState.observe(this, value -> {
-            if (authorization) renderAuthorization(value);
+        activation = new ActivationController(this, () -> {
+            if (authorization) readAuthorization();
         });
-        if (state == null && getIntent().getBooleanExtra("activate", false))
+        render();
+        boolean requestActivation = state == null && getIntent().getBooleanExtra("activate", false);
+        if (authorization && !requestActivation && !activation.working()
+                && getSupportFragmentManager().findFragmentByTag("activationInput") == null)
+            readAuthorization();
+        if (requestActivation)
             getWindow().getDecorView().post(activation::open);
     }
 
@@ -97,19 +103,7 @@ public final class MaintenanceActivity extends ScreenActivity {
         ((TextView) findViewById(R.id.navBack)).setText(R.string.home_back);
         findViewById(R.id.navBack).setOnClickListener(v -> onBackPressed());
         if (authorization) {
-            ((TextView) findViewById(R.id.app_version)).setText(BuildConfig.VERSION_NAME);
-            ((TextView) findViewById(R.id.device_model)).setText(Build.MODEL);
-            String version;
-            try {
-                version = getPackageManager().getPackageInfo(SDK_PACKAGE, 0).versionName;
-            } catch (Exception e) {
-                version = getString(R.string.receipt_not_installed);
-            }
-            ((TextView) findViewById(R.id.sdk_version)).setText(version);
-            // SDK 未提供的字段保持不可用，不以 Android ID 冒充硬件序列号。
-            ((TextView) findViewById(R.id.hardware_serial)).setText(R.string.text_unavailable);
-            if (authorizationText != null)
-                ((TextView) findViewById(R.id.authorizationInfo)).setText(authorizationText);
+            renderDeviceInformation(selectedSdkConfig());
             findViewById(R.id.authorizationRefresh).setOnClickListener(v -> readAuthorization());
             findViewById(R.id.authorizationObject).setOnClickListener(v -> activate());
         } else {
@@ -175,20 +169,124 @@ public final class MaintenanceActivity extends ScreenActivity {
     }
 
     private void readAuthorization() {
-        if (busy) return;
-        authorizationText = null;
-        ((TextView) findViewById(R.id.authorizationInfo)).setText(R.string.text_unavailable);
-        cc.huoyan.sample.SampleApplication.getInstance().sdkState.refresh();
+        // 选模弹窗重建后保持当前操作，取消或完成时再刷新授权，避免等待窗遮挡选择。
+        if (busy || activation.working() || activation.choosing()) return;
+        SdkConfig config = selectedSdkConfig();
+        String connection = cc.huoyan.sample.SampleApplication.getInstance().sdk.connectionKey();
+        renderDeviceInformation(config);
+        for (int id : new int[]{R.id.authorizationInfo, R.id.service_start_time,
+                R.id.service_expire_time, R.id.serial_type})
+            ((TextView) findViewById(id)).setText(R.string.text_unavailable);
+        task(getString(R.string.sample_authorization_reading), () -> {
+            AuthorizationData data = new AuthorizationData();
+            // 使用独立只读连接，不修改主页的状态轮询或触发初始化、激活。
+            try (HuoyanSdkClient sdk = HuoyanSdkClient.create(getApplicationContext(), config)) {
+                sdk.connect();
+                long deadline = android.os.SystemClock.elapsedRealtime() + 6000;
+                while (!sdk.isConnected() && android.os.SystemClock.elapsedRealtime() < deadline)
+                    Thread.sleep(50);
+                if (!sdk.isConnected())
+                    throw new IOException(getString(R.string.sample_authorization_connection_failed));
+                try {
+                    Capability reply = sdk.getCapabilities();
+                    if (reply != null && reply.getCode() == 0) data.capability = reply;
+                    else
+                        data.failure = authorizationFailure(reply == null ? null : reply.getReason());
+                } catch (RuntimeException failure) {
+                    data.failure = authorizationFailure(failure.getMessage());
+                }
+                try {
+                    StatusSnapshot reply = sdk.getStatus();
+                    if (reply != null && reply.getCode() == 0) data.status = reply;
+                    else
+                        data.failure = authorizationFailure(reply == null ? null : reply.getReason());
+                } catch (RuntimeException failure) {
+                    data.failure = authorizationFailure(failure.getMessage());
+                }
+                try {
+                    CertInfo reply = sdk.getCertInfo();
+                    if (reply != null && reply.getCode() == 0) data.certificate = reply;
+                    else
+                        data.failure = authorizationFailure(reply == null ? null : reply.getReason());
+                } catch (RuntimeException failure) {
+                    data.failure = authorizationFailure(failure.getMessage());
+                }
+            }
+            return data;
+        }, data -> {
+            if (!connection.equals(cc.huoyan.sample.SampleApplication.getInstance().sdk.connectionKey())) {
+                readAuthorization();
+                return;
+            }
+            renderAuthorization(data);
+        });
     }
 
-    private void renderAuthorization(cc.huoyan.sample.sdk.SdkState value) {
-        cc.huoyan.sdk.client.model.StatusSnapshot state = value.snapshot;
-        Boolean valid = state == null ? null : state.getCertificateValid();
-        authorizationText = getString(valid == null ? R.string.receipt_unknown
+    private void renderAuthorization(AuthorizationData data) {
+        Boolean valid = data.status == null ? null : data.status.getCertificateValid();
+        ((TextView) findViewById(R.id.authorizationInfo)).setText(valid == null ? R.string.receipt_unknown
                 : valid ? R.string.panel_activation_status_active : R.string.panel_activation_status_inactive);
-        ((TextView) findViewById(R.id.authorizationInfo)).setText(authorizationText);
-        ((TextView) findViewById(R.id.service_expire_time)).setText(state == null || state.getCertificateValidUntil() == null ? getString(R.string.text_unavailable) : state.getCertificateValidUntil());
-        ((TextView) findViewById(R.id.serial_type)).setText(R.string.text_unavailable);
+        String version = data.capability == null ? null : available(data.capability.getSdkVersionName());
+        if (version == null && data.certificate != null)
+            version = available(data.certificate.getSdkVersionName());
+        if (version != null) showValue(R.id.sdk_version, version);
+        if (data.certificate != null) {
+            showValue(R.id.service_start_time, authorizationTime(data.certificate.getActivatedAt()));
+            showValue(R.id.service_expire_time, authorizationTime(data.certificate.getExpiresAt()));
+            showValue(R.id.serial_type, data.certificate.getLicenseType());
+        }
+        if (available(data.failure) != null)
+            error(getString(R.string.sample_authorization_read_failed, data.failure));
+    }
+
+    private SdkConfig selectedSdkConfig() {
+        SPManager preferences = SPManager.getInstance();
+        return preferences.getBoolean("sdk_local_aidl") && Build.VERSION.SDK_INT >= 27 ? SdkConfig.aidl()
+                : SdkConfig.websocket(preferences.getString("sdk_url", SdkConfig.DEFAULT_WS_ENDPOINT));
+    }
+
+    private String authorizationFailure(String reason) {
+        String text = available(reason);
+        return text == null ? getString(R.string.receipt_unknown) : text;
+    }
+
+    private void renderDeviceInformation(SdkConfig config) {
+        showValue(R.id.app_version, BuildConfig.VERSION_NAME);
+        showValue(R.id.device_model, Build.MODEL);
+        showValue(R.id.hardware_serial, DeviceInformation.hardwareSerial(this));
+        String version = null;
+        if (config.requiresLocalShell()) {
+            try {
+                version = getPackageManager().getPackageInfo(SDK_PACKAGE, 0).versionName;
+            } catch (android.content.pm.PackageManager.NameNotFoundException unavailable) {
+                version = getString(R.string.receipt_not_installed);
+            }
+        }
+        showValue(R.id.sdk_version, version);
+    }
+
+    private String authorizationTime(long seconds) {
+        if (seconds <= 0 || seconds > Long.MAX_VALUE / 1000L) return null;
+        return new java.text.SimpleDateFormat("yyyy/MM/dd HH:mm:ss", LocalePreference.locale(this))
+                .format(new java.util.Date(seconds * 1000L));
+    }
+
+    private void showValue(int id, String value) {
+        String text = available(value);
+        ((TextView) findViewById(id)).setText(text == null ? getString(R.string.text_unavailable) : text);
+    }
+
+    private static String available(String value) {
+        if (value == null) return null;
+        String text = value.trim();
+        return text.isEmpty() || "unknown".equalsIgnoreCase(text) || "null".equalsIgnoreCase(text) ? null : text;
+    }
+
+    private static final class AuthorizationData {
+        Capability capability;
+        StatusSnapshot status;
+        CertInfo certificate;
+        String failure;
     }
 
     private void confirmDownload(InstallTarget target) {
@@ -352,7 +450,6 @@ public final class MaintenanceActivity extends ScreenActivity {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         state.putBoolean("authorization", authorization);
-        state.putString("authorizationText", authorizationText);
         state.putBoolean("awaitingPermission", awaitingPermission);
         if (pendingApk != null) state.putString("pendingInstallTarget", pendingApk.name());
         super.onSaveInstanceState(state);

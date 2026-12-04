@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sdk_local_aidl_help">Use Android AIDL to call the installed SDK.</string>
+    <string name="sdk_local_aidl_requires_android">Local AIDL requires Android 8.1 or later.</string>
+    <string name="sdk_local_unavailable">Connection failed. Check the selected connection method and the SDK service.</string>
+    <string name="sample_sdk_choose_model_title">Select model</string>
+    <string name="sample_sdk_choose_model_hint">Select the recognition model to use</string>
+</resources>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="receipt_get_client">Get client</string>
-    <string name="receipt_client_download_confirm">Download and install the latest HuoYan Sampling Client?\n%1$s</string>
-    <string name="receipt_client_downloading">Downloading HuoYan Sampling Client</string>
+    <string name="receipt_client_download_confirm">Download and install the latest FireEyes Food Sampling Client?\n%1$s</string>
+    <string name="receipt_client_downloading">Downloading FireEyes Food Sampling Client</string>
     <string name="receipt_client_download_error">Client download failed. Check your connection and try again.</string>
-    <string name="receipt_client_invalid_apk">This package is not a valid HuoYan Sampling Client</string>
+    <string name="receipt_client_invalid_apk">This package is not a valid FireEyes Food Sampling Client</string>
     <string name="receipt_client_install_error">Unable to open the client installer. Please try again.</string>
     <string name="receipt_client_permission">Allow installation from this source, then try again.</string>
 </resources>

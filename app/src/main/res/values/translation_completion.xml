@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_translation_dish_samples_no_reply">菜品样本未收到回执</string>
+    <string name="sample_translation_dish_samples_page_invalid">菜品样本分页异常</string>
+    <string name="sample_translation_face_sample_address_invalid">人脸样本地址无效</string>
+    <string name="sample_translation_face_sample_original_unavailable">人脸样本原图不可用</string>
+    <string name="sample_translation_face_original_too_large">人脸原图过大</string>
+    <string name="sample_translation_face_original_decode_failed">人脸原图解码失败</string>
+    <string name="sample_translation_sample_image_read_failed">样本图片读取失败</string>
+    <string name="sample_translation_sample_original_too_large">样本原图过大</string>
+    <string name="sample_scale_aclas_connection_failed">顶尖秤连接失败：%1$s</string>
+    <string name="sample_scale_serial_connection_failed">设备串口连接失败：%1$s</string>
+    <string name="sample_scale_connection_interrupted">电子秤连接中断：%1$s</string>
+</resources>

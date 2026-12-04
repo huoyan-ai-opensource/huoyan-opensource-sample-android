@@ -8,8 +8,8 @@
         android:layout_width="@dimen/dp_160"
         android:layout_height="@dimen/dp_24"
         android:orientation="horizontal"
-        android:layout_marginHorizontal="@dimen/dp_16"
-        android:layout_marginTop="@dimen/dp_8"
+        android:layout_marginHorizontal="@dimen/dp_8"
+        android:layout_marginTop="@dimen/dp_6"
         android:padding="@dimen/dp_2"
         android:background="@drawable/sdk_tabs_background">
 
@@ -50,15 +50,15 @@
         android:layout_width="match_parent"
         android:layout_height="@dimen/dp_0"
         android:layout_weight="1"
-        android:layout_marginHorizontal="@dimen/dp_16"
-        android:layout_marginVertical="@dimen/dp_8">
+        android:layout_marginHorizontal="@dimen/dp_8"
+        android:layout_marginVertical="@dimen/dp_6">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:id="@+id/sdkLocalContent"
-            android:padding="@dimen/dp_10"
+            android:padding="@dimen/dp_8"
             android:background="@drawable/land_card">
 
             <TextView
@@ -77,7 +77,7 @@
                 android:textColor="#293A51"
                 android:fontFamily="@font/retail_sans"
                 android:includeFontPadding="false"
-                android:text="@string/land_sdk_save_first"
+                android:text="@string/land_connection_untested"
                 android:id="@+id/sdkLocalStatus"
                 android:layout_marginTop="@dimen/dp_6" />
 
@@ -88,7 +88,7 @@
                 android:textColor="#293A51"
                 android:fontFamily="@font/retail_sans"
                 android:includeFontPadding="false"
-                android:text="@string/sdk_local_help"
+                android:text="@string/sdk_local_aidl_help"
                 android:id="@+id/sdkLocalTitle"
                 android:layout_marginTop="@dimen/dp_6" />
         </LinearLayout>
@@ -105,7 +105,7 @@
                 android:layout_height="match_parent"
                 android:orientation="vertical"
                 android:id="@+id/sdkIpCard"
-                android:padding="@dimen/dp_10"
+                android:padding="@dimen/dp_8"
                 android:background="@drawable/land_card"
                 android:layout_weight="1">
 
@@ -173,7 +173,7 @@
                 android:orientation="vertical"
                 android:layout_weight="1"
                 android:id="@+id/sdkDiscoveryCard"
-                android:padding="@dimen/dp_10"
+                android:padding="@dimen/dp_8"
                 android:background="@drawable/land_card"
                 android:layout_marginStart="@dimen/dp_8">
 
@@ -228,7 +228,7 @@
         android:layout_height="@dimen/dp_40"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:paddingHorizontal="@dimen/dp_16"
+        android:paddingHorizontal="@dimen/dp_8"
         android:background="#FFFFFF">
 
         <TextView

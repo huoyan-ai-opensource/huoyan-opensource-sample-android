@@ -15,7 +15,7 @@
     <string name="sample_face_service_failed">Face service unavailable. Check SDK face capabilities, license and models.</string>
     <string name="sample_face_session_changed">Camera or SDK connection changed. Identify again.</string>
     <string name="sample_face_close">Close</string>
-    <string name="sample_face_capture">Learn photo</string>
+    <string name="sample_face_capture">Capture and learn</string>
     <string name="sample_face_samples_title">Face samples</string>
     <string name="sample_face_samples_loading">Loading samples…</string>
     <string name="sample_face_samples_failed">Could not load samples. Tap to check again.</string>
@@ -25,12 +25,12 @@
     <string name="sample_face_sample_delete">Delete sample</string>
     <string name="sample_face_sample_delete_confirm">Delete this face sample?</string>
     <string name="sample_face_sample_description">Face sample %1$d</string>
-    <string name="sample_face_image_missing">Image unavailable</string>
+    <string name="sample_face_image_missing">Original image unavailable</string>
     <string name="sample_face_learned">Face sample saved</string>
     <string name="sample_face_working">Working, please wait…</string>
     <string name="sample_face_write_unknown">Result unconfirmed. Check the samples before trying again.</string>
-    <string name="sample_face_retry">Identify again</string>
-    <string name="sample_face_avatar">Staff portrait</string>
+    <string name="sample_face_retry">Recognize again</string>
+    <string name="sample_face_avatar">Staff photo</string>
     <string name="sample_face_builtin_camera">Built-in camera · %1$s</string>
     <string name="sample_face_usb_camera">USB camera · %1$s</string>
     <string name="sample_face_sample_preview">Face sample preview</string>

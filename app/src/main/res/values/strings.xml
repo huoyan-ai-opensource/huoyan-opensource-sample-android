@@ -136,7 +136,7 @@
 
     <string name="land_save_connection">保存连接</string>
 
-    <string name="land_sdk_aidl">本机</string>
+    <string name="land_sdk_aidl">本机 AIDL</string>
 
     <string name="land_sdk_connected">SDK 已连接</string>
 
@@ -150,7 +150,7 @@
 
     <string name="land_sdk_version">SDK 版本号</string>
 
-    <string name="land_sdk_ws">局域网</string>
+    <string name="land_sdk_ws">局域网 WS</string>
 
     <string name="land_title_authorization">设备授权</string>
 

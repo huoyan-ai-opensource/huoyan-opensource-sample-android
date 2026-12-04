@@ -8,6 +8,9 @@ import android.serialport.SerialPort;
 
 import com.hoho.android.usbserial.driver.*;
 
+import cc.huoyan.sample.R;
+import cc.huoyan.sample.common.AppText;
+
 import java.io.*;
 import java.math.BigDecimal;
 import java.util.*;
@@ -83,14 +86,15 @@ public final class ReceiptScale implements AutoCloseable {
                     aclas = new aclasdriver.AclasScale(new File(path), 0, new aclasdriver.AclasScale.AclasScaleListener() {
                         @Override
                         public void OnError(int code) {
-                            if (running) listener.error("顶尖秤连接失败：" + code);
+                            if (running)
+                                listener.error(AppText.text(R.string.sample_scale_aclas_connection_failed, code));
                         }
 
                         @Override
                         public void OnDataReceive(aclasdriver.AclasScale.St_Data data) {
                             if (!running) return;
                             if (data == null || data.m_iStatus == -1 || !Float.isFinite(data.m_fWeight)) {
-                                listener.error("顶尖秤读数无效");
+                                listener.error(AppText.text(R.string.sample_core_message_147));
                                 return;
                             }
                             BigDecimal kg = new BigDecimal(Float.toString(data.m_fWeight))
@@ -110,7 +114,8 @@ public final class ReceiptScale implements AutoCloseable {
                 }
             } catch (Exception | LinkageError e) {
                 release();
-                if (running) listener.error("顶尖秤连接失败：" + e.getMessage());
+                if (running)
+                    listener.error(AppText.text(R.string.sample_scale_aclas_connection_failed, e.getMessage()));
             }
         });
     }
@@ -152,7 +157,8 @@ public final class ReceiptScale implements AutoCloseable {
                     consume(packet, bytes, count);
                 }
             } catch (Exception e) {
-                if (running) listener.error("设备串口连接失败：" + e.getMessage());
+                if (running)
+                    listener.error(AppText.text(R.string.sample_scale_serial_connection_failed, e.getMessage()));
             } finally {
                 synchronized (this) {
                     if (opened != null && (!attached || nativePort == opened)) {
@@ -171,7 +177,7 @@ public final class ReceiptScale implements AutoCloseable {
             if (!running || selected == null || device == null || device.getDeviceId() != selected.getDevice().getDeviceId())
                 return;
             if (usb.hasPermission(device)) io.execute(ReceiptScale.this::open);
-            else listener.error("未获电子秤 USB 权限，可使用手工数量");
+            else listener.error(AppText.text(R.string.sample_core_message_152));
         }
     };
 
@@ -181,7 +187,7 @@ public final class ReceiptScale implements AutoCloseable {
         this.baud = baud;
         for (UsbSerialDriver driver : devices()) if (id(driver).equals(savedId)) selected = driver;
         if (selected == null) {
-            listener.error("未找到配置的电子秤，可使用手工数量");
+            listener.error(AppText.text(R.string.sample_core_message_153));
             return;
         }
         running = true;
@@ -216,7 +222,8 @@ public final class ReceiptScale implements AutoCloseable {
                 consume(packet, bytes, count);
             }
         } catch (Exception e) {
-            if (running) listener.error("电子秤连接中断：" + e.getMessage());
+            if (running)
+                listener.error(AppText.text(R.string.sample_scale_connection_interrupted, e.getMessage()));
         } finally {
             release();
         }

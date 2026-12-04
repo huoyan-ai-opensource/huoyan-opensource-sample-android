@@ -36,12 +36,11 @@
 
         <TextView
             android:id="@+id/close"
-            style="@style/ReceiptAction.Secondary"
+            style="@style/ReceiptLineDialogAction"
             android:layout_width="@dimen/dp_100"
-            android:layout_height="@dimen/dp_24"
+            android:layout_weight="0"
             android:layout_marginTop="@dimen/dp_8"
-            android:layout_marginBottom="@dimen/dp_0"
-            android:paddingVertical="@dimen/dp_0"
-            android:text="@string/button_close" />
+            android:text="@string/button_close"
+            android:textColor="#555555" />
     </LinearLayout>
 </LinearLayout>

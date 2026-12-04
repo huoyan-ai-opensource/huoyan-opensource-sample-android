@@ -66,39 +66,9 @@ public final class HomeActivity extends ScreenActivity {
     /**
      * 设备硬件序列号；取不到时显示占位，不以 Android ID 冒充。
      */
-    @android.annotation.SuppressLint("MissingPermission")
     private String deviceSerial() {
-        String serial = null;
-        try {
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                // targetSdk 28 先检查电话权限；新系统仍可能限制序列号，异常时只读属性兜底。
-                if (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE)
-                        == android.content.pm.PackageManager.PERMISSION_GRANTED)
-                    serial = android.os.Build.getSerial();
-            } else {
-                //noinspection deprecation
-                serial = android.os.Build.SERIAL;
-            }
-        } catch (Exception ignored) {
-            // 忽略，走系统属性兜底
-        }
-        if (serial == null || serial.isEmpty() || "unknown".equalsIgnoreCase(serial)) {
-            serial = systemProperty("ro.serialno");
-        }
-        return (serial == null || serial.isEmpty() || "unknown".equalsIgnoreCase(serial)) ? "—" : serial;
-    }
-
-    /**
-     * 读 ro.serialno 等系统属性（部分机型 Build.getSerial 返回 unknown）。
-     */
-    private String systemProperty(String key) {
-        try {
-            Class<?> clazz = Class.forName("android.os.SystemProperties");
-            Object value = clazz.getMethod("get", String.class).invoke(null, key);
-            return value instanceof String ? (String) value : null;
-        } catch (Exception e) {
-            return null;
-        }
+        String serial = cc.huoyan.sample.device.DeviceInformation.hardwareSerial(this);
+        return serial == null ? "—" : serial;
     }
 
     /**

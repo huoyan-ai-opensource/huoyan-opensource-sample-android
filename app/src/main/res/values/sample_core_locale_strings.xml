@@ -152,8 +152,8 @@
     <string name="sample_core_message_149">"设备串口没有读写权限，请检查设备系统配置"</string>
     <string name="sample_core_message_150">"串口已关闭"</string>
     <string name="sample_core_message_151">"设备串口连接失败："</string>
-    <string name="sample_core_message_152">"未获电子秤 USB 权限，可使用手工数量"</string>
-    <string name="sample_core_message_153">"未找到配置的电子秤，可使用手工数量"</string>
+    <string name="sample_core_message_152">"未获电子秤 USB 权限，请授权后再留样"</string>
+    <string name="sample_core_message_153">"未找到配置的电子秤，请连接后再留样"</string>
     <string name="sample_core_message_154">"电子秤无法打开"</string>
     <string name="sample_core_message_155">"电子秤连接中断："</string>
     <string name="sample_core_message_156">"恒定"</string>

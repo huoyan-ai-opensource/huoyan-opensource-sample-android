@@ -1,6 +1,6 @@
 # 火眼留样 App
 
-- 独立本地留样 App；applicationId cc.huoyan.opensource.sample，namespace cc.huoyan.sample。App versionName 2.0.0，versionCode 1；中文安装名称为火眼留样客户端v2.0.0，名称随构建版本生成，英文名称对应 HuoYan Food Sampling Client。
+- 独立本地留样 App；applicationId cc.huoyan.opensource.sample，namespace cc.huoyan.sample。App versionName 2.0.0，versionCode 1；中文安装名称为火眼留样客户端v2.0.0，名称随构建版本生成，英文名称对应 FireEyes Food Sampling Client。
 - 只改本工程；不修改收菜、识物和 SDK 工程。
 - UI 复用收菜的字体、颜色、全部 dimen 限定符、控件背景和圆角规范。页面结构使用 XML，列表使用 RecyclerView。
 - receipt_corners.xml 是圆角唯一来源：控件 4、卡片 6、弹窗 8、贴边页头 0，均引用已有尺寸资源。

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sample_authorization_reading">正在读取授权信息</string>
+    <string name="sample_authorization_read_failed">授权信息读取未完成：%1$s</string>
+    <string name="sample_authorization_connection_failed">未连接 SDK，请检查安装与连接地址</string>
+</resources>

@@ -6,7 +6,7 @@
     <string name="sample_operator_expired">The staff session has expired. Identify again.</string>
     <string name="sample_operator_invalid">This staff member is inactive or the face samples changed. Identify again.</string>
     <string name="sample_operator_checking">Checking sampling staff</string>
-    <string name="sample_operator_face_source">Face identification</string>
+    <string name="sample_operator_face_source">Face recognition</string>
     <string name="sample_operator_manual_source">Manual selection</string>
     <string name="sample_operator_source">Staff confirmation</string>
 </resources>
