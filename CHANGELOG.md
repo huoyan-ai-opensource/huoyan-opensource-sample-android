@@ -1,5 +1,10 @@
 # 版本记录 / Changelog
 
+## 留样客户端 JAR 2.0.1 / Sample Client JAR 2.0.1
+
+- 物料检测、识别和学习通过 AIDL 或 WebSocket 发送紧凑 RGB888。留样相机帧直接转换为 RGB888，凭证照片仍按原有方式生成。
+- Material detection, recognition, and learning send packed RGB888 over AIDL or WebSocket. The sampling app converts camera frames directly to RGB888 and continues to generate evidence photos separately.
+
 ## 2.0.0 — 首次 GitHub 版本
 
 - 留样 App 2.0.0，versionCode 1；支持中文与英文界面。

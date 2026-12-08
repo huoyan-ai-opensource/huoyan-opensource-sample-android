@@ -1,6 +1,6 @@
 # HuoYan Sample Client integration guide
 
-Applies to client JAR 2.0.0. The complete application is HuoYan Food Sampling Client v2.0.0, versionCode 1.
+Applies to client JAR 2.0.1. The complete application is HuoYan Food Sampling Client v2.0.0, versionCode 1.
 
 [简体中文](INTEGRATION_GUIDE.md) · [Compilable Java example](samples/SampleClientExample.java)
 
@@ -8,10 +8,10 @@ Applies to client JAR 2.0.0. The complete application is HuoYan Food Sampling Cl
 
 | Component | Purpose |
 | --- | --- |
-| Client JAR | `huoyan-sample-client-2.0.0.jar`, containing material and face APIs |
+| Client JAR | `huoyan-sample-client-2.0.1.jar`, containing material and face APIs |
 | Distribution ZIP | JAR, runtime libraries and checksums, bilingual Markdown, Chinese and English Word guides in `docs/`, sample, shrinker rules and notices |
-| Chinese Word guide | `huoyan-sample-client-2.0.0-integration-guide.zh-CN.docx` |
-| English Word guide | `huoyan-sample-client-2.0.0-integration-guide.en.docx` |
+| Chinese Word guide | `huoyan-sample-client-2.0.1-integration-guide.zh-CN.docx` |
+| English Word guide | `huoyan-sample-client-2.0.1-integration-guide.en.docx` |
 | Recommended facade | `cc.huoyan.sample.sdk.client.HuoyanSampleClient` |
 | Material compatibility API | `cc.huoyan.sdk.client.HuoyanSdkClient` and its existing models |
 | External SDK | Separately installed `cc.huoyan`; owns authorization, models, engine and shared samples |
@@ -21,7 +21,7 @@ App, JAR and SDK versions are managed independently. The JAR provides no camera 
 
 `scripts/build-integration-guides.py` generates the Word guides from this Markdown guide and its Chinese counterpart into `app/src/main/libs/`. The distribution ZIP's `docs/` and GitHub Release Assets use the same filenames and bytes. Each Word file records its Markdown SHA-256 in `META-INF/source.json`. After editing a guide, regenerate and visually review Word before `clientDistribution`. Release preparation verifies the document, version, source hash and identical content in all three locations; it does not convert or rename Word files.
 
-GitHub `v2.0.0` has six assets: `huoyan-sample-2.0.0-release.apk`, the client ZIP, the standalone JAR, both Word guides and `SHA256SUMS`. The checksum file lists the five actual payloads and excludes itself. Assets have no custom display labels. See the [release process](../docs/releasing.md).
+The standard release includes a signed APK, the client ZIP, the standalone JAR, both Word guides, and `SHA256SUMS`. The APK filename follows the app version, and the client assets follow the JAR version. The checksum file lists the five payloads. See the [release process](../docs/releasing.md).
 
 ## 2. Configure the host
 
@@ -38,7 +38,7 @@ android {
     }
 }
 dependencies {
-    implementation files('libs/huoyan-sample-client-2.0.0.jar')
+    implementation files('libs/huoyan-sample-client-2.0.1.jar')
     implementation 'com.google.code.gson:gson:2.11.0'
     implementation 'org.java-websocket:Java-WebSocket:1.5.2'
     implementation 'com.alibaba:fastjson:1.2.47'
@@ -128,7 +128,7 @@ SdkLearningPage history = client.learningImages(selectedClazz, 1, 24);
 
 `detect()` returns normalized `[x,y,w,h]` relative to the submitted image. `recognize()` expects one item; handle no-item or multiple-item outcomes explicitly. Do not select an arbitrary item and treat it as confirmed. If you crop a recognition region first, account for its offset and scale when mapping boxes back to the full frame.
 
-`learn()` sends the supplied small image unchanged; it does not crop for the host. Freeze the original frame and its boxes, clamp crop boundaries, round left/top down and right/bottom up, then encode. The complete App uses JPEG95 and learns each box in sequence. Stop at a failed or unknown write while keeping confirmed UIDs. Inspect actual samples before retrying; do not replay the entire batch automatically.
+`learn()` does not crop for the host. Freeze the original frame and its boxes, clamp crop boundaries, and round left/top down and right/bottom up. The App sends RGB888 for material detection, recognition, and learning through the compatible material API: AIDL uses shared memory and WS uses binary pixels with `format=rgb`. `image(Bitmap)` extracts RGB888 for both channels. The live path converts camera NV21 directly into original-size RGB888 and crops pixels for recognition areas and samples, with no intermediate Bitmap/JPEG for inference. Evidence JPEG95 and the frozen UI bitmap are created separately after inference. Correction learning retains that frame's RGB crop rather than decoding JPEG again. Previously saved JPEG crop inputs are decoded locally once before sending RGB888. Stop at a failed or unknown write while keeping confirmed UIDs. Inspect actual samples before retrying; do not replay the entire batch automatically. The recommended facade retains the input contract of its existing JPEG methods.
 
 `learningImages(clazz,page,size)` starts at page 1, with size 1–100. Keep actual UIDs even when `available=false`. Load images only from SDK-provided HTTP(S) URLs, never guessed private paths. First-page failure shows a retry state, not an empty history. A later-page failure retains existing images and retries the same page.
 

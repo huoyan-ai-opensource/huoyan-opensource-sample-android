@@ -14,7 +14,7 @@
 | 在自己的 App 中接入识别 | [中文接入指南](huoyanSampleClient/INTEGRATION_GUIDE.md) · [English guide](huoyanSampleClient/INTEGRATION_GUIDE.en.md) · [Java 示例](huoyanSampleClient/samples/SampleClientExample.java) |
 | 修改或构建源码 | [构建](docs/build.md) → [架构](docs/architecture.md) → [测试](docs/testing.md) → [贡献](CONTRIBUTING.md) |
 
-App 包名为 `cc.huoyan.opensource.sample`，versionName 为 `2.0.0`，versionCode 从 `1` 开始。单一通信包 `huoyan-sample-client-2.0.0.jar` 同时提供物料接口与人员接口，不包含相机界面、秤驱动、打印机、业务数据库、识别引擎或模型。配套 SDK 包名为 `cc.huoyan`，与 App 分别安装。
+App 包名为 `cc.huoyan.opensource.sample`，versionName 为 `2.0.0`，versionCode 从 `1` 开始。单一通信包 `huoyan-sample-client-2.0.1.jar` 同时提供物料接口与人员接口，不包含相机界面、秤驱动、打印机、业务数据库、识别引擎或模型。配套 SDK 包名为 `cc.huoyan`，与 App 分别安装。
 
 ## 功能与界面
 

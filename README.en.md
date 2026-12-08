@@ -14,7 +14,7 @@ Application source retains the repository's existing [Apache License 2.0](LICENS
 | Add recognition to your own application | [English integration guide](huoyanSampleClient/INTEGRATION_GUIDE.en.md) · [Chinese guide](huoyanSampleClient/INTEGRATION_GUIDE.md) · [Java example](huoyanSampleClient/samples/SampleClientExample.java) |
 | Develop this repository | [Build](docs/build.md) → [Architecture](docs/architecture.md) → [Testing](docs/testing.md) → [Contributing](CONTRIBUTING.md) |
 
-The App package is `cc.huoyan.opensource.sample`, with versionName `2.0.0` and versionCode starting at `1`. One communication JAR, `huoyan-sample-client-2.0.0.jar`, supplies both material and face APIs. It contains no camera UI, scale or printer driver, business database, recognition engine or model. The external SDK package is `cc.huoyan`; install it separately.
+The App package is `cc.huoyan.opensource.sample`, with versionName `2.0.0` and versionCode starting at `1`. One communication JAR, `huoyan-sample-client-2.0.1.jar`, supplies both material and face APIs. It contains no camera UI, scale or printer driver, business database, recognition engine or model. The external SDK package is `cc.huoyan`; install it separately.
 
 ## Features and screens
 

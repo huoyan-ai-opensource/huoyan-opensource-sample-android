@@ -1,6 +1,6 @@
 # 火眼留样客户端接入指南
 
-适用：客户端 JAR 2.0.0；配套完整 App 为火眼留样客户端v2.0.0（versionCode 1）。
+适用：客户端 JAR 2.0.1；配套完整 App 为火眼留样客户端v2.0.0（versionCode 1）。
 
 [English](INTEGRATION_GUIDE.en.md) · [可编译 Java 示例](samples/SampleClientExample.java)
 
@@ -8,10 +8,10 @@
 
 | 项目 | 内容 |
 | --- | --- |
-| 通信 JAR | `huoyan-sample-client-2.0.0.jar`，同时含物料与人脸接口 |
+| 通信 JAR | `huoyan-sample-client-2.0.1.jar`，同时含物料与人脸接口 |
 | 交付 ZIP | JAR、运行库及摘要清单、双语 Markdown、`docs/` 中英文 Word、示例、混淆规则、许可 |
-| 中文 Word | `huoyan-sample-client-2.0.0-integration-guide.zh-CN.docx` |
-| English Word | `huoyan-sample-client-2.0.0-integration-guide.en.docx` |
+| 中文 Word | `huoyan-sample-client-2.0.1-integration-guide.zh-CN.docx` |
+| English Word | `huoyan-sample-client-2.0.1-integration-guide.en.docx` |
 | 推荐 facade | `cc.huoyan.sample.sdk.client.HuoyanSampleClient` |
 | 兼容物料 API | `cc.huoyan.sdk.client.HuoyanSdkClient` 及原有模型 |
 | 外部 SDK | 另行安装的 `cc.huoyan`；管理授权、模型、引擎和共享样本 |
@@ -21,7 +21,7 @@ App、JAR 与 SDK 版本独立。JAR 不提供相机 UI、电子秤、标签打�
 
 Word 由 `scripts/build-integration-guides.py` 从本指南及英文指南生成，源码交付位置为 `app/src/main/libs/`。客户端 ZIP 的 `docs/` 与 GitHub Release Assets 复制同名、同字节文档；`META-INF/source.json` 记录对应 Markdown 的 SHA-256。修改指南后先重新生成和审阅 Word，再运行 `clientDistribution`。发布脚本校验正文、版本、源摘要及三处内容一致性；Word 不另外转换或重命名。
 
-GitHub `v2.0.0` 使用六项附件：`huoyan-sample-2.0.0-release.apk`、客户端 ZIP、独立 JAR、上述两份 Word 和 `SHA256SUMS`。摘要清单仅包含五个实际附件，不包含自身；Assets 不设置自定义展示名。完整流程见[发布说明](../docs/releasing.md)。
+标准发布包含签名 APK、客户端 ZIP、独立 JAR、两份 Word 和 `SHA256SUMS`。APK 文件名使用 App 版本，客户端附件使用 JAR 版本。摘要清单记录前五项附件。完整流程见[发布说明](../docs/releasing.md)。
 
 ## 2. 宿主配置
 
@@ -38,7 +38,7 @@ android {
     }
 }
 dependencies {
-    implementation files('libs/huoyan-sample-client-2.0.0.jar')
+    implementation files('libs/huoyan-sample-client-2.0.1.jar')
     implementation 'com.google.code.gson:gson:2.11.0'
     implementation 'org.java-websocket:Java-WebSocket:1.5.2'
     implementation 'com.alibaba:fastjson:1.2.47'
@@ -128,7 +128,7 @@ SdkLearningPage history = client.learningImages(selectedClazz, 1, 24);
 
 `detect()` 返回相对于本次输入的归一化 `[x,y,w,h]`；`recognize()` 要求单件，空结果或多件由宿主处理，不能任选一件假装已确认。框属于送检图：先裁识别区域时，映射到原图前要补区域偏移与缩放。
 
-`learn()` 直接提交调用者给的小图，不会替宿主裁框。宿主固定同帧原图和框，按左上向下取整、右下向上取整、夹紧边界裁图后编码。App 使用 JPEG95，逐框学习，某框失败后停止，保留此前已成功 UID。超时或未知结果先查看样本，不能从头重放整批。
+`learn()` 不会替宿主裁框。宿主固定同帧原图和框，按左上向下取整、右下向上取整、夹紧边界裁图。App 的物料检测、识别和学习通过兼容物料 API 使用 RGB888，AIDL 传共享内存，WS 传 `format=rgb` 的二进制像素；`image(Bitmap)` 在两种通道都提取 RGB888。实时路径从相机 NV21 直接转换原尺寸 RGB888，再裁识别区域和样本像素，不以 Bitmap/JPEG 作为推理中间格式；仅在推理后另存 JPEG95 凭证和制作界面冻结图。纠正学习保留本次同帧 RGB 小图，不将 JPEG 再解码回像素。已有 JPEG 小图入口仍在本地解码一次后作为 RGB888 发送。逐框学习遇失败后停止，保留此前已成功 UID。超时或未知结果先查看样本，不能从头重放整批。推荐 facade 的旧 JPEG 方法继续保留原输入契约。
 
 `learningImages(clazz,page,size)` 页码从 1 起，size 为 1–100。保留真实 `uid`，`available=false` 仍是存在的样本；图片仅用 SDK 返回的 HTTP(S) URL，不推测 SDK 私有路径。第一页失败显示失败和重试，不伪造空态；下一页失败保留已有项并重试原页。
 

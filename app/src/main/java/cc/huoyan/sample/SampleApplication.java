@@ -18,6 +18,7 @@ public final class SampleApplication extends Application {
     public final ExecutorService devices = Executors.newSingleThreadExecutor();
     public SampleStore store;
     public SampleSdk sdk;
+    public cc.huoyan.sample.sdk.SampleFaceSession faceSession;
     public cc.huoyan.sample.sdk.SdkMonitor sdkState;
     public cc.huoyan.sample.device.print.SamplePrintJobs printJobs;
 
@@ -32,8 +33,11 @@ public final class SampleApplication extends Application {
         ToastEx.initialize(this);
         store = new SampleStore(this);
         sdk = new SampleSdk(this);
+        faceSession = new cc.huoyan.sample.sdk.SampleFaceSession(this);
         sdkState = new cc.huoyan.sample.sdk.SdkMonitor();
         printJobs = new cc.huoyan.sample.device.print.SamplePrintJobs(this);
+        sdk.startPersistentConnection();
+        faceSession.start();
     }
 }
 

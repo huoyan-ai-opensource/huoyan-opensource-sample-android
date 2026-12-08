@@ -1,19 +1,19 @@
 # GitHub 版本交付
 
-主仓库为 [huoyan-ai-opensource/huoyan-opensource-sample-android](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android)。开发提交进入 `develop`，验证后合入 `main`；已公开 tag 不移动。App 默认版本、应用名称、README 和变更记录应一致。当前 App / JAR 均为 2.0.0，App versionCode 为 1；JAR 版本仍由模块独立维护。
+主仓库为 [huoyan-ai-opensource/huoyan-opensource-sample-android](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android)。开发提交进入 `develop`，验证后合入 `main`；已公开 tag 不移动。App 默认版本、应用名称、README 和变更记录应一致。当前 App 为 2.0.0（versionCode 1），客户端 JAR 为 2.0.1，由客户端模块独立维护。
 
 ## 六项附件
 
 | Release Asset 原始文件名 | 内容 |
 | --- | --- |
 | `huoyan-sample-2.0.0-release.apk` | 已签名的完整 App |
-| `huoyan-sample-client-2.0.0.zip` | 客户端 JAR、全部运行库、依赖摘要、Markdown / Word、示例及许可 |
-| `huoyan-sample-client-2.0.0.jar` | 唯一物料 / 人脸通信 JAR，宿主仍须提供运行库 |
-| `huoyan-sample-client-2.0.0-integration-guide.zh-CN.docx` | 完整中文接入指南 |
-| `huoyan-sample-client-2.0.0-integration-guide.en.docx` | 完整英文接入指南 |
+| `huoyan-sample-client-2.0.1.zip` | 客户端 JAR、全部运行库、依赖摘要、Markdown / Word、示例及许可 |
+| `huoyan-sample-client-2.0.1.jar` | 唯一物料 / 人脸通信 JAR，宿主仍须提供运行库 |
+| `huoyan-sample-client-2.0.1-integration-guide.zh-CN.docx` | 完整中文接入指南 |
+| `huoyan-sample-client-2.0.1-integration-guide.en.docx` | 完整英文接入指南 |
 | `SHA256SUMS` | 五个实际附件的 SHA-256，清单不包含自身 |
 
-该集合与收菜已发布版本的附件类型一致，留样 App / JAR 均使用自己的 2.0.0 版本号。GitHub Assets 不设置自定义展示名，不混入 Debug APK、测试 APK、校验报告或额外压缩包。
+该集合与收菜已发布版本的附件类型一致，附件分别使用 App 和客户端 JAR 的版本号。GitHub Assets 不设置自定义展示名，不混入 Debug APK、测试 APK、校验报告或额外压缩包。
 
 两份 Word 的源文件位于 `app/src/main/libs/`，从完整 Markdown 生成；ZIP 的 `docs/` 和 Release Assets 必须同名同字节，不能单独另存或再转换。Word 内 `META-INF/source.json` 记录版本、语言、源码路径及 LF 规范化 Markdown 的 SHA-256，`META-INF/source.md` 保存同一份规范化正文。
 
@@ -38,7 +38,7 @@ python -B scripts/prepare-release.py --output build/distributions/release
 
 `prepare-release.py` 实际核对 APK 的 `output-metadata.json`、`aapt dump badging` 包名 / 版本、`apksigner verify` 签名；核对源码构建和 App 引用 JAR 的字节、JAR 版本与边界；核对 Word 正文和来源；核对 ZIP 内 JAR、Word、四份 Markdown、示例、混淆规则及许可的同源字节。ZIP 中 `runtime-dependencies.json` 记录本次解析的所有运行 JAR、坐标和摘要，逐项检查 Gson、WebSocket、SLF4J、fastjson、OkHttp、Okio、Kotlin 及其它传递依赖，拒绝漏包和清单外 JAR。
 
-通过后脚本才整理六附件及五行摘要，并将源码提交、工作树状态、签名证书摘要、Word 来源和附件摘要写入 `build/reports/release-verification.json`。可用 `--report <路径>` 改变记录位置，记录必须位于六附件目录之外。本地审阅允许未提交工作树并如实标记；最终提交后以 `--require-clean` 重跑，发布 tag 校验再加 `--tag v2.0.0`。指定 tag 时必须已存在并指向当前提交。
+通过后脚本才整理六附件及五行摘要，并将源码提交、工作树状态、签名证书摘要、Word 来源和附件摘要写入 `build/reports/release-verification.json`。可用 `--report <路径>` 改变记录位置，记录必须位于六附件目录之外。本地审阅允许未提交工作树并如实标记；最终提交后以 `--require-clean` 重跑，发布 tag 校验再加 `--tag <发布标签>`。指定 tag 时必须已存在并指向当前提交。
 
 维护当前工作区时，中间产物、日志及本机校验记录按 `AGENTS.md` 统一放在工作区 `codexFile/`，通过 `--output` / `--report` 和测试临时目录配置指定路径；正式源码、两份 Word 与发行 JAR 仍在项目内。
 
@@ -49,7 +49,7 @@ python -B scripts/prepare-release.py --output build/distributions/release
 
 所有外部 Actions 固定到与收菜工作流相同的提交。推送代码或 tag 都不会自动发布；发布权限只授予 `publish` job，检出不保留凭证。没有真实运行结果时，不把静态校验或本地结果写成 GitHub CI 已通过。
 
-维护者也可先手动运行 `build.yml`，确认该提交的 CI 后创建 `v2.0.0`，将同一提交本地校验的六份附件上传到 GitHub Draft Release，逐项复核后发布；此时不再重复运行 `release.yml`。上传必须保留原始文件名，label 留空，复核 Release `target_commitish` / tag 提交、附件数量与下载后的 SHA-256。
+维护者也可先手动运行 `build.yml`，确认该提交的 CI 后按 App 发布版本创建新标签，将同一提交本地校验的六份附件上传到 GitHub Draft Release，逐项复核后发布；此时不再重复运行 `release.yml`。上传必须保留原始文件名，label 留空，复核 Release `target_commitish` / tag 提交、附件数量与下载后的 SHA-256。
 
 ## 公开内容与修订
 

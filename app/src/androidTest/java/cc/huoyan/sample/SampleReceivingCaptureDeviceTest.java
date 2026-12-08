@@ -67,6 +67,7 @@ import cc.huoyan.sample.ui.MainActivity;
 import cc.huoyan.sample.ui.FaceActivity;
 import cc.huoyan.sdk.client.HuoyanSdkClient;
 import cc.huoyan.sdk.client.SdkImage;
+import cc.huoyan.sample.device.camera.MaterialRgbFrame;
 import cc.huoyan.sdk.client.model.BaseResult;
 import cc.huoyan.sdk.client.model.DetectBox;
 import cc.huoyan.sdk.client.model.DetectResult;
@@ -440,7 +441,7 @@ public final class SampleReceivingCaptureDeviceTest {
                         page.onActivity(activity -> {
                             Object pending = field(activity, "pending");
                             expected[0] = ((byte[]) field(pending, "fullJpeg")).clone();
-                            expected[1] = ((byte[]) field(pending, "smallJpeg")).clone();
+                            expected[1] = ((MaterialRgbFrame) field(pending, "sampleRgb")).pixels.clone();
                             assertTrue(activity.findViewById(R.id.saveSample).isEnabled());
                             activity.findViewById(R.id.saveSample).performClick();
                         });
@@ -457,7 +458,7 @@ public final class SampleReceivingCaptureDeviceTest {
                         if (correctDish) {
                             assertEquals(corrected.clazz, sdk.learnedClass);
                             assertArrayEquals("纠错学习必须使用同帧框内小图", expected[1], sdk.learnedImage);
-                            assertTrue(expected[0].length > expected[1].length);
+                            assertTrue(64 * 48 * 3 > expected[1].length);
                         }
                     } finally {
                         instrumentation.removeMonitor(label);
@@ -657,21 +658,18 @@ public final class SampleReceivingCaptureDeviceTest {
         Bitmap frozen = ((BitmapDrawable) image.getDrawable()).getBitmap();
         int[] pixels = new int[frozen.getWidth() * frozen.getHeight()];
         frozen.getPixels(pixels, 0, frozen.getWidth(), 0, 0, frozen.getWidth(), frozen.getHeight());
-        assertArrayEquals("锁定图须等于同轮识别输入的解码原图", call.pixels, pixels);
+        assertArrayEquals("锁定图须来自同轮识别输入的原尺寸像素", call.pixels, pixels);
         Object boxes = field(activity, "boxes");
         assertEquals(dish, field(boxes, "label"));
         assertEquals(1, ((List<?>) field(boxes, "boxes")).size());
-        byte[] large = (byte[]) field(pending, "fullJpeg");
-        byte[] small = (byte[]) field(pending, "smallJpeg");
-        Bitmap original = BitmapFactory.decodeByteArray(large, 0, large.length);
-        Bitmap cropped = Bitmap.createBitmap(original, 8, 6, 32, 30);
+        MaterialRgbFrame small = (MaterialRgbFrame) field(pending, "sampleRgb");
+        Bitmap cropped = Bitmap.createBitmap(frozen, 8, 6, 32, 30);
         try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            assertTrue(cropped.compress(Bitmap.CompressFormat.JPEG, 95, bytes));
-            assertArrayEquals("同轮小图必须准确裁出菜品框", bytes.toByteArray(), small);
+            assertEquals(32, small.width);
+            assertEquals(30, small.height);
+            assertArrayEquals("同轮小图必须准确裁出菜品框", SdkImage.rgb888(cropped).getBytes(), small.pixels);
         } finally {
             cropped.recycle();
-            original.recycle();
         }
     }
 
@@ -734,10 +732,15 @@ public final class SampleReceivingCaptureDeviceTest {
         final int[] pixels;
         final CountDownLatch release = new CountDownLatch(1);
 
-        RecognitionCall(String clazz, Bitmap bitmap) {
+        RecognitionCall(String clazz, SdkImage image) {
             this.clazz = clazz;
-            pixels = new int[bitmap.getWidth() * bitmap.getHeight()];
-            bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, bitmap.getWidth(), bitmap.getHeight());
+            assertEquals(SdkImage.FORMAT_RGB888, image.getFormat());
+            byte[] bytes = image.getBytes();
+            pixels = new int[image.getWidth() * image.getHeight()];
+            for (int index = 0, offset = 0; index < pixels.length; index++, offset += 3) {
+                pixels[index] = 0xff000000 | (bytes[offset] & 255) << 16
+                        | (bytes[offset + 1] & 255) << 8 | (bytes[offset + 2] & 255);
+            }
         }
     }
 
@@ -785,7 +788,7 @@ public final class SampleReceivingCaptureDeviceTest {
                             case "getStatus":
                                 return ready;
                             case "recognize": {
-                                RecognitionCall call = new RecognitionCall(clazz, (Bitmap) arguments[0]);
+                                RecognitionCall call = new RecognitionCall(clazz, (SdkImage) arguments[0]);
                                 allCalls.add(call);
                                 recognitions.incrementAndGet();
                                 queued.add(call);
@@ -814,7 +817,7 @@ public final class SampleReceivingCaptureDeviceTest {
                     });
             set(sdk, "client", client);
             set(sdk, "endpoint", sdk.endpoint());
-            set(sdk, "localAidl", false);
+            set(sdk, "selectedConnection", sdk.connectionKey());
             SampleCaptureCameraFixture[] created = {null};
             instrumentation.runOnMainSync(() -> {
                 try {

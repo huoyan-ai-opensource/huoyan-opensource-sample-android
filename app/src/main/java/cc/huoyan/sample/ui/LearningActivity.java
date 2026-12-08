@@ -16,8 +16,7 @@ import cc.huoyan.sample.SampleApplication;
 import cc.huoyan.sample.data.SampleStore;
 import cc.huoyan.sample.device.camera.CameraController;
 import cc.huoyan.sample.device.camera.CameraFrame;
-import cc.huoyan.sample.device.camera.MaterialSampleCrop;
-import cc.huoyan.sample.device.camera.RecognizeAreaCrop;
+import cc.huoyan.sample.device.camera.MaterialRgbFrame;
 import cc.huoyan.sample.sdk.SampleSdk;
 import cc.huoyan.sdk.client.HuoyanSdkClient;
 import cc.huoyan.sdk.client.model.BaseResult;
@@ -288,32 +287,27 @@ public final class LearningActivity extends ScreenActivity {
 
     private LearningBatch learnSamples(CameraFrame frame, String selected, String connection, long epoch) throws Exception {
         requireCaptureSession(frame, connection, epoch);
-        android.graphics.Bitmap full = PreviewSession.decode(frame);
-        android.graphics.Bitmap source = null;
-        try {
-            // 与物料预览及收菜学习一致：先取识别区域，再按同帧检测回执逐框裁小图。
-            source = RecognizeAreaCrop.crop(full);
-            List<float[]> detected = SampleApplication.getInstance().sdk.detect(source);
-            if (detected.isEmpty())
-                throw new IllegalStateException(getString(R.string.sample_learning_crop_no_material));
-            LearningBatch result = new LearningBatch(detected.size());
-            for (float[] box : detected) {
-                try {
-                    requireCaptureSession(frame, connection, epoch);
-                    byte[] sample = MaterialSampleCrop.jpeg(source, box);
-                    requireCaptureSession(frame, connection, epoch);
-                    result.uids.add(SampleApplication.getInstance().sdk.learn(sample, selected, connection));
-                } catch (Exception failure) {
-                    // 保留已确认的 UID；失败或结果未知后停止，禁止自动重放本张及后续写入。
-                    result.failure = failure;
-                    break;
-                }
+        MaterialRgbFrame full = MaterialRgbFrame.fromCamera(frame);
+        MaterialRgbFrame source = full.crop(full.recognitionArea());
+        // 与物料预览及收菜学习一致：先取识别区域，再按同帧检测回执逐框裁小图。
+        List<float[]> detected = SampleApplication.getInstance().sdk.detectRgb(source.pixels, source.width, source.height);
+        if (detected.isEmpty())
+            throw new IllegalStateException(getString(R.string.sample_learning_crop_no_material));
+        LearningBatch result = new LearningBatch(detected.size());
+        for (float[] box : detected) {
+            try {
+                requireCaptureSession(frame, connection, epoch);
+                MaterialRgbFrame sample = source.sample(box);
+                requireCaptureSession(frame, connection, epoch);
+                result.uids.add(SampleApplication.getInstance().sdk.learnRgb(sample.pixels,
+                        sample.width, sample.height, selected, connection));
+            } catch (Exception failure) {
+                // 保留已确认的 UID；失败或结果未知后停止，禁止自动重放本张及后续写入。
+                result.failure = failure;
+                break;
             }
-            return result;
-        } finally {
-            if (source != null && source != full) source.recycle();
-            full.recycle();
         }
+        return result;
     }
 
     private void requireCaptureSession(CameraFrame frame, String connection, long epoch) {
@@ -447,18 +441,15 @@ public final class LearningActivity extends ScreenActivity {
         String connection = SampleApplication.getInstance().sdk.connectionKey();
         final int frameWidth = frame.getWidth(), frameHeight = frame.getHeight();
         reader.execute(() -> {
-            android.graphics.Bitmap full = null, area = null;
             List<float[]> mapped = new ArrayList<>();
             boolean failure = false;
             try {
-                full = PreviewSession.decode(frame);
-                area = RecognizeAreaCrop.crop(full);
-                android.graphics.Rect crop = area == full
-                        ? new android.graphics.Rect(0, 0, frameWidth, frameHeight)
-                        : RecognizeAreaCrop.areaFor(frameWidth, frameHeight);
+                MaterialRgbFrame full = MaterialRgbFrame.fromCamera(frame);
+                android.graphics.Rect crop = full.recognitionArea();
+                MaterialRgbFrame area = full.crop(crop);
                 // 预览沿用物料识别区域，回执坐标再映射到完整画面。
                 float width = Math.max(1, crop.width()), height = Math.max(1, crop.height());
-                for (float[] box : SampleApplication.getInstance().sdk.detect(area)) {
+                for (float[] box : SampleApplication.getInstance().sdk.detectRgb(area.pixels, area.width, area.height)) {
                     if (!validBox(box)) continue;
                     mapped.add(new float[]{
                             (crop.left + box[0] * width) / frameWidth,
@@ -469,9 +460,6 @@ public final class LearningActivity extends ScreenActivity {
             } catch (Exception e) {
                 failure = true;
                 android.util.Log.w("SampleDetect", "预览检测失败", e);
-            } finally {
-                if (area != null && area != full) area.recycle();
-                if (full != null) full.recycle();
             }
             boolean failedOnce = failure;
             main.post(() -> {

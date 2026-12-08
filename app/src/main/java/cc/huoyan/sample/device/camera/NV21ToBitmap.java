@@ -9,11 +9,23 @@ import android.renderscript.ScriptIntrinsicYuvToRGB;
 import android.renderscript.Type;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+
+import cc.huoyan.image.RgaImage;
 
 public class NV21ToBitmap {
 
+    private static NV21ToBitmap shared;
     private RenderScript rs;
     private ScriptIntrinsicYuvToRGB yuvToRgbIntrinsic;
+
+    /**
+     * 进程内后台转换共用一组资源；每次返回独立位图，不随页面停止释放共享转换器。
+     */
+    public static synchronized Bitmap convert(Context context, byte[] nv21, int width, int height) {
+        if (shared == null) shared = new NV21ToBitmap(context.getApplicationContext());
+        return shared.nv21ToBitmap(nv21, width, height);
+    }
 
     public NV21ToBitmap(Context context) {
         rs = RenderScript.create(context);
@@ -33,6 +45,18 @@ public class NV21ToBitmap {
      */
     public synchronized Bitmap nv21ToBitmap(byte[] nv21, int width, int height) {
         if (rs == null) throw new IllegalStateException("转换器已释放");
+        // 保留原尺寸；硬件不可用时继续既有 RenderScript 路径。
+        byte[] rgba = RgaImage.tryRgba(nv21, width, height);
+        if (rgba != null) {
+            Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+            try {
+                bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(rgba));
+                return bitmap;
+            } catch (RuntimeException error) {
+                bitmap.recycle();
+                // 位图接收失败不把半成品交给调用方。
+            }
+        }
         if (inputAllocation == null || inputLength != nv21.length
                 || frameWidth != width || frameHeight != height) {
             releaseAllocations();

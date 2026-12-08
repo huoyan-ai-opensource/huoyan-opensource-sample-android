@@ -31,7 +31,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
 
-CLIENT_VERSION = "2.0.0"
+CLIENT_VERSION = "2.0.1"
 APP_VERSION = "2.0.0"
 VERSION_CODE = 1
 REPOSITORY = "https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android"
@@ -278,7 +278,7 @@ def create_document(blocks, language: str):
         border.getparent().remove(border)
     footer = section.footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    run = footer.add_run("Client JAR 2.0.0   App 2.0.0   |   ")
+    run = footer.add_run(f"Client JAR {CLIENT_VERSION}   App {APP_VERSION}   |   ")
     font_format(run, "Arial", 8)
     page_number = OxmlElement("w:fldSimple")
     page_number.set(qn("w:instr"), "PAGE")
@@ -307,10 +307,10 @@ def create_document(blocks, language: str):
             add_inline(paragraph, str(content))
     properties = doc.core_properties
     properties.title = str(blocks[0][1])
-    properties.subject = "Client JAR 2.0.0 integration for HuoYan Food Sampling Client 2.0.0"
+    properties.subject = f"Client JAR {CLIENT_VERSION} integration for HuoYan Food Sampling Client {APP_VERSION}"
     properties.author = "HuoYan"
     properties.last_modified_by = "HuoYan"
-    properties.keywords = "HuoYan Android sampling client AIDL WebSocket 2.0.0"
+    properties.keywords = f"HuoYan Android sampling client AIDL WebSocket {CLIENT_VERSION}"
     properties.comments = ""
     properties.created = FIXED_DATE
     properties.modified = FIXED_DATE

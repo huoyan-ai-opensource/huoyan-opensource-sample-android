@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Bitmap;
 import android.graphics.ImageFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -40,6 +39,7 @@ import cc.huoyan.sample.device.camera.AutoFitTextureView;
 import cc.huoyan.sample.device.camera.CameraController;
 import cc.huoyan.sample.device.camera.CameraDeviceInfo;
 import cc.huoyan.sample.device.camera.CameraFrame;
+import cc.huoyan.sample.device.camera.Nv21Rgb;
 import cc.huoyan.sample.domain.ConsecutiveFaceMatch;
 import cc.huoyan.sample.domain.SampleStaff;
 import cc.huoyan.sample.sdk.SampleFaceSdk;
@@ -267,21 +267,18 @@ public final class FaceActivity extends ScreenActivity {
             float[] box = null;
             SampleStaff person = null;
             Exception failure = null;
-            Bitmap bitmap = null;
             try (SampleFaceSdk sdk = SampleFaceSdk.open()) {
-                bitmap = PreviewSession.decode(frame.value);
-                byte[] rgb = rgb(bitmap);
+                Nv21Rgb.Frame rgb = Nv21Rgb.convert(frame.value.getNv(),
+                        frame.value.getWidth(), frame.value.getHeight(), 0);
                 requireSession(token, connection);
-                box = sdk.detect(rgb, bitmap.getWidth(), bitmap.getHeight());
+                box = sdk.detect(rgb.pixels, rgb.width, rgb.height);
                 if (!enrollment) {
-                    SampleFaceSdk.FaceMatch match = sdk.identify(rgb, bitmap.getWidth(), bitmap.getHeight());
+                    SampleFaceSdk.FaceMatch match = sdk.identify(rgb.pixels, rgb.width, rgb.height);
                     if (match.matched)
                         person = SampleApplication.getInstance().store.staffByPersonId(match.personId);
                 }
             } catch (Exception error) {
                 failure = error;
-            } finally {
-                if (bitmap != null) bitmap.recycle();
             }
             float[] result = box;
             SampleStaff staff = person;
@@ -445,16 +442,13 @@ public final class FaceActivity extends ScreenActivity {
         worker.execute(() -> {
             SampleStaff saved = null;
             Exception failure = null;
-            Bitmap bitmap = null;
             try (SampleFaceSdk sdk = SampleFaceSdk.open()) {
-                bitmap = PreviewSession.decode(frame.value);
-                byte[] pixels = rgb(bitmap);
+                Nv21Rgb.Frame rgb = Nv21Rgb.convert(frame.value.getNv(),
+                        frame.value.getWidth(), frame.value.getHeight(), 0);
                 requireSession(token, connection);
-                saved = sdk.register(staffId, pixels, bitmap.getWidth(), bitmap.getHeight());
+                saved = sdk.register(staffId, rgb.pixels, rgb.width, rgb.height);
             } catch (Exception error) {
                 failure = error;
-            } finally {
-                if (bitmap != null) bitmap.recycle();
             }
             SampleStaff person = saved;
             Exception error = failure;
@@ -648,20 +642,6 @@ public final class FaceActivity extends ScreenActivity {
         float scale = Math.min(width / frame.getWidth(), height / frame.getHeight());
         float imageWidth = frame.getWidth() * scale, imageHeight = frame.getHeight() * scale;
         return new RectF((width - imageWidth) / 2, (height - imageHeight) / 2, (width + imageWidth) / 2, (height + imageHeight) / 2);
-    }
-
-    private static byte[] rgb(Bitmap bitmap) {
-        int count = Math.multiplyExact(bitmap.getWidth(), bitmap.getHeight());
-        int[] pixels = new int[count];
-        bitmap.getPixels(pixels, 0, bitmap.getWidth(), 0, 0, bitmap.getWidth(), bitmap.getHeight());
-        byte[] rgb = new byte[Math.multiplyExact(count, 3)];
-        for (int i = 0, offset = 0; i < count; i++) {
-            int pixel = pixels[i];
-            rgb[offset++] = (byte) (pixel >> 16);
-            rgb[offset++] = (byte) (pixel >> 8);
-            rgb[offset++] = (byte) pixel;
-        }
-        return rgb;
     }
 
     @Override

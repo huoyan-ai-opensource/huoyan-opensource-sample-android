@@ -705,22 +705,16 @@ public final class MainActivity extends ScreenActivity {
             String clazz = null, name = null, stall = "", failure = null, multiple = null;
             List<float[]> mapped = new ArrayList<>();
             int count = 0;
-            Bitmap full = null, area = null;
-            byte[] large = null, small = null;
+            Bitmap full = null;
+            byte[] large = null;
+            MaterialRgbFrame small = null;
             try {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                if (!new YuvImage(frame.getNv(), ImageFormat.NV21, frameWidth, frameHeight, null)
-                        .compressToJpeg(new Rect(0, 0, frameWidth, frameHeight), 95, out))
-                    throw new IllegalStateException(getString(R.string.sample_ui_camera_encode_failed));
-                large = out.toByteArray();
-                full = BitmapFactory.decodeByteArray(large, 0, large.length);
-                if (full == null)
-                    throw new IllegalStateException(getString(R.string.sample_ui_camera_decode_failed));
-                area = RecognizeAreaCrop.crop(full);
-                Rect crop = area == full ? new Rect(0, 0, frameWidth, frameHeight)
-                        : RecognizeAreaCrop.areaFor(frameWidth, frameHeight);
+                // 相机直接产生 RGB888，先推理；界面位图和 JPEG 凭证不再作为推理中间格式。
+                MaterialRgbFrame pixels = MaterialRgbFrame.fromCamera(frame);
+                Rect crop = pixels.recognitionArea();
+                MaterialRgbFrame area = pixels.crop(crop);
                 if (manualSelection) {
-                    List<float[]> detected = SampleApplication.getInstance().sdk.detect(area);
+                    List<float[]> detected = SampleApplication.getInstance().sdk.detectRgb(area.pixels, area.width, area.height);
                     count = detected.size();
                     for (float[] box : detected)
                         mapped.add(new float[]{
@@ -728,7 +722,7 @@ public final class MainActivity extends ScreenActivity {
                                 (crop.top + box[1] * crop.height()) / frameHeight,
                                 box[2] * crop.width() / frameWidth, box[3] * crop.height() / frameHeight});
                 } else {
-                    RecognizeResult result = SampleApplication.getInstance().sdk.recognizeItems(area);
+                    RecognizeResult result = SampleApplication.getInstance().sdk.recognizeItemsRgb(area.pixels, area.width, area.height);
                     List<RecognitionItem> items = result.getItems();
                     count = items.size();
                     mapped.addAll(normalize(items, crop, frameWidth, frameHeight));
@@ -742,18 +736,25 @@ public final class MainActivity extends ScreenActivity {
                         }
                     }
                 }
-                if (count == 1 && mapped.size() == 1)
-                    small = MaterialSampleCrop.jpeg(full, mapped.get(0));
-                else if (count > 1) multiple = getString(R.string.sample_ui_multiple_dishes);
+                if (count == 1 && mapped.size() == 1) {
+                    small = pixels.sample(mapped.get(0));
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    if (!new YuvImage(frame.getNv(), ImageFormat.NV21, frameWidth, frameHeight, null)
+                            .compressToJpeg(new Rect(0, 0, frameWidth, frameHeight), 95, out))
+                        throw new IllegalStateException(getString(R.string.sample_ui_camera_encode_failed));
+                    large = out.toByteArray();
+                    full = pixels.bitmap();
+                } else if (count > 1) {
+                    multiple = getString(R.string.sample_ui_multiple_dishes);
+                }
             } catch (Exception e) {
                 failure = e.getMessage() == null ? getString(R.string.status_recognition_failed) : AppText.diagnostic(e.getMessage());
-            } finally {
-                if (area != null && area != full) area.recycle();
             }
             final String fClazz = clazz, fName = name, fStall = stall, fFailure = failure, fMultiple = multiple;
             final List<float[]> fBoxes = mapped;
             final int fCount = count;
-            final byte[] fullJpeg = large, smallJpeg = small;
+            final byte[] fullJpeg = large;
+            final MaterialRgbFrame sampleRgb = small;
             final Bitmap frozen = full;
             runOnUiThread(() -> {
                 recognizing = false;
@@ -780,10 +781,10 @@ public final class MainActivity extends ScreenActivity {
                     return;
                 }
                 String matched = manualSelection ? "manual:" + manualClass : fClazz;
-                boolean locked = fCount == 1 && smallJpeg != null
+                boolean locked = fCount == 1 && sampleRgb != null
                         && cycle.accept(ticket, matched, SystemClock.elapsedRealtime());
                 if (locked) {
-                    pending = new PendingRecognition(fullJpeg, smallJpeg, frozen, fClazz, fName,
+                    pending = new PendingRecognition(fullJpeg, sampleRgb, frozen, fClazz, fName,
                             ticket.kg, connection, ticket.generation);
                     if (!manualSelection) {
                         dishText = fName == null ? "" : fName;
@@ -803,7 +804,7 @@ public final class MainActivity extends ScreenActivity {
                 } else if (fCount > 1) {
                     cycle.reject(ticket);
                     phaseText = fMultiple;
-                } else if (smallJpeg == null) {
+                } else if (sampleRgb == null) {
                     cycle.reject(ticket);
                     phaseText = getString(R.string.sample_ui_sample_invalid_box);
                 }
@@ -858,7 +859,8 @@ public final class MainActivity extends ScreenActivity {
      * 确认期间只消费同一张大图和框内小图；纠错学习与本地保存失败可分别留痕。
      */
     private static final class PendingRecognition {
-        final byte[] fullJpeg, smallJpeg;
+        final byte[] fullJpeg;
+        final MaterialRgbFrame sampleRgb;
         final Bitmap bitmap;
         final String originalClass, originalName, connection;
         final BigDecimal weight;
@@ -866,10 +868,11 @@ public final class MainActivity extends ScreenActivity {
         final java.util.Set<String> learnedClasses = new java.util.HashSet<>();
         volatile boolean learningUnknown;
 
-        PendingRecognition(byte[] fullJpeg, byte[] smallJpeg, Bitmap bitmap, String originalClass,
+        PendingRecognition(byte[] fullJpeg, MaterialRgbFrame sampleRgb,
+                           Bitmap bitmap, String originalClass,
                            String originalName, BigDecimal weight, String connection, long cycleGeneration) {
             this.fullJpeg = fullJpeg;
-            this.smallJpeg = smallJpeg;
+            this.sampleRgb = sampleRgb;
             this.bitmap = bitmap;
             this.originalClass = originalClass;
             this.originalName = originalName;
@@ -957,7 +960,8 @@ public final class MainActivity extends ScreenActivity {
                 // 在调用前标记未知；回执丢失时禁止再次点击确认重放同一张小图。
                 snapshot.learningUnknown = true;
                 try {
-                    SampleApplication.getInstance().sdk.learn(snapshot.smallJpeg, row.clazz, snapshot.connection);
+                    SampleApplication.getInstance().sdk.learnRgb(snapshot.sampleRgb.pixels,
+                            snapshot.sampleRgb.width, snapshot.sampleRgb.height, row.clazz, snapshot.connection);
                     snapshot.learnedClasses.add(row.clazz);
                     snapshot.learningUnknown = false;
                 } catch (Exception failure) {

@@ -75,7 +75,7 @@ public final class SampleSmallLearningDeviceTest {
     }
 
     @Test
-    public void captureRedetectsTheSameFrameAndSubmitsEachMaterialAsJpegSmallImage() throws Exception {
+    public void captureRedetectsTheSameFrameAndSubmitsEachMaterialAsRgbSmallImage() throws Exception {
         try (Fixture fixture = new Fixture(); ActivityScenario<LearningActivity> page = fixture.launch()) {
             awaitReady(page);
             fixture.detected = Arrays.asList(new DetectBox(8, 6, 16, 12, .99), new DetectBox(32, 12, 16, 24, .99));
@@ -107,15 +107,10 @@ public final class SampleSmallLearningDeviceTest {
     }
 
     private static void assertImage(SdkImage image, int width, int height) {
-        assertEquals(SdkImage.FORMAT_JPEG, image.getFormat());
-        byte[] bytes = image.getBytes();
-        Bitmap decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-        try {
-            assertEquals(width, decoded.getWidth());
-            assertEquals(height, decoded.getHeight());
-        } finally {
-            decoded.recycle();
-        }
+        assertEquals(SdkImage.FORMAT_RGB888, image.getFormat());
+        assertEquals(width, image.getWidth());
+        assertEquals(height, image.getHeight());
+        assertEquals(width * height * 3, image.getSize());
     }
 
     private static void awaitReady(ActivityScenario<LearningActivity> page) throws Exception {
@@ -206,7 +201,7 @@ public final class SampleSmallLearningDeviceTest {
                     });
             set(sdk, "client", proxy);
             set(sdk, "endpoint", sdk.endpoint());
-            set(sdk, "localAidl", false);
+            set(sdk, "selectedConnection", sdk.connectionKey());
             FaceCameraFixture[] created = {null};
             InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
                 try {

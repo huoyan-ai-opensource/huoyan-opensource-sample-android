@@ -16,27 +16,80 @@ public final class SampleSdk {
     private final Context context;
     private HuoyanSdkClient client;
     private String endpoint;
-    private boolean localAidl;
+    private String selectedConnection;
+    private HuoyanSdkClient checkedClient;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener configurationListener = (prefs, key) -> {
+        if ("sdk_url".equals(key) || "sdk_local_aidl".equals(key)) startPersistentConnection();
+    };
 
     public SampleSdk(Context context) {
         this.context = context.getApplicationContext();
+        this.context.getSharedPreferences("sample_devices", Context.MODE_PRIVATE)
+                .registerOnSharedPreferenceChangeListener(configurationListener);
     }
 
     public synchronized HuoyanSdkClient client() {
-        String configured = endpoint();
-        boolean aidl = SPManager.getInstance().getBoolean("sdk_local_aidl") && android.os.Build.VERSION.SDK_INT >= 27;
-        if (client == null || !configured.equals(endpoint) || aidl != localAidl) {
+        java.util.Map<String, ?> values = context.getSharedPreferences("sample_devices", Context.MODE_PRIVATE).getAll();
+        Object saved = values.get("sdk_url");
+        String configured = saved == null ? SdkConfig.DEFAULT_WS_ENDPOINT : String.valueOf(saved);
+        boolean local = Boolean.TRUE.equals(values.get("sdk_local_aidl"));
+        String key = configured + "|" + local;
+        boolean aidl = local && android.os.Build.VERSION.SDK_INT >= 27;
+        if (client == null || !key.equals(selectedConnection)) {
             if (client != null) client.close();
+            client = null;
             endpoint = configured;
-            localAidl = aidl;
+            selectedConnection = key;
             client = HuoyanSdkClient.create(context, aidl ? SdkConfig.aidl() : SdkConfig.websocket(endpoint));
             client.connect();
         }
         return client;
     }
 
+    /**
+     * 应用启动和配置切换即连接；首次后台只读核验，不初始化或触发学习。
+     */
+    public void startPersistentConnection() {
+        HuoyanSdkClient selected;
+        try {
+            synchronized (this) {
+                selected = client();
+                selected.connect();
+                if (checkedClient == selected) return;
+                checkedClient = selected;
+            }
+        } catch (RuntimeException failure) {
+            android.util.Log.d("SampleSdk", "SDK 启动连接未完成", failure);
+            return;
+        }
+        cc.huoyan.sample.SampleApplication.getInstance().devices.execute(() -> {
+            long until = android.os.SystemClock.elapsedRealtime() + 6000;
+            try {
+                while (isCurrent(selected) && !selected.isConnected()
+                        && android.os.SystemClock.elapsedRealtime() < until) Thread.sleep(100);
+                if (!isCurrent(selected) || !selected.isConnected()) return;
+                selected.getCapabilities();
+                if (isCurrent(selected)) selected.getStatus();
+            } catch (InterruptedException failure) {
+                Thread.currentThread().interrupt();
+            } catch (RuntimeException failure) {
+                android.util.Log.d("SampleSdk", "SDK 启动只读核验未完成", failure);
+            }
+        });
+    }
+
+    /**
+     * 旧连接的启动任务不再读取新配置或发布状态。
+     */
+    private synchronized boolean isCurrent(HuoyanSdkClient selected) {
+        return selected == client && connectionKey().equals(selectedConnection);
+    }
+
     public String connectionKey() {
-        return endpoint() + "|" + SPManager.getInstance().getBoolean("sdk_local_aidl");
+        java.util.Map<String, ?> values = context.getSharedPreferences("sample_devices", Context.MODE_PRIVATE).getAll();
+        Object saved = values.get("sdk_url");
+        String endpoint = saved == null ? SdkConfig.DEFAULT_WS_ENDPOINT : String.valueOf(saved);
+        return endpoint + "|" + Boolean.TRUE.equals(values.get("sdk_local_aidl"));
     }
 
     public String endpoint() {
@@ -54,20 +107,47 @@ public final class SampleSdk {
     }
 
     /**
-     * 已按同帧检测框裁出的 JPEG 小图，直接作为 SDK 样本保存，不重新提交整帧。
+     * 已保存的同帧 JPEG 小图仅在本地解码一次，再以 RGB888 学习，不重新提交整帧。
      */
     public long learn(byte[] jpeg, String clazz) throws Exception {
         return learn(jpeg, clazz, connectionKey());
     }
 
     public long learn(byte[] jpeg, String clazz, String expectedConnection) throws Exception {
+        if (jpeg == null || jpeg.length == 0)
+            throw new IOException(context.getString(cc.huoyan.sample.R.string.sample_core_message_126));
+        Bitmap bitmap = android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
+        if (bitmap == null)
+            throw new IOException(context.getString(cc.huoyan.sample.R.string.sample_core_message_126));
+        try {
+            return learn(bitmap, clazz, expectedConnection);
+        } finally {
+            bitmap.recycle();
+        }
+    }
+
+    /**
+     * 同帧裁图直接提取 RGB888；调用方继续拥有位图，写入未知时不自动重发。
+     */
+    public long learn(Bitmap bitmap, String clazz, String expectedConnection) throws Exception {
+        return learn(SdkImage.rgb888(bitmap), clazz, expectedConnection);
+    }
+
+    /**
+     * 原尺寸相机小图直接传 RGB888，保留学习连接快照与未知写入边界。
+     */
+    public long learnRgb(byte[] rgb, int width, int height, String clazz, String expectedConnection) throws Exception {
+        return learn(SdkImage.rgb888(rgb, width, height), clazz, expectedConnection);
+    }
+
+    private long learn(SdkImage image, String clazz, String expectedConnection) throws Exception {
         if (!connectionKey().equals(expectedConnection))
             throw new IOException("SDK 连接已变化，请重新拍照");
         String target = endpoint();
         HuoyanSdkClient sdk = model();
         if (!connectionKey().equals(expectedConnection))
             throw new IOException("SDK 连接已变化，请重新拍照");
-        LearnResult result = sdk.learn(SdkImage.encoded(jpeg, 0, 0, SdkImage.FORMAT_JPEG), clazz);
+        LearnResult result = sdk.learn(image, clazz);
         if (result == null || result.getCode() != 0)
             throw new IOException(result == null ? "学习结果未知，请查看样本后再操作" : result.getReason());
         if (result.getUid() <= 0) throw new IOException("未检测到菜品，请调整摆放后重拍");
@@ -104,12 +184,23 @@ public final class SampleSdk {
      */
     public java.util.List<float[]> detect(android.graphics.Bitmap bitmap) throws Exception {
         DetectResult result = model().detect(bitmap);
+        return detectionBoxes(result, bitmap.getWidth(), bitmap.getHeight());
+    }
+
+    /**
+     * 相机已经完成 RGB888 转换，不再创建中间 Bitmap。
+     */
+    public java.util.List<float[]> detectRgb(byte[] rgb, int width, int height) throws Exception {
+        return detectionBoxes(model().detect(SdkImage.rgb888(rgb, width, height)), width, height);
+    }
+
+    private java.util.List<float[]> detectionBoxes(DetectResult result, int width, int height) throws IOException {
         java.util.List<float[]> boxes = new java.util.ArrayList<>();
         if (result == null || result.getCode() != 0)
             throw new IOException(result == null ? "检测结果未确认，请重拍" : result.getReason());
         if (result.getBoxes() == null) return boxes;
-        float iw = Math.max(1, bitmap.getWidth());
-        float ih = Math.max(1, bitmap.getHeight());
+        float iw = Math.max(1, width);
+        float ih = Math.max(1, height);
         for (DetectBox box : result.getBoxes()) {
             // SDK 返回像素坐标，绘制层用归一化比例
             boxes.add(new float[]{box.getX() / iw, box.getY() / ih, box.getW() / iw, box.getH() / ih});
@@ -150,6 +241,16 @@ public final class SampleSdk {
      */
     public RecognizeResult recognizeItems(Bitmap bitmap) throws Exception {
         RecognizeResult result = model().recognize(bitmap);
+        if (result == null || result.getCode() != 0)
+            throw new IOException(result == null ? "识别未收到回执" : result.getReason());
+        return result;
+    }
+
+    /**
+     * 原尺寸 RGB888 单次识别；仍返回全部物料框供原业务判定。
+     */
+    public RecognizeResult recognizeItemsRgb(byte[] rgb, int width, int height) throws Exception {
+        RecognizeResult result = model().recognize(SdkImage.rgb888(rgb, width, height));
         if (result == null || result.getCode() != 0)
             throw new IOException(result == null ? "识别未收到回执" : result.getReason());
         return result;

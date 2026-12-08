@@ -18,7 +18,7 @@ import java.util.Objects;
  */
 public final class DefaultSdkClient implements HuoyanSdkClient {
     private final SdkChannelBridge transport;
-    private final boolean jpeg;
+    private final boolean websocket;
     /**
      * 当前宿主 APK 版本；每次初始化均透传，实例间不共享。
      */
@@ -41,16 +41,16 @@ public final class DefaultSdkClient implements HuoyanSdkClient {
         }
         this.appVersion = ClientAppVersion.read(application);
         this.log = config.getLog();
-        this.jpeg = config.getChannel() == SdkConfig.Channel.WS;
-        this.transport = jpeg
+        this.websocket = config.getChannel() == SdkConfig.Channel.WS;
+        this.transport = websocket
                 ? new WsSdkBridge(application, cc.huoyan.sdk.client.internal.ws.WsV2Codec.parseEndpoint(config.getWsEndpoint()), config.getLog())
                 : new AidlSdkBridge(application, config.getLog());
     }
 
-    DefaultSdkClient(SdkChannelBridge transport, boolean jpeg, String appVersion) {
+    DefaultSdkClient(SdkChannelBridge transport, boolean websocket, String appVersion) {
         this.transport = transport;
         this.appVersion = appVersion;
-        this.jpeg = jpeg;
+        this.websocket = websocket;
         this.log = (tag, message) -> {
         };
     }
@@ -161,11 +161,10 @@ public final class DefaultSdkClient implements HuoyanSdkClient {
     }
 
     /**
-     * 同步识别位图；AIDL 复用转换缓冲区，返回前不允许下一帧覆盖内联载体。
+     * 两种通道均同步发送 RGB888；返回前不允许下一帧覆盖复用的转换缓冲区。
      */
     @Override
     public RecognizeResult recognize(Bitmap bitmap) {
-        if (jpeg) return HuoyanSdkClient.super.recognize(bitmap);
         if (bitmap == null || bitmap.isRecycled()) {
             throw new IllegalArgumentException("位图不能为空或已回收");
         }
@@ -211,7 +210,7 @@ public final class DefaultSdkClient implements HuoyanSdkClient {
             long finished = System.nanoTime();
             // 日志异常不能改变识别结果；实际输出由调用方的 DEBUG 日志出口控制。
             try {
-                log.log("SdkRecognitionTiming", "[Biz] recognize_client_timing channel=" + (jpeg ? "ws" : "aidl")
+                log.log("SdkRecognitionTiming", "[Biz] recognize_client_timing channel=" + (websocket ? "ws" : "aidl")
                         + " code=" + outcome
                         + " payloadBytes=" + (request == null ? 0 : request.getSize())
                         + " format=" + (request == null ? 0 : request.getFormat())
@@ -369,7 +368,7 @@ public final class DefaultSdkClient implements HuoyanSdkClient {
 
     @Override
     public SdkImage image(Bitmap bitmap) {
-        return jpeg ? SdkImage.jpeg(bitmap) : SdkImage.rgb888(bitmap);
+        return SdkImage.rgb888(bitmap);
     }
 
     /**

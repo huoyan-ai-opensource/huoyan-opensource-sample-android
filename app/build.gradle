@@ -86,7 +86,7 @@ android {
 }
 tasks.named('preBuild').configure { dependsOn(generateLocalizedAppName) }
 dependencies {
-    implementation files('src/main/libs/AclasDriverSdk.jar', 'src/main/libs/huoyan-sample-client-2.0.0.jar')
+    implementation files('src/main/libs/AclasDriverSdk.jar', 'src/main/libs/huoyan-sample-client-2.0.1.jar')
     implementation libs.appcompat
     implementation libs.material
     implementation libs.constraintlayout

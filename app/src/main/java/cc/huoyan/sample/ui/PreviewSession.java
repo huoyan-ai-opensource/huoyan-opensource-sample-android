@@ -1,12 +1,12 @@
 package cc.huoyan.sample.ui;
 
 import cc.huoyan.sample.R;
+import cc.huoyan.sample.SampleApplication;
 import cc.huoyan.sample.common.AppText;
 
 import android.graphics.*;
 import android.os.SystemClock;
 
-import java.io.ByteArrayOutputStream;
 import java.util.UUID;
 
 import cc.huoyan.sample.data.SPManager;
@@ -55,14 +55,8 @@ final class PreviewSession {
     }
 
     static Bitmap decode(CameraFrame frame) {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        if (!new YuvImage(frame.getNv(), ImageFormat.NV21, frame.getWidth(), frame.getHeight(), null).compressToJpeg(new Rect(0, 0, frame.getWidth(), frame.getHeight()), 95, out))
-            throw new IllegalStateException(AppText.text(R.string.sample_ui_camera_encode_failed));
-        byte[] bytes = out.toByteArray();
-        Bitmap image = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-        if (image == null)
-            throw new IllegalStateException(AppText.text(R.string.sample_ui_camera_decode_failed));
-        return image;
+        return NV21ToBitmap.convert(SampleApplication.getInstance(), frame.getNv(),
+                frame.getWidth(), frame.getHeight());
     }
 
     void stop() {
