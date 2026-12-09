@@ -44,8 +44,7 @@ public final class SdkImage {
     public static SdkImage rgb888(byte[] bytes, int width, int height) {
         Objects.requireNonNull(bytes, "图像字节不能为空");
         long pixels = (long) width * height;
-        if (width <= 0 || height <= 0 || !isEncodedSizeAllowed(width, height)
-                || pixels > MAX_TRANSPORT_BYTES / 3
+        if (width <= 0 || height <= 0 || pixels > MAX_TRANSPORT_BYTES / 3
                 || bytes.length != pixels * 3) {
             throw new IllegalArgumentException("RGB888 长度必须等于 width*height*3");
         }
@@ -82,7 +81,7 @@ public final class SdkImage {
         requireBitmap(bitmap);
         int width = bitmap.getWidth(), height = bitmap.getHeight();
         long count = (long) width * height;
-        if (!isEncodedSizeAllowed(width, height) || count > MAX_TRANSPORT_BYTES / 3)
+        if (count > MAX_TRANSPORT_BYTES / 3)
             throw new IllegalArgumentException("位图尺寸超过 SDK 图像限制");
         int[] pixels = new int[(int) count];
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height);

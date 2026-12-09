@@ -130,7 +130,7 @@ SdkLearningPage history = client.learningImages(selectedClazz, 1, 24);
 
 `learn()` 由宿主裁框。保留同帧原图和检测框，裁剪时左上向下取整、右下向上取整，再夹紧到图像边界。留样 App 的 AIDL 路径发送紧凑 RGB888，WS 路径发送 JPEG。正常尺寸的相机 NV21 帧在 WS 检测和识别时直接按识别区域编码 JPEG。App 另存同帧凭证，裁剪学习图使用该次检测框。
 
-SDK 接受的 RGB888、JPEG 和 PNG 都限制为最长边 4096 像素、总像素最多 8388608。RGB888 紧凑帧最多 24 MiB，编码图最多 32 MiB；编码图超出 32 MiB 会在送入通道前拒绝。物料客户端可通过 `SdkImage.rgb888(...)` 或 `SdkImage.encoded(...)` 在 WS 保留 RGB888、JPEG 或 PNG 的调用方格式。JPEG/PNG 的宽高都为 0 表示由 SDK 从图像中读取。留样 App 在送检前按比例缩小超过尺寸限制的相机帧。AIDL 大图使用共享内存，建区失败时最多内联 256 KiB。
+物料通用客户端通过 `SdkImage.rgb888(...)` 或 `SdkImage.encoded(...)` 在 WS 发送 RGB888、JPEG 或 PNG，保留调用方选择。JPEG/PNG 的宽高都为 0 表示由 SDK 从图像中读取。WS 图像最长边 4096 像素、总像素最多 8388608，二进制载荷最多 32 MiB。留样 App 在送检前按比例缩小超过尺寸限制的相机帧。AIDL 大图使用共享内存，建区失败时最多内联 256 KiB。
 
 逐框学习遇失败后停止，保留此前已确认的样本 UID。超时或结果未知时先查询样本，再决定是否重新提交。
 
@@ -140,7 +140,7 @@ SDK 接受的 RGB888、JPEG 和 PNG 都限制为最长边 4096 像素、总像�
 
 ## 6. 人脸身份与样本
 
-人脸 RGB888 接口使用紧凑 HWC 字节，长度必须等于 `width × height × 3`，并满足前述图像尺寸限制。WS 还可使用编码图像方法，传入 `jpeg` 或 `png`。直接调用 AIDL 时使用 RGB888。旋转和镜像由宿主处理。
+人脸 RGB888 接口使用紧凑 HWC 字节，长度等于 `width × height × 3`，单次最多 32 MiB。WS 还可使用编码图像方法，传入 `jpeg` 或 `png`，适用同样的 WS 尺寸和载荷限制。直接调用 AIDL 时使用 RGB888。旋转和镜像由宿主处理。
 
 | 方法 | 结果 / 职责 |
 | --- | --- |

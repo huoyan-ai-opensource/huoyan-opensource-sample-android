@@ -130,7 +130,7 @@ SdkLearningPage history = client.learningImages(selectedClazz, 1, 24);
 
 The host crops the learning image before calling `learn()`. Keep the frame and its detection boxes together, round left and top down and right and bottom up, then clamp to the image. The sampling app sends packed RGB888 over AIDL and JPEG over WS. For WS detection and recognition, an in-range NV21 frame goes directly to the JPEG encoder with the recognition crop. The app saves the evidence photo separately and crops learning samples using boxes from the same frame.
 
-RGB888, JPEG, and PNG images are limited to 4096 pixels per side and 8388608 pixels in total. A packed RGB888 frame can be at most 24 MiB and an encoded image at most 32 MiB. The material client uses `SdkImage.rgb888(...)` or `SdkImage.encoded(...)` to send RGB888, JPEG, or PNG over WS in the caller's chosen format. Set both JPEG or PNG dimensions to 0 to have the SDK read them from the image. The sampling app scales larger camera frames proportionally before inference. AIDL uses shared memory for larger images and falls back to at most 256 KiB of inline data.
+The material client uses `SdkImage.rgb888(...)` or `SdkImage.encoded(...)` to send RGB888, JPEG, or PNG over WS in the caller's chosen format. Set both JPEG or PNG dimensions to 0 to have the SDK read them from the image. WS accepts up to 4096 pixels on either side, 8388608 pixels in total, and 32 MiB of binary image data. The sampling app scales larger camera frames proportionally before inference. AIDL uses shared memory for larger images and falls back to at most 256 KiB of inline data.
 
 Stop learning at the first failed or unknown write and keep confirmed sample UIDs. Query the samples before deciding whether to retry.
 
@@ -140,7 +140,7 @@ Stop learning at the first failed or unknown write and keep confirmed sample UID
 
 ## 6. Staff identity and face samples
 
-The RGB888 face methods accept packed HWC data of exactly `width × height × 3` bytes and must follow the image dimension limit above. The WS encoded-image methods also accept `jpeg` and `png`. Use RGB888 for direct AIDL face calls. Normalize rotation and mirroring in the host.
+The RGB888 face methods accept packed HWC data of exactly `width × height × 3` bytes, up to 32 MiB. The WS encoded-image methods also accept `jpeg` and `png` under the WS dimension and payload limits above. Use RGB888 for direct AIDL face calls. Normalize rotation and mirroring in the host.
 
 | Method | Result and host responsibility |
 | --- | --- |
