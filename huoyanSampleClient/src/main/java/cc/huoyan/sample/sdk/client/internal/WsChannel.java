@@ -6,6 +6,7 @@ import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.handshake.ServerHandshake;
 
 import cc.huoyan.sample.sdk.client.SdkException;
+import cc.huoyan.sdk.client.SdkImage;
 
 import java.net.URI;
 import java.nio.ByteBuffer;
@@ -46,6 +47,7 @@ public final class WsChannel implements AutoCloseable {
     }
 
     public JsonObject request(String command, JsonObject params, byte[] image) throws Exception {
+        if (image != null) requireImage(command, params, image);
         connect();
         Session current = session;
         String id = UUID.randomUUID().toString();
@@ -90,6 +92,22 @@ public final class WsChannel implements AutoCloseable {
 
     public static String text(JsonObject object, String key) {
         return object.has(key) && object.get(key).isJsonPrimitive() ? object.get(key).getAsString() : "";
+    }
+
+    private static void requireImage(String command, JsonObject params, byte[] image) {
+        if (image.length == 0 || image.length > SdkImage.MAX_TRANSPORT_BYTES)
+            throw new IllegalArgumentException("WS 图像须为非空且不超过 32 MiB");
+        if (params == null || "uploadPhoto".equals(command)) return;
+        int width = params.has("width") ? params.get("width").getAsInt() : 0;
+        int height = params.has("height") ? params.get("height").getAsInt() : 0;
+        if ("rgb".equals(text(params, "format"))) {
+            long pixels = (long) width * height;
+            if (width <= 0 || height <= 0 || !SdkImage.isEncodedSizeAllowed(width, height)
+                    || pixels * 3 != image.length)
+                throw new IllegalArgumentException("RGB888 长度必须等于 width*height*3");
+        } else if (!SdkImage.isEncodedSizeAllowed(width, height)) {
+            throw new IllegalArgumentException("WS 编码图像超过 SDK 的解码尺寸限制");
+        }
     }
 
     @Override

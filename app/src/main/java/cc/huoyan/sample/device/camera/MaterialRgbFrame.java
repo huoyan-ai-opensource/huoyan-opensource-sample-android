@@ -4,7 +4,7 @@ import android.graphics.Bitmap;
 import android.graphics.Rect;
 
 /**
- * 相机同帧的原尺寸 RGB888；检测、识别和学习只裁像素，不经过位图或 JPEG。
+ * 相机同帧的 RGB888，用于 AIDL、检测框裁图和画面预览。
  */
 public final class MaterialRgbFrame {
     public final byte[] pixels;
@@ -29,6 +29,10 @@ public final class MaterialRgbFrame {
      * 保留与原位图路径相同的识别区域及接近整幅时不裁剪的规则。
      */
     public Rect recognitionArea() {
+        return recognitionArea(width, height);
+    }
+
+    public static Rect recognitionArea(int width, int height) {
         Rect area = RecognizeAreaCrop.areaFor(width, height);
         if (area.width() <= 0 || area.height() <= 0
                 || area.width() >= width * 0.98f && area.height() >= height * 0.98f)

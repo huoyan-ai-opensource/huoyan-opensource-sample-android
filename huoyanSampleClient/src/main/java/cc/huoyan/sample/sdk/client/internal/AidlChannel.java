@@ -327,6 +327,9 @@ public final class AidlChannel implements AutoCloseable {
 
     // Binder 只传句柄。映射在发送前解除，调用返回后发送端关闭自己的 SharedMemory。
     private static SharedMemory copyFrame(byte[] image) throws Exception {
+        if (image == null || image.length == 0
+                || image.length > cc.huoyan.sdk.client.SdkImage.MAX_TRANSPORT_BYTES)
+            throw new IllegalArgumentException("SDK 图像须为非空且不超过 32 MiB");
         SharedMemory memory = SharedMemory.create("huoyan-receipt-frame", image.length);
         boolean ready = false;
         try {

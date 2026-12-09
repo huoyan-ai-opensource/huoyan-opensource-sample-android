@@ -1,6 +1,6 @@
 plugins { id 'com.android.library' }
 
-def clientVersion = '2.0.1'
+def clientVersion = '2.0.2'
 def guideNames = ['README.md', 'README.en.md', 'INTEGRATION_GUIDE.md', 'INTEGRATION_GUIDE.en.md']
 def integrationGuides = ['zh-CN', 'en'].collect { language ->
     rootProject.file("app/src/main/libs/huoyan-sample-client-${clientVersion}-integration-guide.${language}.docx")

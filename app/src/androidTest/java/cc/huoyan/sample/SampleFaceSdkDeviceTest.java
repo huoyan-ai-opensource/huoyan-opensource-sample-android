@@ -2,6 +2,7 @@ package cc.huoyan.sample;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.BitmapFactory;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -96,21 +97,19 @@ public final class SampleFaceSdkDeviceTest {
             assertEquals(1, stub.count("forgetByUid"));
             assertEquals(1, stub.count("forget"));
             for (SampleFaceSdkStub.Frame image : stub.frames) {
-                assertEquals("rgb", image.params.get("format").getAsString());
+                assertEquals("jpeg", image.params.get("format").getAsString());
+                BitmapFactory.Options info = new BitmapFactory.Options();
+                info.inJustDecodeBounds = true;
+                BitmapFactory.decodeByteArray(image.rgb, 0, image.rgb.length, info);
+                assertEquals("image/jpeg", info.outMimeType);
                 if ("register".equals(image.command)) {
-                    // 7×5 原图的框(.1,.2,.5,.6)扩边后覆盖[0,0,5,5]，按行取前5列。
-                    assertEquals(5, image.params.get("width").getAsInt());
-                    assertEquals(5, image.params.get("height").getAsInt());
-                    assertEquals(5 * 5 * 3, image.rgb.length);
-                    for (int row = 0; row < 5; row++)
-                        for (int channel = 0; channel < 5 * 3; channel++)
-                            assertEquals("学习小图像素必须来自本次原图", RGB[row * WIDTH * 3 + channel],
-                                    image.rgb[row * 5 * 3 + channel]);
+                    // 7×5 原图的检测框扩边后覆盖 [0,0,5,5]，使用小图编码。
+                    assertEquals(5, info.outWidth);
+                    assertEquals(5, info.outHeight);
                     assertEquals(personId, image.params.get("person_id").getAsLong());
                 } else {
-                    assertEquals(WIDTH, image.params.get("width").getAsInt());
-                    assertEquals(HEIGHT, image.params.get("height").getAsInt());
-                    assertArrayEquals("检测和识别继续发送完整 RGB888 原图", RGB, image.rgb);
+                    assertEquals(WIDTH, info.outWidth);
+                    assertEquals(HEIGHT, info.outHeight);
                 }
             }
             assertTrue(stub.failures.toString(), stub.failures.isEmpty());

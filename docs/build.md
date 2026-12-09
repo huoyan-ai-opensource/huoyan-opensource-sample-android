@@ -28,7 +28,7 @@ Linux / macOS 使用 `bash gradlew`。以上为命令示例，执行结果须以
 
 ## 唯一通信 JAR
 
-App 只引用 `app/src/main/libs/huoyan-sample-client-2.0.1.jar`，不会在普通 App 构建时自动更新通信源码。修改 `huoyanSampleClient/src` 后执行：
+App 只引用 `app/src/main/libs/huoyan-sample-client-2.0.2.jar`，不会在普通 App 构建时自动更新通信源码。修改 `huoyanSampleClient/src` 后执行：
 
 ```powershell
 .\gradlew.bat :huoyanSampleClient:updateAppSdkJar
@@ -42,10 +42,10 @@ App 只引用 `app/src/main/libs/huoyan-sample-client-2.0.1.jar`，不会在普�
 | --- | --- |
 | Debug APK | `app/build/outputs/apk/debug/huoyan-sample-2.0.0-debug.apk` |
 | Release APK | `app/build/outputs/apk/release/`，文件名以实际签名构建输出为准 |
-| 通信 JAR | `huoyanSampleClient/build/outputs/jar/huoyan-sample-client-2.0.1.jar` |
-| 客户端 ZIP | `huoyanSampleClient/build/distributions/huoyan-sample-client-2.0.1.zip` |
-| 中文 Word | `app/src/main/libs/huoyan-sample-client-2.0.1-integration-guide.zh-CN.docx` |
-| 英文 Word | `app/src/main/libs/huoyan-sample-client-2.0.1-integration-guide.en.docx` |
+| 通信 JAR | `huoyanSampleClient/build/outputs/jar/huoyan-sample-client-2.0.2.jar` |
+| 客户端 ZIP | `huoyanSampleClient/build/distributions/huoyan-sample-client-2.0.2.zip` |
+| 中文 Word | `app/src/main/libs/huoyan-sample-client-2.0.2-integration-guide.zh-CN.docx` |
+| 英文 Word | `app/src/main/libs/huoyan-sample-client-2.0.2-integration-guide.en.docx` |
 
 Word 从模块的两份完整 Markdown 指南生成，修改指南时运行 `python -B scripts/build-integration-guides.py`，审阅排版后用 `--check` 核对来源与代码完整性。Gradle 只消费已提交 Word；`clientDistribution` 缺任一语言文档直接失败，复制到 ZIP `docs/` 时不转换。ZIP 同时包含本次解析的 `runtime-dependencies.json`，列出所有运行 JAR 的坐标及 SHA-256。
 

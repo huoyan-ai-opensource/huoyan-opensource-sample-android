@@ -31,7 +31,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
 
-CLIENT_VERSION = "2.0.1"
+CLIENT_VERSION = "2.0.2"
 APP_VERSION = "2.0.0"
 VERSION_CODE = 1
 REPOSITORY = "https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android"

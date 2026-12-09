@@ -65,8 +65,14 @@ public final class DefaultSdkClient implements HuoyanSdkClient {
 
     private ImageRequestParcel learningCarrier(SdkImage image) {
         Objects.requireNonNull(image, "图像不能为空");
-        if (image.getFormat() == SdkImage.FORMAT_RGB888) return carrier(image);
+        if (websocket || image.getFormat() == SdkImage.FORMAT_RGB888) return carrier(image);
         byte[] bytes = image.getBytes();
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0
+                || !SdkImage.isEncodedSizeAllowed(bounds.outWidth, bounds.outHeight))
+            throw new IllegalArgumentException("学习图像无法解码或尺寸超过限制");
         Bitmap decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
         if (decoded == null) throw new IllegalArgumentException("学习图像无法解码为 JPEG/PNG");
         try {
@@ -171,7 +177,7 @@ public final class DefaultSdkClient implements HuoyanSdkClient {
         int width = bitmap.getWidth(), height = bitmap.getHeight();
         long count = (long) width * height;
         if (count > SdkImage.MAX_TRANSPORT_BYTES / 3) {
-            throw new IllegalArgumentException("位图过大");
+            throw new IllegalArgumentException("位图尺寸超过 SDK 图像限制");
         }
         long started = System.nanoTime();
         synchronized (bitmapRecognitionLock) {

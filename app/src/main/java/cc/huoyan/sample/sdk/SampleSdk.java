@@ -2,10 +2,13 @@ package cc.huoyan.sample.sdk;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Rect;
 
 import cc.huoyan.sdk.client.*;
 import cc.huoyan.sdk.client.model.*;
 import cc.huoyan.sample.data.SPManager;
+import cc.huoyan.sample.device.camera.CameraFrame;
+import cc.huoyan.sample.device.camera.MaterialRgbFrame;
 
 import java.io.IOException;
 
@@ -17,6 +20,7 @@ public final class SampleSdk {
     private HuoyanSdkClient client;
     private String endpoint;
     private String selectedConnection;
+    private boolean selectedAidl;
     private HuoyanSdkClient checkedClient;
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener configurationListener = (prefs, key) -> {
         if ("sdk_url".equals(key) || "sdk_local_aidl".equals(key)) startPersistentConnection();
@@ -40,10 +44,16 @@ public final class SampleSdk {
             client = null;
             endpoint = configured;
             selectedConnection = key;
+            selectedAidl = aidl;
             client = HuoyanSdkClient.create(context, aidl ? SdkConfig.aidl() : SdkConfig.websocket(endpoint));
             client.connect();
         }
         return client;
+    }
+
+    private synchronized boolean usesAidl(HuoyanSdkClient sdk) throws IOException {
+        if (!isCurrent(sdk)) throw new IOException("SDK 连接已变化，请重新拍照");
+        return selectedAidl;
     }
 
     /**
@@ -107,20 +117,28 @@ public final class SampleSdk {
     }
 
     /**
-     * 已保存的同帧 JPEG 小图仅在本地解码一次，再以 RGB888 学习，不重新提交整帧。
+     * 已保存的同帧小图在 WS 原样提交；AIDL 解码一次后以 RGB888 学习。
      */
     public long learn(byte[] jpeg, String clazz) throws Exception {
         return learn(jpeg, clazz, connectionKey());
     }
 
     public long learn(byte[] jpeg, String clazz, String expectedConnection) throws Exception {
-        if (jpeg == null || jpeg.length == 0)
+        if (jpeg == null || jpeg.length == 0 || jpeg.length > SdkImage.MAX_TRANSPORT_BYTES)
             throw new IOException(context.getString(cc.huoyan.sample.R.string.sample_core_message_126));
+        HuoyanSdkClient sdk = model();
+        if (!usesAidl(sdk))
+            return learn(sdk, SdkImage.encoded(jpeg, 0, 0, SdkImage.FORMAT_JPEG), clazz, expectedConnection);
+        android.graphics.BitmapFactory.Options info = new android.graphics.BitmapFactory.Options();
+        info.inJustDecodeBounds = true;
+        android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, info);
+        if (info.outWidth <= 0 || info.outHeight <= 0 || !SdkImage.isEncodedSizeAllowed(info.outWidth, info.outHeight))
+            throw new IOException("学习图像尺寸无效或超过传输限制");
         Bitmap bitmap = android.graphics.BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
         if (bitmap == null)
             throw new IOException(context.getString(cc.huoyan.sample.R.string.sample_core_message_126));
         try {
-            return learn(bitmap, clazz, expectedConnection);
+            return learn(sdk, image(sdk, bitmap), clazz, expectedConnection);
         } finally {
             bitmap.recycle();
         }
@@ -130,22 +148,23 @@ public final class SampleSdk {
      * 同帧裁图直接提取 RGB888；调用方继续拥有位图，写入未知时不自动重发。
      */
     public long learn(Bitmap bitmap, String clazz, String expectedConnection) throws Exception {
-        return learn(SdkImage.rgb888(bitmap), clazz, expectedConnection);
+        HuoyanSdkClient sdk = model();
+        return learn(sdk, image(sdk, bitmap), clazz, expectedConnection);
     }
 
     /**
      * 原尺寸相机小图直接传 RGB888，保留学习连接快照与未知写入边界。
      */
     public long learnRgb(byte[] rgb, int width, int height, String clazz, String expectedConnection) throws Exception {
-        return learn(SdkImage.rgb888(rgb, width, height), clazz, expectedConnection);
+        HuoyanSdkClient sdk = model();
+        return learn(sdk, image(sdk, rgb, width, height), clazz, expectedConnection);
     }
 
-    private long learn(SdkImage image, String clazz, String expectedConnection) throws Exception {
+    private long learn(HuoyanSdkClient sdk, SdkImage image, String clazz, String expectedConnection) throws Exception {
         if (!connectionKey().equals(expectedConnection))
             throw new IOException("SDK 连接已变化，请重新拍照");
         String target = endpoint();
-        HuoyanSdkClient sdk = model();
-        if (!connectionKey().equals(expectedConnection))
+        if (!isCurrent(sdk) || !connectionKey().equals(expectedConnection))
             throw new IOException("SDK 连接已变化，请重新拍照");
         LearnResult result = sdk.learn(image, clazz);
         if (result == null || result.getCode() != 0)
@@ -183,15 +202,75 @@ public final class SampleSdk {
      * 预览检测：返回归一化框（x, y, w, h），与 LearningBoundsView 约定一致。
      */
     public java.util.List<float[]> detect(android.graphics.Bitmap bitmap) throws Exception {
-        DetectResult result = model().detect(bitmap);
+        HuoyanSdkClient sdk = model();
+        DetectResult result = sdk.detect(image(sdk, bitmap));
         return detectionBoxes(result, bitmap.getWidth(), bitmap.getHeight());
     }
 
     /**
-     * 相机已经完成 RGB888 转换，不再创建中间 Bitmap。
+     * 相机裁图在 AIDL 使用 RGB888，WS 选用 JPEG。
      */
     public java.util.List<float[]> detectRgb(byte[] rgb, int width, int height) throws Exception {
-        return detectionBoxes(model().detect(SdkImage.rgb888(rgb, width, height)), width, height);
+        HuoyanSdkClient sdk = model();
+        return detectionBoxes(sdk.detect(image(sdk, rgb, width, height)), width, height);
+    }
+
+    /**
+     * WS 从 NV21 按识别区直接编码；过大帧先缩到 SDK 限制内。
+     */
+    public MaterialInput material(CameraFrame frame) throws Exception {
+        HuoyanSdkClient sdk = model();
+        int width = frame.getWidth(), height = frame.getHeight();
+        if (!usesAidl(sdk) && (width & 1) == 0 && (height & 1) == 0
+                && width > 0 && height > 0 && SdkImage.isEncodedSizeAllowed(width, height)) {
+            Rect area = MaterialRgbFrame.recognitionArea(width, height);
+            // NV21 的色度按 2×2 采样。以编码器实用的偶数区域映射检测回执。
+            Rect crop = new Rect(area.left & ~1, area.top & ~1,
+                    (area.right + 1) & ~1, (area.bottom + 1) & ~1);
+            SdkImage jpeg = SdkImage.encoded(SampleImageEncoding.cameraJpeg(frame, crop),
+                    crop.width(), crop.height(), SdkImage.FORMAT_JPEG);
+            return new MaterialInput(sdk, frame, null, jpeg, crop, width, height);
+        }
+        MaterialRgbFrame full = MaterialRgbFrame.fromCamera(frame);
+        Rect crop = full.recognitionArea();
+        MaterialRgbFrame area = full.crop(crop);
+        return new MaterialInput(sdk, frame, full, image(sdk, area.pixels, area.width, area.height),
+                crop, full.width, full.height);
+    }
+
+    public final class MaterialInput {
+        private final HuoyanSdkClient sdk;
+        private final CameraFrame frame;
+        private final MaterialRgbFrame preparedRgb;
+        private final SdkImage payload;
+        public final Rect crop;
+        public final int width;
+        public final int height;
+
+        private MaterialInput(HuoyanSdkClient sdk, CameraFrame frame, MaterialRgbFrame rgb,
+                              SdkImage payload, Rect crop, int width, int height) {
+            this.sdk = sdk;
+            this.frame = frame;
+            this.preparedRgb = rgb;
+            this.payload = payload;
+            this.crop = crop;
+            this.width = width;
+            this.height = height;
+        }
+
+        public java.util.List<float[]> detect() throws IOException {
+            if (!isCurrent(sdk)) throw new IOException("SDK 连接已变化，请重新拍照");
+            return detectionBoxes(sdk.detect(payload), crop.width(), crop.height());
+        }
+
+        public RecognizeResult recognize() throws IOException {
+            if (!isCurrent(sdk)) throw new IOException("SDK 连接已变化，请重新拍照");
+            return requireRecognized(sdk.recognize(payload));
+        }
+
+        public MaterialRgbFrame fullRgb() {
+            return preparedRgb != null ? preparedRgb : MaterialRgbFrame.fromCamera(frame);
+        }
     }
 
     private java.util.List<float[]> detectionBoxes(DetectResult result, int width, int height) throws IOException {
@@ -240,17 +319,19 @@ public final class SampleSdk {
      * 原始识别回执：留样需要判断识别到几张菜品，不能在这里直接抛多品错误。
      */
     public RecognizeResult recognizeItems(Bitmap bitmap) throws Exception {
-        RecognizeResult result = model().recognize(bitmap);
-        if (result == null || result.getCode() != 0)
-            throw new IOException(result == null ? "识别未收到回执" : result.getReason());
-        return result;
+        HuoyanSdkClient sdk = model();
+        return requireRecognized(sdk.recognize(image(sdk, bitmap)));
     }
 
     /**
      * 原尺寸 RGB888 单次识别；仍返回全部物料框供原业务判定。
      */
     public RecognizeResult recognizeItemsRgb(byte[] rgb, int width, int height) throws Exception {
-        RecognizeResult result = model().recognize(SdkImage.rgb888(rgb, width, height));
+        HuoyanSdkClient sdk = model();
+        return requireRecognized(sdk.recognize(image(sdk, rgb, width, height)));
+    }
+
+    private static RecognizeResult requireRecognized(RecognizeResult result) throws IOException {
         if (result == null || result.getCode() != 0)
             throw new IOException(result == null ? "识别未收到回执" : result.getReason());
         return result;
@@ -258,7 +339,7 @@ public final class SampleSdk {
 
     public String[] recognize(Bitmap bitmap) throws Exception {
         HuoyanSdkClient sdk = model();
-        RecognizeResult result = sdk.recognize(bitmap);
+        RecognizeResult result = sdk.recognize(image(sdk, bitmap));
         if (result == null || result.getCode() != 0)
             throw new IOException(result == null ? "识别未收到回执" : result.getReason());
         if (result.getItems().size() != 1)
@@ -278,6 +359,18 @@ public final class SampleSdk {
             }
         if (name == null) throw new IOException("识别编码 " + clazz + " 尚无对应菜名，请手工确认");
         return new String[]{clazz, name};
+    }
+
+    private SdkImage image(HuoyanSdkClient sdk, Bitmap bitmap) throws IOException {
+        if (!SdkImage.isEncodedSizeAllowed(bitmap.getWidth(), bitmap.getHeight()))
+            throw new IOException("SDK 图像尺寸超过传输限制");
+        return usesAidl(sdk) ? SdkImage.rgb888(bitmap) : SdkImage.jpeg(bitmap);
+    }
+
+    private SdkImage image(HuoyanSdkClient sdk, byte[] rgb, int width, int height) throws IOException {
+        if (!SdkImage.isEncodedSizeAllowed(width, height))
+            throw new IOException("SDK 图像尺寸超过传输限制");
+        return usesAidl(sdk) ? SdkImage.rgb888(rgb, width, height) : SampleImageEncoding.jpeg(rgb, width, height);
     }
 }
 

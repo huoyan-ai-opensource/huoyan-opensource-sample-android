@@ -13,10 +13,12 @@ import cc.huoyan.sample.sdk.client.SdkLearningPage;
 import cc.huoyan.sample.sdk.client.SdkSnapshot;
 import cc.huoyan.sample.SampleApplication;
 import cc.huoyan.sample.data.SampleStore;
+import cc.huoyan.sample.device.camera.CameraFrame;
+import cc.huoyan.sample.device.camera.Nv21Rgb;
 import cc.huoyan.sample.domain.SampleStaff;
 
 /**
- * 人脸沿用收菜客户端的完整 RGB888 协议，使用留样当前选定的同一台 SDK。
+ * 人脸使用留样当前选定的 SDK，AIDL 送 RGB888，WS 送 JPEG。
  * 页面借用固定配置的一代应用会话；关闭借用不关闭连接，写入回执未知时不重放请求。
  */
 public final class SampleFaceSdk implements AutoCloseable {
@@ -52,31 +54,73 @@ public final class SampleFaceSdk implements AutoCloseable {
     }
 
     public float[] detect(byte[] rgb, int width, int height) throws Exception {
+        return detect(rgb, width, height, null);
+    }
+
+    public float[] detect(CameraFrame frame) throws Exception {
+        byte[] jpeg = connection.aidl ? null : SampleImageEncoding.cameraJpeg(frame);
+        if (jpeg != null) return detect(null, 0, 0, jpeg);
+        Nv21Rgb.Frame rgb = Nv21Rgb.convert(frame.getNv(), frame.getWidth(), frame.getHeight(), 0);
+        return detect(rgb.pixels, rgb.width, rgb.height, null);
+    }
+
+    private float[] detect(byte[] rgb, int width, int height, byte[] preparedJpeg) throws Exception {
         checkOwner();
         return session.call(connection, client -> {
             prepare(client);
-            return client.detectSingleFaceBounds(rgb, width, height);
+            byte[] jpeg = jpeg(preparedJpeg, rgb, width, height);
+            return jpeg == null ? client.detectSingleFaceBounds(rgb, width, height)
+                    : client.detectSingleFaceBoundsEncoded(jpeg, "jpeg");
         });
     }
 
     public FaceMatch identify(byte[] rgb, int width, int height) throws Exception {
+        return detectAndIdentify(rgb, width, height, null).match;
+    }
+
+    public FaceRecognition detectAndIdentify(CameraFrame frame) throws Exception {
+        byte[] jpeg = connection.aidl ? null : SampleImageEncoding.cameraJpeg(frame);
+        if (jpeg != null) return detectAndIdentify(null, 0, 0, jpeg);
+        Nv21Rgb.Frame rgb = Nv21Rgb.convert(frame.getNv(), frame.getWidth(), frame.getHeight(), 0);
+        return detectAndIdentify(rgb.pixels, rgb.width, rgb.height, null);
+    }
+
+    private FaceRecognition detectAndIdentify(byte[] rgb, int width, int height, byte[] preparedJpeg) throws Exception {
         checkOwner();
         return session.call(connection, client -> {
             prepare(client);
             // 识别必须对应同一张原图中的单个人脸，不能把多人中的任意命中当作操作者。
-            client.detectSingleFaceBounds(rgb, width, height);
+            byte[] jpeg = jpeg(preparedJpeg, rgb, width, height);
+            float[] bounds = jpeg == null ? client.detectSingleFaceBounds(rgb, width, height)
+                    : client.detectSingleFaceBoundsEncoded(jpeg, "jpeg");
             session.requireCurrent(connection);
-            SdkFaceIdentity result = client.faceIdentify(rgb, width, height);
-            if (!result.isMatched()) return new FaceMatch(0, 0, false);
+            SdkFaceIdentity result = jpeg == null ? client.faceIdentify(rgb, width, height)
+                    : client.faceIdentifyEncoded(jpeg, "jpeg");
+            if (!result.isMatched()) return new FaceRecognition(bounds, new FaceMatch(0, 0, false));
             if (result.getPersonId() <= 0 || !Float.isFinite(result.getSimilarity())
                     || result.getSimilarity() < 0 || result.getSimilarity() > 1)
                 throw new IOException("SDK 返回的人脸识别结果无效");
             SampleStaff staff = store.staffByPersonId(result.getPersonId());
             // 共享 SDK 可能包含收菜或其它客户端的人员，必须能映射到本机在职档案。
             boolean allowed = staff != null && staff.active && staff.faceUid > 0 && endpoint.equals(staff.faceEndpoint);
-            return allowed ? new FaceMatch(result.getPersonId(), result.getSimilarity(), true)
-                    : new FaceMatch(0, 0, false);
+            return new FaceRecognition(bounds, allowed ? new FaceMatch(result.getPersonId(), result.getSimilarity(), true)
+                    : new FaceMatch(0, 0, false));
         });
+    }
+
+    public static final class FaceRecognition {
+        public final float[] bounds;
+        public final FaceMatch match;
+
+        private FaceRecognition(float[] bounds, FaceMatch match) {
+            this.bounds = bounds;
+            this.match = match;
+        }
+    }
+
+    private byte[] jpeg(byte[] prepared, byte[] rgb, int width, int height) {
+        if (connection.aidl) return null;
+        return prepared != null ? prepared : SampleImageEncoding.jpegBytes(rgb, width, height);
     }
 
     public SampleStaff register(long staffId, byte[] rgb, int width, int height) throws Exception {
@@ -85,11 +129,15 @@ public final class SampleFaceSdk implements AutoCloseable {
             SampleStaff staff = activeStaff(staffId);
             prepare(client);
             // 先用整帧排除无脸或多人，再按同一帧的自动检测框保存人脸小图。
-            float[] bounds = client.detectSingleFaceBounds(rgb, width, height);
+            byte[] jpeg = jpeg(null, rgb, width, height);
+            float[] bounds = jpeg == null ? client.detectSingleFaceBounds(rgb, width, height)
+                    : client.detectSingleFaceBoundsEncoded(jpeg, "jpeg");
             FaceSampleCrop.RgbSample sample = FaceSampleCrop.crop(rgb, width, height, bounds);
             session.requireCurrent(connection);
             activeStaff(staffId);
-            long uid = client.faceRegister(sample.rgb, sample.width, sample.height, staff.personId);
+            long uid = connection.aidl ? client.faceRegister(sample.rgb, sample.width, sample.height, staff.personId)
+                    : client.faceRegisterEncoded(SampleImageEncoding.jpegBytes(sample.rgb, sample.width, sample.height),
+                    "jpeg", staff.personId);
             try {
                 activeStaff(staffId);
                 store.updateStaffFace(staffId, uid, endpoint);

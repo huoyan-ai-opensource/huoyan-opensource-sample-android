@@ -1,5 +1,10 @@
 # 版本记录 / Changelog
 
+## 留样客户端 JAR 2.0.2 / Sample Client JAR 2.0.2
+
+- 留样 App 在 WebSocket 上发送 JPEG，在本机 AIDL 上发送 RGB888。客户端保留调用方选择的 WS 图片格式，并在发送前校验载荷和几何尺寸。
+- The sampling app sends JPEG over WebSocket and RGB888 over local AIDL. The client preserves the caller's chosen WS format and checks the payload and dimensions before sending it.
+
 ## 留样客户端 JAR 2.0.1 / Sample Client JAR 2.0.1
 
 - 物料检测、识别和学习通过 AIDL 或 WebSocket 发送紧凑 RGB888。留样相机帧直接转换为 RGB888，凭证照片仍按原有方式生成。

@@ -12,6 +12,7 @@ import androidx.annotation.RequiresApi;
 import android.content.Context;
 
 import cc.huoyan.sdk.client.SdkLog;
+import cc.huoyan.sdk.client.SdkImage;
 
 import java.nio.ByteBuffer;
 
@@ -53,6 +54,7 @@ import cc.huoyan.app.aidl.StatusSnapshotParcel;
  * 裁剪）随阶段 F 接入识别调度。
  */
 public final class AidlSdkBridge implements SdkChannelBridge {
+    private static final int MAX_BINDER_FALLBACK_BYTES = 256 * 1024;
 
     private static final String LOG_TAG = "AidlSdkBridge";
 
@@ -460,7 +462,7 @@ public final class AidlSdkBridge implements SdkChannelBridge {
                 eventLog.biz("[Biz] aidl_photo_carrier=failed");
             }
         }
-        return bytes.length <= ImageRequestParcel.MAX_INLINE_BYTES
+        return bytes.length <= MAX_BINDER_FALLBACK_BYTES
                 ? ImageRequestParcel.inlineBytes(bytes, bytes.length, 0, 0, format) : null;
     }
 
@@ -707,7 +709,7 @@ public final class AidlSdkBridge implements SdkChannelBridge {
     }
 
     /**
-     * 按 AIDL 能力构造图像：API 27+ 优先共享内存，建区失败仅允许 1MB 内联降级。
+     * 按 AIDL 能力构造图像：API 27+ 优先共享内存，建区失败仅允许 256 KiB 内联降级。
      */
     @Override
     public ImageRequestParcel createImageRequest(byte[] rgbFrame, int width, int height) {
@@ -719,7 +721,7 @@ public final class AidlSdkBridge implements SdkChannelBridge {
                 eventLog.biz("[Biz] aidl_image_carrier=failed reason=" + e.getMessage());
             }
         }
-        return rgbFrame.length <= ImageRequestParcel.MAX_INLINE_BYTES
+        return rgbFrame.length <= MAX_BINDER_FALLBACK_BYTES
                 ? newBytesRequest(rgbFrame, width, height) : null;
     }
 
@@ -738,7 +740,7 @@ public final class AidlSdkBridge implements SdkChannelBridge {
             }
         }
         // 为 Binder 共享的事务缓冲区及其他在途请求留出空间。
-        return jpeg.getSize() <= 256 * 1024 ? jpeg : null;
+        return jpeg.getSize() <= MAX_BINDER_FALLBACK_BYTES ? jpeg : null;
     }
 
     /**
@@ -746,6 +748,10 @@ public final class AidlSdkBridge implements SdkChannelBridge {
      */
     @Override
     public ImageRequestParcel createEncodedImageRequest(byte[] bytes, int width, int height, int format) {
+        if (bytes == null || bytes.length == 0 || bytes.length > SdkImage.MAX_TRANSPORT_BYTES
+                || !SdkImage.isEncodedSizeAllowed(width, height)
+                || format != ImageRequestParcel.FORMAT_JPEG && format != ImageRequestParcel.FORMAT_PNG)
+            throw new IllegalArgumentException("编码图像长度、尺寸或格式无效");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             try {
                 return newEncodedSharedMemoryRequest(bytes, width, height, format);
@@ -753,7 +759,7 @@ public final class AidlSdkBridge implements SdkChannelBridge {
                 eventLog.biz("[Biz] aidl_image_carrier=failed reason=" + e.getMessage());
             }
         }
-        return bytes.length <= 256 * 1024
+        return bytes.length <= MAX_BINDER_FALLBACK_BYTES
                 ? ImageRequestParcel.inlineBytes(bytes, bytes.length, width, height, format) : null;
     }
 
@@ -840,10 +846,10 @@ public final class AidlSdkBridge implements SdkChannelBridge {
             throw new IllegalArgumentException(
                     "width/height 必须为正：width=" + width + ", height=" + height);
         }
-        long required = width * (long) height * 3;
-        if (rgbFrame == null || rgbFrame.length != required) {
+        long pixels = width * (long) height;
+        if (pixels > SdkImage.MAX_TRANSPORT_BYTES / 3 || rgbFrame == null || rgbFrame.length != pixels * 3) {
             throw new IllegalArgumentException("RGB888 帧长度必须等于 width*height*3（"
-                    + required + "）：length=" + (rgbFrame == null ? "null" : rgbFrame.length));
+                    + width + "×" + height + "×3），且不能超过 32 MiB");
         }
     }
 

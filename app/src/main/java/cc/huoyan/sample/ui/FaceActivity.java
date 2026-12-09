@@ -268,12 +268,13 @@ public final class FaceActivity extends ScreenActivity {
             SampleStaff person = null;
             Exception failure = null;
             try (SampleFaceSdk sdk = SampleFaceSdk.open()) {
-                Nv21Rgb.Frame rgb = Nv21Rgb.convert(frame.value.getNv(),
-                        frame.value.getWidth(), frame.value.getHeight(), 0);
                 requireSession(token, connection);
-                box = sdk.detect(rgb.pixels, rgb.width, rgb.height);
-                if (!enrollment) {
-                    SampleFaceSdk.FaceMatch match = sdk.identify(rgb.pixels, rgb.width, rgb.height);
+                if (enrollment) {
+                    box = sdk.detect(frame.value);
+                } else {
+                    SampleFaceSdk.FaceRecognition recognition = sdk.detectAndIdentify(frame.value);
+                    box = recognition.bounds;
+                    SampleFaceSdk.FaceMatch match = recognition.match;
                     if (match.matched)
                         person = SampleApplication.getInstance().store.staffByPersonId(match.personId);
                 }

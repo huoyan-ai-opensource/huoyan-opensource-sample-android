@@ -1,6 +1,6 @@
 # HuoYan Sample Client integration guide
 
-Applies to client JAR 2.0.1. The complete application is HuoYan Food Sampling Client v2.0.0, versionCode 1.
+Applies to client JAR 2.0.2. The complete application is HuoYan Food Sampling Client v2.0.0, versionCode 1.
 
 [简体中文](INTEGRATION_GUIDE.md) · [Compilable Java example](samples/SampleClientExample.java)
 
@@ -8,10 +8,10 @@ Applies to client JAR 2.0.1. The complete application is HuoYan Food Sampling Cl
 
 | Component | Purpose |
 | --- | --- |
-| Client JAR | `huoyan-sample-client-2.0.1.jar`, containing material and face APIs |
+| Client JAR | `huoyan-sample-client-2.0.2.jar`, containing material and face APIs |
 | Distribution ZIP | JAR, runtime libraries and checksums, bilingual Markdown, Chinese and English Word guides in `docs/`, sample, shrinker rules and notices |
-| Chinese Word guide | `huoyan-sample-client-2.0.1-integration-guide.zh-CN.docx` |
-| English Word guide | `huoyan-sample-client-2.0.1-integration-guide.en.docx` |
+| Chinese Word guide | `huoyan-sample-client-2.0.2-integration-guide.zh-CN.docx` |
+| English Word guide | `huoyan-sample-client-2.0.2-integration-guide.en.docx` |
 | Recommended facade | `cc.huoyan.sample.sdk.client.HuoyanSampleClient` |
 | Material compatibility API | `cc.huoyan.sdk.client.HuoyanSdkClient` and its existing models |
 | External SDK | Separately installed `cc.huoyan`; owns authorization, models, engine and shared samples |
@@ -38,7 +38,7 @@ android {
     }
 }
 dependencies {
-    implementation files('libs/huoyan-sample-client-2.0.1.jar')
+    implementation files('libs/huoyan-sample-client-2.0.2.jar')
     implementation 'com.google.code.gson:gson:2.11.0'
     implementation 'org.java-websocket:Java-WebSocket:1.5.2'
     implementation 'com.alibaba:fastjson:1.2.47'
@@ -128,7 +128,11 @@ SdkLearningPage history = client.learningImages(selectedClazz, 1, 24);
 
 `detect()` returns normalized `[x,y,w,h]` relative to the submitted image. `recognize()` expects one item; handle no-item or multiple-item outcomes explicitly. Do not select an arbitrary item and treat it as confirmed. If you crop a recognition region first, account for its offset and scale when mapping boxes back to the full frame.
 
-`learn()` does not crop for the host. Freeze the original frame and its boxes, clamp crop boundaries, and round left/top down and right/bottom up. The App sends RGB888 for material detection, recognition, and learning through the compatible material API: AIDL uses shared memory and WS uses binary pixels with `format=rgb`. `image(Bitmap)` extracts RGB888 for both channels. The live path converts camera NV21 directly into original-size RGB888 and crops pixels for recognition areas and samples, with no intermediate Bitmap/JPEG for inference. Evidence JPEG95 and the frozen UI bitmap are created separately after inference. Correction learning retains that frame's RGB crop rather than decoding JPEG again. Previously saved JPEG crop inputs are decoded locally once before sending RGB888. Stop at a failed or unknown write while keeping confirmed UIDs. Inspect actual samples before retrying; do not replay the entire batch automatically. The recommended facade retains the input contract of its existing JPEG methods.
+The host crops the learning image before calling `learn()`. Keep the frame and its detection boxes together, round left and top down and right and bottom up, then clamp to the image. The sampling app sends packed RGB888 over AIDL and JPEG over WS. For WS detection and recognition, an in-range NV21 frame goes directly to the JPEG encoder with the recognition crop. The app saves the evidence photo separately and crops learning samples using boxes from the same frame.
+
+RGB888, JPEG, and PNG images are limited to 4096 pixels per side and 8388608 pixels in total. A packed RGB888 frame can be at most 24 MiB and an encoded image at most 32 MiB. The material client uses `SdkImage.rgb888(...)` or `SdkImage.encoded(...)` to send RGB888, JPEG, or PNG over WS in the caller's chosen format. Set both JPEG or PNG dimensions to 0 to have the SDK read them from the image. The sampling app scales larger camera frames proportionally before inference. AIDL uses shared memory for larger images and falls back to at most 256 KiB of inline data.
+
+Stop learning at the first failed or unknown write and keep confirmed sample UIDs. Query the samples before deciding whether to retry.
 
 `learningImages(clazz,page,size)` starts at page 1, with size 1–100. Keep actual UIDs even when `available=false`. Load images only from SDK-provided HTTP(S) URLs, never guessed private paths. First-page failure shows a retry state, not an empty history. A later-page failure retains existing images and retries the same page.
 
@@ -136,18 +140,20 @@ SdkLearningPage history = client.learningImages(selectedClazz, 1, 24);
 
 ## 6. Staff identity and face samples
 
-Face input is tightly packed RGB888 HWC, exactly `width × height × 3` bytes and no more than 32 MiB. JPEG bytes are not RGB. Normalize rotation and mirror in the host and pass matching dimensions.
+The RGB888 face methods accept packed HWC data of exactly `width × height × 3` bytes and must follow the image dimension limit above. The WS encoded-image methods also accept `jpeg` and `png`. Use RGB888 for direct AIDL face calls. Normalize rotation and mirroring in the host.
 
 | Method | Result and host responsibility |
 | --- | --- |
 | `detectSingleFaceBounds(rgb,w,h)` | Requires exactly one valid face and returns normalized bounds; no face or multiple faces throws |
 | `faceRegister(rgb,w,h,personId)` | Registers the supplied RGB image under a positive staff ID and returns a sample UID |
 | `faceIdentify(rgb,w,h)` | Returns `SdkFaceIdentity`; `matched=false` is a normal unknown-person result |
+| `detectSingleFaceBoundsEncoded(image,format)` / `faceIdentifyEncoded(image,format)` | Detect or identify a face from an encoded WS image |
+| `faceRegisterEncoded(image,format,personId)` | Register a cropped encoded sample over WS and receive its UID |
 | `faceUserSamples(personId)` | Actual UIDs and available image URLs; older SDKs may return only UIDs |
 | `faceUserCount()` | SDK staff count, not the host's active-staff list |
 | `faceForgetByUid(uid)` / `faceForget(personId)` | Remove one sample / all samples for a staff ID after user confirmation |
 
-The JAR does not crop faces. The App checks the full frame for one face, expands the same-frame bounds by 15%, and learns the cropped RGB image. Identification uses the full frame. Business `personId` and sample `uid` are different identifiers; a display name replaces neither.
+The app checks the full frame for one face and expands the same-frame bounds by 15% to crop the learning sample. Detection and identification use the same full frame. The app sends RGB888 over AIDL and JPEG over WS. Store the business `personId` and sample `uid` separately.
 
 After a match, confirm that the person exists in the host, is active and belongs to the selected SDK. Other applications may share the SDK library. Accumulate independent frames, then let the user confirm the name and small avatar. Archive the final matched full frame, not a learning avatar or a newer frame captured when the button was pressed.
 

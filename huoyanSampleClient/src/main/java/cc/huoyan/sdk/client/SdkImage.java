@@ -16,6 +16,14 @@ public final class SdkImage {
      * SDK 的 SharedMemory/WS binary 有效图像字节上限。
      */
     public static final int MAX_TRANSPORT_BYTES = 32 * 1024 * 1024;
+    /**
+     * 解码图像的最大边长，须与 SDK 壳的 WS 解码策略一致。
+     */
+    public static final int MAX_IMAGE_EDGE = 4096;
+    /**
+     * 解码图像最大像素数，防止创建位图和 RGB 缓冲区时占用过多内存。
+     */
+    public static final int MAX_IMAGE_PIXELS = 8 * 1024 * 1024;
     private final byte[] bytes;
     private final int width;
     private final int height;
@@ -36,7 +44,8 @@ public final class SdkImage {
     public static SdkImage rgb888(byte[] bytes, int width, int height) {
         Objects.requireNonNull(bytes, "图像字节不能为空");
         long pixels = (long) width * height;
-        if (width <= 0 || height <= 0 || pixels > Integer.MAX_VALUE / 3
+        if (width <= 0 || height <= 0 || !isEncodedSizeAllowed(width, height)
+                || pixels > MAX_TRANSPORT_BYTES / 3
                 || bytes.length != pixels * 3) {
             throw new IllegalArgumentException("RGB888 长度必须等于 width*height*3");
         }
@@ -48,11 +57,22 @@ public final class SdkImage {
      */
     public static SdkImage encoded(byte[] bytes, int width, int height, int format) {
         Objects.requireNonNull(bytes, "图像字节不能为空");
-        if (bytes.length == 0 || width < 0 || height < 0
+        if (bytes.length == 0 || bytes.length > MAX_TRANSPORT_BYTES || width < 0 || height < 0
                 || (format != FORMAT_JPEG && format != FORMAT_PNG)) {
             throw new IllegalArgumentException("需要非空 JPEG/PNG 字节及非负尺寸");
         }
+        if (!isEncodedSizeAllowed(width, height))
+            throw new IllegalArgumentException("编码图像尺寸超过传输或解码限制");
         return new SdkImage(bytes, width, height, format);
+    }
+
+    /**
+     * 编码尺寸可省略，提供时必须同时提供宽高。
+     */
+    public static boolean isEncodedSizeAllowed(int width, int height) {
+        return width == 0 && height == 0
+                || width > 0 && height > 0 && width <= MAX_IMAGE_EDGE && height <= MAX_IMAGE_EDGE
+                && (long) width * height <= MAX_IMAGE_PIXELS;
     }
 
     /**
@@ -62,7 +82,8 @@ public final class SdkImage {
         requireBitmap(bitmap);
         int width = bitmap.getWidth(), height = bitmap.getHeight();
         long count = (long) width * height;
-        if (count > MAX_TRANSPORT_BYTES / 3) throw new IllegalArgumentException("位图过大");
+        if (!isEncodedSizeAllowed(width, height) || count > MAX_TRANSPORT_BYTES / 3)
+            throw new IllegalArgumentException("位图尺寸超过 SDK 图像限制");
         int[] pixels = new int[(int) count];
         bitmap.getPixels(pixels, 0, width, 0, 0, width, height);
         byte[] rgb = new byte[pixels.length * 3];
@@ -79,6 +100,9 @@ public final class SdkImage {
      */
     public static SdkImage jpeg(Bitmap bitmap) {
         requireBitmap(bitmap);
+        if (bitmap.getWidth() > MAX_IMAGE_EDGE || bitmap.getHeight() > MAX_IMAGE_EDGE
+                || (long) bitmap.getWidth() * bitmap.getHeight() > MAX_IMAGE_PIXELS)
+            throw new IllegalArgumentException("位图尺寸超过 SDK 图像限制");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)) {
             throw new IllegalArgumentException("位图 JPEG 编码失败");

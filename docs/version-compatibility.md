@@ -3,7 +3,7 @@
 | 组件 | 本次版本 / 标识 | 职责 |
 | --- | --- | --- |
 | 火眼留样客户端 | versionName 2.0.0 / versionCode 1 / `cc.huoyan.opensource.sample` | 留样流程、资料、图片、称重和打印 |
-| 留样通信 JAR | 2.0.1 / `huoyan-sample-client-2.0.1.jar` | 物料和人脸通信 |
+| 留样通信 JAR | 2.0.2 / `huoyan-sample-client-2.0.2.jar` | 物料和人脸通信 |
 | 外部 SDK | `cc.huoyan`，版本以设备实际查询为准 | 授权、引擎、模型及共享样本 |
 | 本地数据库 | v6 | 兼容已有留样和资料，不给历史记录伪造照片 |
 

@@ -32,6 +32,7 @@ import cc.huoyan.sample.domain.SampleOperatorSession;
 import cc.huoyan.sample.domain.SampleStaff;
 import cc.huoyan.sample.domain.MealPeriod;
 import cc.huoyan.sample.domain.SampleRecognitionCycle;
+import cc.huoyan.sample.sdk.SampleSdk;
 import cc.huoyan.sdk.client.model.RecognitionItem;
 import cc.huoyan.sdk.client.model.RecognizeResult;
 
@@ -709,23 +710,21 @@ public final class MainActivity extends ScreenActivity {
             byte[] large = null;
             MaterialRgbFrame small = null;
             try {
-                // 相机直接产生 RGB888，先推理；界面位图和 JPEG 凭证不再作为推理中间格式。
-                MaterialRgbFrame pixels = MaterialRgbFrame.fromCamera(frame);
-                Rect crop = pixels.recognitionArea();
-                MaterialRgbFrame area = pixels.crop(crop);
+                SampleSdk.MaterialInput input = SampleApplication.getInstance().sdk.material(frame);
+                Rect crop = input.crop;
                 if (manualSelection) {
-                    List<float[]> detected = SampleApplication.getInstance().sdk.detectRgb(area.pixels, area.width, area.height);
+                    List<float[]> detected = input.detect();
                     count = detected.size();
                     for (float[] box : detected)
                         mapped.add(new float[]{
-                                (crop.left + box[0] * crop.width()) / frameWidth,
-                                (crop.top + box[1] * crop.height()) / frameHeight,
-                                box[2] * crop.width() / frameWidth, box[3] * crop.height() / frameHeight});
+                                (crop.left + box[0] * crop.width()) / input.width,
+                                (crop.top + box[1] * crop.height()) / input.height,
+                                box[2] * crop.width() / input.width, box[3] * crop.height() / input.height});
                 } else {
-                    RecognizeResult result = SampleApplication.getInstance().sdk.recognizeItemsRgb(area.pixels, area.width, area.height);
+                    RecognizeResult result = input.recognize();
                     List<RecognitionItem> items = result.getItems();
                     count = items.size();
-                    mapped.addAll(normalize(items, crop, frameWidth, frameHeight));
+                    mapped.addAll(normalize(items, crop, input.width, input.height));
                     if (count == 1) {
                         RecognitionItem item = items.get(0);
                         clazz = item.getClazz();
@@ -737,6 +736,7 @@ public final class MainActivity extends ScreenActivity {
                     }
                 }
                 if (count == 1 && mapped.size() == 1) {
+                    MaterialRgbFrame pixels = input.fullRgb();
                     small = pixels.sample(mapped.get(0));
                     ByteArrayOutputStream out = new ByteArrayOutputStream();
                     if (!new YuvImage(frame.getNv(), ImageFormat.NV21, frameWidth, frameHeight, null)

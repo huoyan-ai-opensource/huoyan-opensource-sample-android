@@ -287,12 +287,12 @@ public final class LearningActivity extends ScreenActivity {
 
     private LearningBatch learnSamples(CameraFrame frame, String selected, String connection, long epoch) throws Exception {
         requireCaptureSession(frame, connection, epoch);
-        MaterialRgbFrame full = MaterialRgbFrame.fromCamera(frame);
-        MaterialRgbFrame source = full.crop(full.recognitionArea());
+        SampleSdk.MaterialInput input = SampleApplication.getInstance().sdk.material(frame);
         // 与物料预览及收菜学习一致：先取识别区域，再按同帧检测回执逐框裁小图。
-        List<float[]> detected = SampleApplication.getInstance().sdk.detectRgb(source.pixels, source.width, source.height);
+        List<float[]> detected = input.detect();
         if (detected.isEmpty())
             throw new IllegalStateException(getString(R.string.sample_learning_crop_no_material));
+        MaterialRgbFrame source = input.fullRgb().crop(input.crop);
         LearningBatch result = new LearningBatch(detected.size());
         for (float[] box : detected) {
             try {
@@ -444,18 +444,17 @@ public final class LearningActivity extends ScreenActivity {
             List<float[]> mapped = new ArrayList<>();
             boolean failure = false;
             try {
-                MaterialRgbFrame full = MaterialRgbFrame.fromCamera(frame);
-                android.graphics.Rect crop = full.recognitionArea();
-                MaterialRgbFrame area = full.crop(crop);
+                SampleSdk.MaterialInput input = SampleApplication.getInstance().sdk.material(frame);
+                android.graphics.Rect crop = input.crop;
                 // 预览沿用物料识别区域，回执坐标再映射到完整画面。
                 float width = Math.max(1, crop.width()), height = Math.max(1, crop.height());
-                for (float[] box : SampleApplication.getInstance().sdk.detectRgb(area.pixels, area.width, area.height)) {
+                for (float[] box : input.detect()) {
                     if (!validBox(box)) continue;
                     mapped.add(new float[]{
-                            (crop.left + box[0] * width) / frameWidth,
-                            (crop.top + box[1] * height) / frameHeight,
-                            box[2] * width / frameWidth,
-                            box[3] * height / frameHeight});
+                            (crop.left + box[0] * width) / input.width,
+                            (crop.top + box[1] * height) / input.height,
+                            box[2] * width / input.width,
+                            box[3] * height / input.height});
                 }
             } catch (Exception e) {
                 failure = true;

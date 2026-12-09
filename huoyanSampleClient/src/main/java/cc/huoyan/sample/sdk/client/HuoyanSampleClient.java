@@ -175,19 +175,22 @@ public final class HuoyanSampleClient implements AutoCloseable {
      * 返回已校验的单人脸归一化框 x、y、w、h，边缘跨界时仅返回画内部分。
      */
     public float[] detectSingleFaceBounds(byte[] rgb, int width, int height) throws Exception {
+        requireRgbFrame(rgb, width, height);
+        return detectSingleFaceBounds(rgbParams(width, height), rgb);
+    }
+
+    /**
+     * 按声明格式在 WS 上检测 JPEG/PNG。返回框归一化到编码图像尺寸。
+     */
+    public float[] detectSingleFaceBoundsEncoded(byte[] image, String format) throws Exception {
+        return detectSingleFaceBounds(encodedFaceParams(image, format), image);
+    }
+
+    private float[] detectSingleFaceBounds(JsonObject params, byte[] image) throws Exception {
         requireWorker();
-        long pixels = (long) width * height;
-        if (width <= 0 || height <= 0 || pixels > (32 * 1024 * 1024) / 3
-                || rgb == null || pixels * 3 != rgb.length)
-            throw new IllegalArgumentException("人脸图像尺寸不一致");
-        validateImage(rgb);
         face.prepare("detect_face");
-        JsonObject params = new JsonObject();
-        params.addProperty("format", "rgb");
-        params.addProperty("width", width);
-        params.addProperty("height", height);
         params.addProperty("max_faces", 8);
-        JsonArray faces = array(face.call("detectFace", params, rgb), "faces");
+        JsonArray faces = array(face.call("detectFace", params, image), "faces");
         if (faces.size() != 1) throw new IllegalStateException(faces.size() == 0
                 ? "未检测到人脸，请重新拍照" : "检测到多张人脸，请仅保留留样人员");
         JsonElement entry = faces.get(0);
@@ -387,13 +390,23 @@ public final class HuoyanSampleClient implements AutoCloseable {
      * {@link #faceForgetByUid(long)}；{@code personId} 是业务员工 ID。</p>
      */
     public long faceRegister(byte[] rgb, int width, int height, long personId) throws Exception {
-        requireWorker();
         requireRgbFrame(rgb, width, height);
+        return faceRegister(rgbParams(width, height), rgb, personId);
+    }
+
+    /**
+     * 按声明格式在 WS 上注册 JPEG/PNG 人脸样本。
+     */
+    public long faceRegisterEncoded(byte[] image, String format, long personId) throws Exception {
+        return faceRegister(encodedFaceParams(image, format), image, personId);
+    }
+
+    private long faceRegister(JsonObject params, byte[] image, long personId) throws Exception {
+        requireWorker();
         if (personId <= 0) throw new IllegalArgumentException("员工标识必须为正整数");
         face.prepare("register");
-        JsonObject params = rgbParams(width, height);
         params.addProperty("person_id", personId);
-        JsonObject data = face.call("register", params, rgb);
+        JsonObject data = face.call("register", params, image);
         if (!data.has("uid") || !data.get("uid").isJsonPrimitive())
             throw new IllegalStateException("SDK 人脸注册结果缺少 uid");
         long uid = data.get("uid").getAsLong();
@@ -405,10 +418,21 @@ public final class HuoyanSampleClient implements AutoCloseable {
      * 员工人脸 1:N 识别：{@code matched=false}（personId 0）是正常结果，不是异常。
      */
     public SdkFaceIdentity faceIdentify(byte[] rgb, int width, int height) throws Exception {
-        requireWorker();
         requireRgbFrame(rgb, width, height);
+        return faceIdentify(rgbParams(width, height), rgb);
+    }
+
+    /**
+     * 按声明格式在 WS 上识别 JPEG/PNG。
+     */
+    public SdkFaceIdentity faceIdentifyEncoded(byte[] image, String format) throws Exception {
+        return faceIdentify(encodedFaceParams(image, format), image);
+    }
+
+    private SdkFaceIdentity faceIdentify(JsonObject params, byte[] image) throws Exception {
+        requireWorker();
         face.prepare("identify");
-        JsonObject data = face.call("identify", rgbParams(width, height), rgb);
+        JsonObject data = face.call("identify", params, image);
         boolean matched = data.has("matched") && data.get("matched").isJsonPrimitive()
                 && data.get("matched").getAsBoolean();
         long personId = data.has("person_id") && data.get("person_id").isJsonPrimitive()
@@ -531,9 +555,21 @@ public final class HuoyanSampleClient implements AutoCloseable {
 
     private static void requireRgbFrame(byte[] rgb, int width, int height) {
         long pixels = (long) width * height;
-        if (width <= 0 || height <= 0 || rgb == null || pixels * 3 != rgb.length)
+        if (width <= 0 || height <= 0 || rgb == null
+                || pixels > cc.huoyan.sdk.client.SdkImage.MAX_TRANSPORT_BYTES / 3
+                || pixels * 3 != rgb.length)
             throw new IllegalArgumentException("人脸图像尺寸不一致");
         validateImage(rgb);
+    }
+
+    private JsonObject encodedFaceParams(byte[] image, String format) {
+        if (aidl != null) throw new IllegalStateException("人脸编码图像接口使用 WS 通道");
+        if (!"jpeg".equals(format) && !"png".equals(format))
+            throw new IllegalArgumentException("人脸编码图像须为 JPEG/PNG");
+        validateImage(image);
+        JsonObject params = new JsonObject();
+        params.addProperty("format", format);
+        return params;
     }
 
     private final class Domain {
