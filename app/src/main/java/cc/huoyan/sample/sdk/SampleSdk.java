@@ -57,7 +57,7 @@ public final class SampleSdk {
     }
 
     /**
-     * 应用启动和配置切换即连接；首次后台只读核验，不初始化或触发学习。
+     * 应用启动和配置切换即连接，后台核验状态并上报宿主应用资料。
      */
     public void startPersistentConnection() {
         HuoyanSdkClient selected;
@@ -67,6 +67,7 @@ public final class SampleSdk {
                 selected.connect();
                 if (checkedClient == selected) return;
                 checkedClient = selected;
+                selected.startClientAppInfoReporting();
             }
         } catch (RuntimeException failure) {
             android.util.Log.d("SampleSdk", "SDK 启动连接未完成", failure);

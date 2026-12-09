@@ -71,6 +71,11 @@ public interface SdkChannelBridge {
      */
     BaseResultParcel init(String appVersion);
 
+    /** 通过当前连接发送宿主应用资料，返回 SDK 本地处理回执。 */
+    default BaseResultParcel reportClientAppInfo(String appPackage, String appName, String appVersion, String sn) {
+        return null;
+    }
+
     /**
      * 能力快照：apiVersion + shared_memory/detect/recognize/item_learn 等支持标志。
      *
