@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<cc.huoyan.sample.common.ui.BoundedDialogLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/receipt_dialog_surface"
     android:orientation="vertical"
-    android:padding="@dimen/dp_16">
+    android:padding="@dimen/dp_12">
 
     <TextView
         android:id="@+id/printTitle"
         style="@style/ReceiptText"
         android:text="@string/sample_print_working"
-        android:textSize="@dimen/sp_12"
+        android:textSize="@dimen/sp_10"
         android:textStyle="bold" />
 
     <ProgressBar
@@ -22,9 +22,9 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_100"
-        android:layout_marginTop="@dimen/dp_12"
-        android:fillViewport="true">
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/dp_8"
+        android:layout_weight="1">
 
         <TextView
             android:id="@+id/printMessage"
@@ -39,8 +39,8 @@
         style="@style/ReceiptAction.Secondary"
         android:layout_width="@dimen/dp_88"
         android:layout_gravity="end"
-        android:layout_marginTop="@dimen/dp_16"
+        android:layout_marginTop="@dimen/dp_12"
         android:layout_marginBottom="@dimen/dp_0"
         android:enabled="false"
         android:text="@string/sample_print_close" />
-</LinearLayout>
+</cc.huoyan.sample.common.ui.BoundedDialogLayout>

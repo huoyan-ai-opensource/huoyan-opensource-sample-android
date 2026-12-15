@@ -15,6 +15,7 @@ import java.util.UUID;
 import cc.huoyan.sample.R;
 import cc.huoyan.sample.SampleApplication;
 import cc.huoyan.sample.common.AppText;
+import cc.huoyan.sample.common.ui.BoundedDialogLayout;
 import cc.huoyan.sample.device.print.SamplePrintJobs;
 
 /**
@@ -81,8 +82,13 @@ public final class SamplePrintDialog extends DialogFragment {
         Window window = requireDialog().getWindow();
         if (window != null) {
             window.setBackgroundDrawableResource(android.R.color.transparent);
-            window.setLayout(Math.min(getResources().getDimensionPixelSize(R.dimen.dp_320),
-                            getResources().getDisplayMetrics().widthPixels - getResources().getDimensionPixelSize(R.dimen.dp_16)),
+            View host = requireActivity().getWindow().getDecorView();
+            int width = host.getWidth() > 0 ? host.getWidth() : getResources().getDisplayMetrics().widthPixels;
+            int height = host.getHeight() > 0 ? host.getHeight() : getResources().getDisplayMetrics().heightPixels;
+            int inset = getResources().getDimensionPixelSize(R.dimen.dp_24);
+            ((BoundedDialogLayout) requireView()).setMaxHeight(Math.min(height - inset,
+                    getResources().getDimensionPixelSize(R.dimen.dp_200)));
+            window.setLayout(Math.max(1, Math.min(getResources().getDimensionPixelSize(R.dimen.dp_260), width - inset)),
                     ViewGroup.LayoutParams.WRAP_CONTENT);
         }
     }
