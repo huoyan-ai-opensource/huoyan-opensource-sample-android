@@ -1,12 +1,12 @@
 # GitHub 版本交付
 
-主仓库为 [huoyan-ai-opensource/huoyan-opensource-sample-android](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android)。开发提交进入 `develop`，验证后合入 `main`；已公开 tag 不移动。App 默认版本、应用名称、README 和变更记录应一致。当前 App 为 2.0.0（versionCode 1），客户端 JAR 为 2.0.2，由客户端模块独立维护。
+主仓库为 [huoyan-ai-opensource/huoyan-opensource-sample-android](https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android)。开发提交进入 `develop`，验证后合入 `main`；已公开 tag 不移动。App 默认版本、应用名称、README 和变更记录应一致。当前 App 为 2.0.1（versionCode 2），客户端 JAR 为 2.0.2，由客户端模块独立维护。
 
 ## 六项附件
 
 | Release Asset 原始文件名 | 内容 |
 | --- | --- |
-| `huoyan-sample-2.0.0-release.apk` | 已签名的完整 App |
+| `huoyan-sample-2.0.1-release.apk` | 已签名的完整 App |
 | `huoyan-sample-client-2.0.2.zip` | 客户端 JAR、全部运行库、依赖摘要、Markdown / Word、示例及许可 |
 | `huoyan-sample-client-2.0.2.jar` | 唯一物料 / 人脸通信 JAR，宿主仍须提供运行库 |
 | `huoyan-sample-client-2.0.2-integration-guide.zh-CN.docx` | 完整中文接入指南 |

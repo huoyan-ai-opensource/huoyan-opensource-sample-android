@@ -1,6 +1,6 @@
 # HuoYan Sample Client integration guide
 
-Applies to client JAR 2.0.2. The complete application is HuoYan Food Sampling Client v2.0.0, versionCode 1.
+Applies to client JAR 2.0.2. The complete application is FireEyes Food Sampling Client v2.0.1, versionCode 2.
 
 [简体中文](INTEGRATION_GUIDE.md) · [Compilable Java example](samples/SampleClientExample.java)
 

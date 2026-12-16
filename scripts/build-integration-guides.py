@@ -32,8 +32,8 @@ from docx.shared import Inches, Pt, RGBColor
 
 
 CLIENT_VERSION = "2.0.2"
-APP_VERSION = "2.0.0"
-VERSION_CODE = 1
+APP_VERSION = "2.0.1"
+VERSION_CODE = 2
 REPOSITORY = "https://github.com/huoyan-ai-opensource/huoyan-opensource-sample-android"
 LANGUAGES = {"zh-CN": "INTEGRATION_GUIDE.md", "en": "INTEGRATION_GUIDE.en.md"}
 FIXED_DATE = datetime(2000, 1, 1, tzinfo=timezone.utc)

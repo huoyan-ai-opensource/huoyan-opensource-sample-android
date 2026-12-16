@@ -1,5 +1,12 @@
 # 版本记录 / Changelog
 
+## 2.0.1 — 2026-12-16
+
+- 留样 App `2.0.1`（`versionCode=2`），配套客户端 JAR `2.0.2`。
+- 识物 SDK 覆盖升级后，留样 App 可自动恢复 AIDL 和本机 WebSocket 连接。
+- 优化相机图像转换和传输，区分 AIDL 与 WebSocket 的图像大小限制。
+- 调整打印回执、加载和确认弹窗的尺寸，完善 SDK 连接提示。
+
 ## 留样客户端 JAR 2.0.2 / Sample Client JAR 2.0.2
 
 - 留样 App 在 WebSocket 上发送 JPEG，在本机 AIDL 上发送 RGB888。客户端保留调用方选择的 WS 图片格式，并在发送前校验载荷和几何尺寸。
