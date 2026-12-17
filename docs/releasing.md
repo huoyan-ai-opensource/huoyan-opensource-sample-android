@@ -13,7 +13,7 @@
 | `huoyan-sample-client-2.0.2-integration-guide.en.docx` | 完整英文接入指南 |
 | `SHA256SUMS` | 五个实际附件的 SHA-256，清单不包含自身 |
 
-该集合与收菜已发布版本的附件类型一致，附件分别使用 App 和客户端 JAR 的版本号。GitHub Assets 不设置自定义展示名，不混入 Debug APK、测试 APK、校验报告或额外压缩包。
+发布附件包含签名 Release APK、完整客户端 ZIP、独立 JAR、中英文 Word 接入指南及 `SHA256SUMS`，分别使用 App 和客户端 JAR 的版本号。GitHub Assets 不设置自定义展示名，不混入 Debug APK、测试 APK、校验报告或额外压缩包。
 
 两份 Word 的源文件位于 `app/src/main/libs/`，从完整 Markdown 生成；ZIP 的 `docs/` 和 Release Assets 必须同名同字节，不能单独另存或再转换。Word 内 `META-INF/source.json` 记录版本、语言、源码路径及 LF 规范化 Markdown 的 SHA-256，`META-INF/source.md` 保存同一份规范化正文。
 
@@ -47,7 +47,7 @@ python -B scripts/prepare-release.py --output build/distributions/release
 - `build.yml`：仅 `workflow_dispatch`。从选择的分支提交执行单测、示例、App / 客户端 Lint、Debug / Release 打包和完整六附件校验，上传附件及独立报告，不创建 tag 或 Release。
 - `release.yml`：仅 `workflow_dispatch`，输入现有的 `vMAJOR.MINOR.PATCH` tag。检出该 tag，核对它与 App 默认版本，记录实际源码提交，再构建并验证。发布 job 重新检出同一提交，下载已核附件，再核六文件集合及 SHA256SUMS 后创建 Release。
 
-所有外部 Actions 固定到与收菜工作流相同的提交。推送代码或 tag 都不会自动发布；发布权限只授予 `publish` job，检出不保留凭证。没有真实运行结果时，不把静态校验或本地结果写成 GitHub CI 已通过。
+所有外部 Actions 均固定到明确提交哈希。推送代码或 tag 都不会自动发布；发布权限只授予 `publish` job，检出不保留凭证。没有真实运行结果时，不把静态校验或本地结果写成 GitHub CI 已通过。
 
 维护者也可先手动运行 `build.yml`，确认该提交的 CI 后按 App 发布版本创建新标签，将同一提交本地校验的六份附件上传到 GitHub Draft Release，逐项复核后发布；此时不再重复运行 `release.yml`。上传必须保留原始文件名，label 留空，复核 Release `target_commitish` / tag 提交、附件数量与下载后的 SHA-256。
 

@@ -28,6 +28,6 @@ On Windows use `.\gradlew.bat`. The JAR is written to `build/outputs/jar/`, and 
 
 The Word files are `huoyan-sample-client-2.0.2-integration-guide.zh-CN.docx` and `.en.docx`. `scripts/build-integration-guides.py` generates them from the complete Markdown guides into `app/src/main/libs/`. Source files, ZIP `docs/` and Release Assets keep identical names and bytes. Each document embeds the Markdown normalized to LF and its source checksum; regenerate and visually review Word after editing a guide. See the [six release assets](../docs/releasing.md).
 
-Remove the old `huoyan-sdk-client-2.0.0.jar` and `huoyan-receipt-client-2.1.0.jar` when migrating. The former receiving facade becomes `cc.huoyan.sample.sdk.client.HuoyanSampleClient`; the material compatibility package remains unchanged.
+Remove any legacy split communication JARs when upgrading to avoid duplicate classes. Use `cc.huoyan.sample.sdk.client.HuoyanSampleClient` as the unified sampling and face facade; the material compatibility package `cc.huoyan.sdk.client` remains unchanged.
 
 See [build](../docs/build.md), [testing](../docs/testing.md), [releasing](../docs/releasing.md), the existing root [LICENSE](../LICENSE) and [third-party notices](../THIRD_PARTY_NOTICES.md). Obtain the external SDK APK, models and activation separately.

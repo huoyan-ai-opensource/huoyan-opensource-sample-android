@@ -60,6 +60,4 @@ Build verification and release workflows run manually; pushing code or a tag doe
 
 [Architecture](docs/architecture.md) · [Compatibility](docs/version-compatibility.md) · [Client JAR](huoyanSampleClient/README.en.md) · [Screenshots](docs/images/README.md) · [Security reporting](SECURITY.md)
 
-The UI, cameras and weighing flow reference the [HuoYan receiving application](https://github.com/huoyan-ai-opensource/huoyan-opensource-receipt-android). Material communication and some hardware components originate from the HuoYan retail client. Existing `receipt_*` resource names preserve shared UI conventions; sampling business code remains separate.
-
 For activation, package registration and private support, use the [official website](https://www.huoyan.cc). Include App / JAR / SDK versions, hardware and redacted logs when reporting ordinary bugs. Keep activation codes, face and sample photos, business records and production signing keys private.

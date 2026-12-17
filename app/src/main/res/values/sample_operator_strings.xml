@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sample_operator_identify">点击识别留样人</string>
-    <string name="sample_operator_confirmed">%1$s · 已识别</string>
+    <string name="sample_operator_confirmed">%1$s（已识别）</string>
     <string name="sample_operator_required">请先通过人脸识别确认留样人</string>
     <string name="sample_operator_expired">留样人身份已失效，请重新识别</string>
     <string name="sample_operator_invalid">该人员已停用或人脸样本已变化，请重新识别</string>

@@ -4,17 +4,34 @@
     <string name="sample_records_search">Dish / staff / serving station / barcode</string>
     <string name="sample_records_columns">Sample details / Time</string>
     <string name="sample_records_start">Start sampling</string>
+    <string name="sample_records_search_action">Search</string>
     <string name="sample_records_date">Sample date</string>
     <string name="sample_records_all_dates">All dates</string>
+    <string name="sample_records_date_range_title">Select date range</string>
+    <string name="sample_records_last_7_days">Last 7 days</string>
+    <string name="sample_records_last_30_days">Last 30 days</string>
+    <string name="sample_records_month_title">%1$d-%2$02d</string>
+    <string name="sample_records_range_value">%1$s to %2$s</string>
+    <string-array name="sample_calendar_weekdays">
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+    </string-array>
     <string name="sample_records_today">Today only</string>
     <string name="sample_records_empty">No sample records</string>
     <string name="sample_records_no_match">No matching records. Adjust the search or date filter.</string>
-    <string name="sample_records_count">%1$d records · Up to 500 shown</string>
+    <string name="sample_records_count">%1$d records, up to 500 shown</string>
     <string name="sample_records_info">%1$s / %2$s / Staff: %3$s\n%4$s</string>
     <string name="sample_records_details">View details</string>
     <string name="sample_records_label_title">Sample details</string>
     <string name="sample_records_details_title">Sample details</string>
     <string name="sample_records_home">Home</string>
+    <string name="sample_records_back_sampling">Back to sampling</string>
+    <string name="sample_records_back_list">Back to list</string>
     <string name="sample_records_loading_label">Loading sample details</string>
     <string name="sample_records_dish">Dish</string>
     <string name="sample_records_weight">Sample weight</string>
@@ -24,4 +41,5 @@
     <string name="sample_records_operator">Sampling staff</string>
     <string name="sample_records_time">Sample time</string>
     <string name="sample_records_barcode">Barcode</string>
+    <string name="sample_face_evidence_none">No face photo available</string>
 </resources>

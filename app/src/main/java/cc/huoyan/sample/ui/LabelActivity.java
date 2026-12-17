@@ -33,7 +33,10 @@ public final class LabelActivity extends ScreenActivity {
         automaticPrintHandled = state != null && state.getBoolean("automaticPrintHandled");
         setContentView(R.layout.sample_label);
         ((TextView) findViewById(R.id.navTitle)).setText(R.string.sample_records_label_title);
-        findViewById(R.id.navBack).setOnClickListener(v -> onBackPressed());
+        TextView back = findViewById(R.id.navBack);
+        back.setText(getIntent().getBooleanExtra("fromSampling", false)
+                ? R.string.sample_records_back_sampling : R.string.sample_records_back_list);
+        back.setOnClickListener(v -> onBackPressed());
         findViewById(R.id.labelEvidenceImage).setOnClickListener(v -> {
             if (record != null && evidenceBitmap != null)
                 SampleEvidenceDialog.create(record.id).show(getSupportFragmentManager(), "sampleEvidence");
@@ -159,9 +162,10 @@ public final class LabelActivity extends ScreenActivity {
         if (faceEvidenceBitmap != null) faceEvidenceBitmap.recycle();
         faceEvidenceBitmap = null;
         boolean available = expected.faceEvidencePath != null && !expected.faceEvidencePath.isEmpty();
-        findViewById(R.id.labelFaceEvidenceCard).setVisibility(available ? android.view.View.VISIBLE : android.view.View.GONE);
+        findViewById(R.id.labelFaceEvidenceCard).setVisibility(android.view.View.VISIBLE);
         if (!available) {
             faceEvidenceLoading = false;
+            showFaceEvidencePlaceholder(R.string.sample_face_evidence_none, false, false);
             return;
         }
         faceEvidenceLoading = true;

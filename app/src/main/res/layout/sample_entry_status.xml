@@ -2,9 +2,10 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/dp_8"
+    android:layout_marginTop="@dimen/dp_6"
     android:baselineAligned="false"
     android:gravity="center_vertical"
+    android:minHeight="@dimen/dp_32"
     android:orientation="horizontal">
 
     <TextView
@@ -16,30 +17,73 @@
         android:accessibilityLiveRegion="polite"
         android:ellipsize="end"
         android:maxLines="2"
+        android:paddingEnd="@dimen/dp_6"
         android:text="@string/sample_entry_wait_weight"
-        android:textColor="#637187"
-        android:textSize="@dimen/sp_9" />
+        android:textColor="#293A51"
+        android:textSize="@dimen/sp_9"
+        android:textStyle="bold" />
 
+    <TextView
+        android:id="@+id/scaleTare"
+        style="@style/ReceiptAction.Secondary"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/dp_32"
+        android:layout_marginBottom="@dimen/dp_0"
+        android:minWidth="@dimen/dp_44"
+        android:minHeight="@dimen/dp_32"
+        android:paddingHorizontal="@dimen/dp_8"
+        android:text="@string/sample_scale_tare"
+        android:textSize="@dimen/sp_8" />
+
+    <TextView
+        android:id="@+id/scaleZero"
+        style="@style/ReceiptAction.Secondary"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/dp_32"
+        android:layout_marginStart="@dimen/dp_4"
+        android:layout_marginBottom="@dimen/dp_0"
+        android:minWidth="@dimen/dp_44"
+        android:minHeight="@dimen/dp_32"
+        android:paddingHorizontal="@dimen/dp_8"
+        android:text="@string/sample_scale_zero"
+        android:textSize="@dimen/sp_8" />
+
+    <!-- 重量卡片：状态标签在重量上方，整卡颜色直观表达 绿=稳定 / 黄=不稳定 / 红=低于0 / 灰=未连接 -->
     <LinearLayout
         android:id="@+id/weightRow"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/dp_8"
+        android:layout_height="@dimen/dp_32"
+        android:layout_marginStart="@dimen/dp_6"
+        android:background="@drawable/receipt_control_surface"
+        android:backgroundTint="#EEF2F7"
         android:contentDescription="@string/sample_entry_weight"
-        android:gravity="end|center_vertical"
-        android:minHeight="@dimen/dp_32"
-        android:orientation="vertical">
+        android:gravity="center"
+        android:minWidth="@dimen/dp_72"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/dp_10"
+        android:paddingVertical="@dimen/dp_2">
+
+        <TextView
+            android:id="@+id/weightStatusBadge"
+            style="@style/ReceiptText"
+            android:layout_width="wrap_content"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="@string/sample_weight_status_offline"
+            android:textColor="#637187"
+            android:textSize="@dimen/sp_6"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/gramsValue"
             style="@style/ReceiptText"
             android:layout_width="wrap_content"
-            android:gravity="end"
+            android:layout_marginTop="@dimen/dp_1"
+            android:gravity="center"
             android:singleLine="true"
             android:text="-- g"
-            android:textColor="#3F3EED"
-            android:textSize="@dimen/sp_16"
+            android:textColor="#637187"
+            android:textSize="@dimen/sp_13"
             android:textStyle="bold" />
-
     </LinearLayout>
 </LinearLayout>

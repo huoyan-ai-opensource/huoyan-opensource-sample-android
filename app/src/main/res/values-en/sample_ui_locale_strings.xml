@@ -29,8 +29,8 @@
     <string name="sample_ui_face_camera">Face camera</string>
     <string name="sample_ui_camera_reopen">Reopen camera</string>
     <string name="sample_ui_camera_saved">Camera settings saved</string>
-    <string name="sample_ui_material_camera_preview">Material camera · Live preview</string>
-    <string name="sample_ui_face_camera_preview">Face camera · Live preview</string>
+    <string name="sample_ui_material_camera_preview">Material camera Live preview</string>
+    <string name="sample_ui_face_camera_preview">Face camera Live preview</string>
     <string name="sample_ui_system_camera">Built-in camera</string>
     <string name="sample_ui_camera_auto">Automatic ›</string>
     <string name="sample_ui_camera_rotation">USB image rotation</string>
@@ -100,7 +100,7 @@
     <string name="sample_ui_weight_changing">Weight is changing. Keep the sample steady.</string>
     <string name="sample_ui_sample_already_saved">This sample is saved. Remove or replace it.</string>
     <string name="sample_ui_correction_unknown_hint">The correction learning result is unconfirmed. Check the samples, then recognize again.</string>
-    <string name="sample_ui_sample_frozen">Image locked. Check the dish and details, then confirm the sample.</string>
+    <string name="sample_ui_sample_frozen">Recognition complete. Verify the dish and details, then confirm.</string>
     <string name="sample_ui_dish_confirming">Confirming dish %1$d/%2$d</string>
     <string name="sample_ui_dish_recognizing">Recognizing dish…</string>
     <string name="sample_ui_sample_waiting">Keep the sample steady and wait for recognition.</string>
@@ -155,7 +155,7 @@
     <string name="sample_ui_xml_device_models">Device license and models</string>
     <string name="sample_ui_xml_device_status">Device status</string>
     <string name="sample_ui_xml_recognition_test">Test recognition</string>
-    <string name="sample_ui_xml_sdk_pending">Recognition SDK · Not connected</string>
+    <string name="sample_ui_xml_sdk_pending">Recognition SDK Not connected</string>
     <string name="sample_ui_xml_live_preview">Live preview</string>
     <string name="sample_ui_xml_example_label">Example label preview</string>
     <string name="sample_ui_xml_manual_grams">Enter weight in grams</string>

@@ -31,8 +31,8 @@
     <string name="sample_face_write_unknown">操作未确认，请核对样本后再操作</string>
     <string name="sample_face_retry">重新识别</string>
     <string name="sample_face_avatar">人员头像</string>
-    <string name="sample_face_builtin_camera">系统相机 · %1$s</string>
-    <string name="sample_face_usb_camera">USB 相机 · %1$s</string>
+    <string name="sample_face_builtin_camera">系统相机 %1$s</string>
+    <string name="sample_face_usb_camera">USB 相机 %1$s</string>
     <string name="sample_face_sample_preview">人脸样本预览</string>
     <string name="sample_face_confirm">确认</string>
     <string name="sample_face_cancel">取消</string>

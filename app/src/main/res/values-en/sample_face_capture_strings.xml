@@ -31,8 +31,8 @@
     <string name="sample_face_write_unknown">Result unconfirmed. Check the samples before trying again.</string>
     <string name="sample_face_retry">Recognize again</string>
     <string name="sample_face_avatar">Staff photo</string>
-    <string name="sample_face_builtin_camera">Built-in camera · %1$s</string>
-    <string name="sample_face_usb_camera">USB camera · %1$s</string>
+    <string name="sample_face_builtin_camera">Built-in camera %1$s</string>
+    <string name="sample_face_usb_camera">USB camera %1$s</string>
     <string name="sample_face_sample_preview">Face sample preview</string>
     <string name="sample_face_confirm">Confirm</string>
     <string name="sample_face_cancel">Cancel</string>

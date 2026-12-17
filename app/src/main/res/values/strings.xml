@@ -42,7 +42,7 @@
 
     <string name="home_back">返回首页</string>
 
-    <string name="home_camera_subtitle">相机选择 · 实时预览</string>
+    <string name="home_camera_subtitle">相机选择 / 实时预览</string>
 
     <string name="home_camera_title">相机设置</string>
 
@@ -60,25 +60,25 @@
 
     <string name="home_enter_checkout">开始留样</string>
 
-    <string name="home_goods_subtitle">厨师 · 留样人员</string>
+    <string name="home_goods_subtitle">厨师 / 留样人员</string>
 
     <string name="home_goods_title">人员管理</string>
 
-    <string name="home_learning_subtitle">菜品资料 · 拍照学习</string>
+    <string name="home_learning_subtitle">菜品资料 / 拍照学习</string>
 
     <string name="home_learning_title">菜品管理</string>
 
-    <string name="home_maintenance_subtitle">授权信息 · 关于设备</string>
+    <string name="home_maintenance_subtitle">授权信息 / 关于设备</string>
 
     <string name="home_maintenance_title">系统设置</string>
 
     <string name="home_more_features">↑  上拉查看更多功能</string>
 
-    <string name="home_print_subtitle">打印设置 · 留样记录</string>
+    <string name="home_print_subtitle">打印设置 / 留样记录</string>
 
     <string name="home_print_title">标签打印</string>
 
-    <string name="home_recognition_subtitle">本地记录 · 查询补打</string>
+    <string name="home_recognition_subtitle">本地记录 / 查询补打</string>
 
     <string name="home_recognition_title">留样记录</string>
 
@@ -86,13 +86,13 @@
 
     <string name="home_rotation_pending">等待密钥轮换审核</string>
 
-    <string name="home_scale_subtitle">设备连接 · 稳定重量</string>
+    <string name="home_scale_subtitle">设备连接 / 稳定重量</string>
 
     <string name="home_scale_title">电子秤</string>
 
     <string name="home_sdk_starting">正在启动 SDK，请稍候…</string>
 
-    <string name="home_sdk_subtitle">连接状态 · 激活授权</string>
+    <string name="home_sdk_subtitle">连接状态 / 激活授权</string>
 
     <string name="home_sdk_title">SDK 连接</string>
 
@@ -120,7 +120,7 @@
 
     <string name="land_discovered_devices">发现的设备</string>
 
-    <string name="land_discovery_select_hint">点击选择 IP · 向下滚动查看更多</string>
+    <string name="land_discovery_select_hint">点击选择 IP，向下滚动查看更多</string>
 
     <string name="land_download_client">下载最新版本</string>
 
@@ -236,7 +236,7 @@
 
     <string name="receipt_home_enter">开始留样</string>
 
-    <string name="receipt_home_ready_hint">识别菜品 · 称重留样 · 打印标签</string>
+    <string name="receipt_home_ready_hint">识别菜品 / 称重留样 / 打印标签</string>
 
     <string name="receipt_language">语言</string>
 

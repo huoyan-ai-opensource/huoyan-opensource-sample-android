@@ -65,7 +65,7 @@
         <activity
             android:name=".ui.FaceActivity"
             android:exported="false"
-            android:theme="@style/SampleFaceDialog" />
+            android:theme="@style/SampleFaceLearning" />
         <activity
             android:name=".ui.SdkActivity"
             android:exported="false"

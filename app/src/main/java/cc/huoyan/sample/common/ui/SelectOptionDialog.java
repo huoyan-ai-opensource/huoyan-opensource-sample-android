@@ -33,6 +33,7 @@ import java.util.List;
  */
 public class SelectOptionDialog extends DialogFragment {
     private static final String TAG = "selectOption";
+    private static long lastShownAt;
     private boolean submitted;
 
     /**
@@ -77,6 +78,14 @@ public class SelectOptionDialog extends DialogFragment {
         if (labels.size() != values.size())
             throw new IllegalArgumentException("选项文案和值数量不一致");
         if (manager.isStateSaved() || manager.findFragmentByTag(TAG) != null) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - lastShownAt < 350L) return;
+        for (androidx.fragment.app.Fragment f : manager.getFragments()) {
+            if (f instanceof DialogFragment
+                    && !(f instanceof LoadingDialog)
+                    && f.isAdded() && !f.isRemoving()) return;
+        }
+        lastShownAt = now;
         Bundle args = new Bundle();
         args.putString("key", key);
         args.putString("title", title);

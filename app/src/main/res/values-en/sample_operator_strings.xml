@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sample_operator_identify">Tap to identify sampling staff</string>
-    <string name="sample_operator_confirmed">%1$s · Identified</string>
+    <string name="sample_operator_confirmed">%1$s (Identified)</string>
     <string name="sample_operator_required">Identify and confirm the sampling staff member first</string>
     <string name="sample_operator_expired">The staff session has expired. Identify again.</string>
     <string name="sample_operator_invalid">This staff member is inactive or the face samples changed. Identify again.</string>

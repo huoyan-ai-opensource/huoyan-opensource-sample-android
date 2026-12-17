@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sample_entry_details_title">留样资料</string>
+    <string name="sample_entry_dish_switch">切换</string>
+    <string name="sample_weight_status_stable">重量稳定</string>
+    <string name="sample_weight_status_changing">称重中</string>
+    <string name="sample_weight_status_negative">重量低于 0</string>
+    <string name="sample_weight_status_offline">未连接</string>
+    <string name="sample_scale_tare">去皮</string>
+    <string name="sample_scale_zero">置零</string>
+    <string name="sample_scale_command_sent">已发送%1$s指令</string>
+    <string name="sample_scale_command_unsupported">当前电子秤协议不支持%1$s</string>
+    <string name="sample_inline_face_step">步骤 1 / 2 核验留样人</string>
+    <string name="sample_inline_dish_step">步骤 2 / 2 称重并识别菜品</string>
+    <string name="sample_inline_face_guide">请正对人脸摄像头完成身份核验，确认后将自动进入称重留样。</string>
+    <string name="sample_inline_face_confirm_start">确认本人，开始留样</string>
+    <string name="sample_inline_face_retry">重新识别</string>
+    <string name="sample_inline_face_manual_pick">手动选择人员</string>
+    <string name="sample_inline_face_title">留样登记 身份核验</string>
+    <string name="sample_face_confirm_identity">请核对留样人身份后点击确认</string>
     <string name="sample_entry_dish">菜品</string>
     <string name="sample_entry_choose_dish">请选择菜品</string>
     <string name="sample_entry_stall">档口</string>

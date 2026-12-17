@@ -9,7 +9,7 @@
 
 App、通信 JAR 和 SDK 独立版本化。同号不是兼容证明，SDK 支持以真实能力与状态回执为准。JAR 不包含 SDK APK、模型或激活码。
 
-留样 2.0.0 将物料客户端和人脸 facade 合并到唯一通信 JAR。迁移自此前本地开发版本时移除旧 `huoyan-sdk-client-2.0.0.jar` 和 `huoyan-receipt-client-2.1.0.jar`，避免重复类。物料公开包 `cc.huoyan.sdk.client` 保持兼容；原收菜 facade 引用改为 `cc.huoyan.sample.sdk.client`，类名改为 `HuoyanSampleClient`。
+留样 2.0.0 将物料客户端和人脸接口合并到唯一通信 JAR（`huoyan-sample-client-2.0.2.jar`），统一通过 `cc.huoyan.sample.sdk.client.HuoyanSampleClient` 提供留样与人脸入口，同时保留 `cc.huoyan.sdk.client` 物料兼容包。升级自早期双 JAR 版本时请移除旧版通信 JAR，避免重复类冲突。
 
 Android API 24–26 使用 WS；API 27+ 可用本机 AIDL。WS 默认地址 `ws://127.0.0.1:18086/ws`，自定义端点必须由对应配置 API 校验。不要把其它 SDK 的端口或 1.0 Termux 接口接入此工程。
 

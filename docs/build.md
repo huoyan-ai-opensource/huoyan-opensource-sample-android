@@ -36,7 +36,7 @@ App 只引用 `app/src/main/libs/huoyan-sample-client-2.0.2.jar`，不会在普�
 .\gradlew.bat :huoyanSampleClient:clientDistribution
 ```
 
-`verifyAppSdkJar` 校验源码输出与 App 引用的实际字节，并拒绝保留旧识物 / 收菜通信 JAR。AclasDriverSdk.jar 是独立供应商驱动，不是重复通信客户端。
+`verifyAppSdkJar` 校验源码输出与 App 引用的实际字节，并拒绝保留重复或旧版通信 JAR。`AclasDriverSdk.jar` 是独立电子秤驱动，不属于重复通信客户端。
 
 | 产物 | 路径 |
 | --- | --- |

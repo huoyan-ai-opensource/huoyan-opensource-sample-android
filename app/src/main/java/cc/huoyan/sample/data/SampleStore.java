@@ -278,6 +278,27 @@ public final class SampleStore extends SQLiteOpenHelper {
         }
     }
 
+    /**
+     * 删除本地档口并解除菜品的档口关联；历史留样记录快照保持不变。
+     */
+    public void deleteStall(long id) {
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            Entry stall = entry(id);
+            if (stall == null || !"stall".equals(stall.kind))
+                throw new IllegalArgumentException("档口资料不存在");
+            ContentValues clear = new ContentValues();
+            clear.putNull("stall_id");
+            db.update("catalog", clear, "kind='dish' AND stall_id=?", new String[]{Long.toString(id)});
+            if (db.delete("catalog", "id=? AND kind='stall'", new String[]{Long.toString(id)}) != 1)
+                throw new IllegalStateException("档口删除失败");
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public void renameEntry(long id, String name) {
         name = name.trim();
         if (name.isEmpty() || name.length() > 50)
@@ -396,6 +417,51 @@ public final class SampleStore extends SQLiteOpenHelper {
         }
     }
 
+    /**
+     * 单张样本从 SDK 遗忘成功后，同步清理本地计数表记录。
+     */
+    public void forgetLearned(String endpoint, long uid) {
+        if (endpoint == null || uid <= 0) return;
+        getWritableDatabase().delete("learned_samples", "endpoint=? AND uid=?",
+                new String[]{endpoint, Long.toString(uid)});
+    }
+
+    /**
+     * 整类样本从 SDK 遗忘成功后，同步清空本地计数表记录。
+     */
+    public void forgetLearnedClazz(String endpoint, String clazz) {
+        if (endpoint == null || clazz == null || clazz.isEmpty()) return;
+        getWritableDatabase().delete("learned_samples", "endpoint=? AND clazz=?",
+                new String[]{endpoint, clazz});
+    }
+
+    /**
+     * 用 SDK 返回的真实样本 UID 列表校准本地计数表，避免删除后列表数量与详情不一致。
+     */
+    public void replaceLearnedSamples(String endpoint, String clazz, List<Long> uids) {
+        if (endpoint == null || clazz == null || clazz.isEmpty()) return;
+        SQLiteDatabase db = getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.delete("learned_samples", "endpoint=? AND clazz=?", new String[]{endpoint, clazz});
+            long now = System.currentTimeMillis();
+            if (uids != null) {
+                for (Long uid : uids) {
+                    if (uid == null || uid <= 0) continue;
+                    ContentValues v = new ContentValues();
+                    v.put("uid", uid);
+                    v.put("endpoint", endpoint);
+                    v.put("clazz", clazz);
+                    v.put("created", now);
+                    db.insertWithOnConflict("learned_samples", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
     public String overview() {
         java.util.Calendar today = java.util.Calendar.getInstance();
         today.set(java.util.Calendar.HOUR_OF_DAY, 0);
@@ -437,7 +503,8 @@ public final class SampleStore extends SQLiteOpenHelper {
     private SampleRecord save(SampleRecord row, byte[] recognitionJpeg, byte[] faceJpeg,
                               boolean requireEvidence, boolean requireFaceEvidence) throws IOException {
         row.validate();
-        if (SPManager.getInstance().getBoolean("sample_face_enabled") || "face".equals(row.operatorSource)) {
+        // 人脸识别和手动选择两种留样人方式均支持；仅当本次通过人脸核验确认时校验人脸身份与凭证。
+        if ("face".equals(row.operatorSource)) {
             SampleStaff operator = staff(row.operatorId);
             if (operator == null || !operator.active || operator.personId != row.operatorPersonId
                     || operator.faceUid <= 0 || !faceConnectionKey().equals(row.operatorEndpoint)

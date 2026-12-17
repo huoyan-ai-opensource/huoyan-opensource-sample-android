@@ -96,9 +96,9 @@ public final class LearningActivity extends ScreenActivity {
         findViewById(R.id.learningEmptyRetry).setOnClickListener(v -> {
             if (!loading) loadImages(true);
         });
-        getSupportFragmentManager().setFragmentResultListener("learningDish", this, (key, result) -> {
+        getSupportFragmentManager().setFragmentResultListener(SampleDishPickerDialog.RESULT, this, (key, result) -> {
             String picked = result.getString("id");
-            if (picked == null) return;
+            if (picked == null || picked.trim().isEmpty()) return;
             name = picked;
             // 手动切菜按选中的名称查档案，不能让上一道菜的分类先匹配成功。
             clazz = "";
@@ -174,20 +174,9 @@ public final class LearningActivity extends ScreenActivity {
     }
 
     private void switchDish() {
-        if (busy) return;
-        task(getString(R.string.sample_ui_learning_read_list), () -> {
-            List<SampleStore.Entry> rows = SampleApplication.getInstance().store.catalog("dish", "");
-            String[] labels = new String[rows.size()];
-            for (int i = 0; i < rows.size(); i++) labels[i] = rows.get(i).name;
-            return labels;
-        }, labels -> {
-            if (labels.length == 0) {
-                error(getString(R.string.sample_ui_learning_add_dish));
-                return;
-            }
-            ChoiceDialog.create(getString(R.string.sample_ui_learning_switch_dish), "learningDish", labels, labels)
-                    .show(getSupportFragmentManager(), "learnDish");
-        });
+        if (busy || getSupportFragmentManager().findFragmentByTag("learnDish") != null) return;
+        SampleDishPickerDialog.create(name, getString(R.string.sample_ui_learning_switch_dish))
+                .show(getSupportFragmentManager(), "learnDish");
     }
 
     private void loadImages(boolean reset) {
@@ -234,6 +223,13 @@ public final class LearningActivity extends ScreenActivity {
                     page = value.getCurrent();
                     pages = value.getPages();
                     adapter.replace(images);
+                    if (pages <= 1 || page >= pages) {
+                        List<Long> syncedUids = new ArrayList<>();
+                        for (ItemClazzImage image : images) syncedUids.add(image.getUid());
+                        String endpoint = SampleApplication.getInstance().sdk.endpoint();
+                        SampleApplication.getInstance().worker.execute(() ->
+                                SampleApplication.getInstance().store.replaceLearnedSamples(endpoint, selected, syncedUids));
+                    }
                 }
                 updateImages();
             });
@@ -369,6 +365,9 @@ public final class LearningActivity extends ScreenActivity {
                 adapter.clearCaptured();
                 adapter.replace(images);
                 updateImages();
+                String endpoint = SampleApplication.getInstance().sdk.endpoint();
+                SampleApplication.getInstance().worker.execute(() ->
+                        SampleApplication.getInstance().store.forgetLearnedClazz(endpoint, selected));
                 success(getString(R.string.sample_ui_learning_forgotten));
                 loadImages(true);
             });

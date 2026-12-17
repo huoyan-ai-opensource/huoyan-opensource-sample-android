@@ -1,13 +1,10 @@
 # 英文界面术语
 
-晨检、留样、收菜、识物的共用功能使用本表。英文品牌统一为 `FireEyes`，界面标题与按钮使用句首大写；包名、协议字段、资源键、下载地址及文件名保持兼容。
+本表用于统一火眼留样客户端的中英文界面术语。英文品牌统一为 `FireEyes`，界面标题与按钮使用句首大写；包名、协议字段、资源键、下载地址及文件名保持兼容。
 
 | 中文 | 统一英文 |
 | --- | --- |
-| 火眼晨检客户端 | FireEyes Morning Check Client |
 | 火眼留样客户端 | FireEyes Food Sampling Client |
-| 火眼收菜客户端 | FireEyes Receiving Client |
-| 火眼识物客户端 | FireEyes Recognition Client |
 | 人员／员工 | Staff |
 | 人员管理／员工管理 | Staff management |
 | 相机设置／摄像头设置 | Camera settings |

@@ -29,8 +29,8 @@
     <string name="sample_ui_face_camera">人脸相机</string>
     <string name="sample_ui_camera_reopen">重新打开相机</string>
     <string name="sample_ui_camera_saved">相机配置已保存</string>
-    <string name="sample_ui_material_camera_preview">物料相机 · 实时预览</string>
-    <string name="sample_ui_face_camera_preview">人脸相机 · 实时预览</string>
+    <string name="sample_ui_material_camera_preview">物料相机 实时预览</string>
+    <string name="sample_ui_face_camera_preview">人脸相机 实时预览</string>
     <string name="sample_ui_system_camera">系统相机</string>
     <string name="sample_ui_camera_auto">自动选择  ›</string>
     <string name="sample_ui_camera_rotation">USB 图像旋转</string>
@@ -100,7 +100,7 @@
     <string name="sample_ui_weight_changing">重量变化中，请放稳留样</string>
     <string name="sample_ui_sample_already_saved">本份已保存，请取走或更换留样</string>
     <string name="sample_ui_correction_unknown_hint">纠错学习结果未确认，请核对样本后重新识别</string>
-    <string name="sample_ui_sample_frozen">已锁定本次图片，请核对菜品和资料后确认留样</string>
+    <string name="sample_ui_sample_frozen">识别完成，请核对菜品和资料后确认留样</string>
     <string name="sample_ui_dish_confirming">菜品确认中 %1$d/%2$d</string>
     <string name="sample_ui_dish_recognizing">正在识别菜品…</string>
     <string name="sample_ui_sample_waiting">请放稳留样，等待识别</string>
@@ -155,7 +155,7 @@
     <string name="sample_ui_xml_device_models">设备授权与模型</string>
     <string name="sample_ui_xml_device_status">设备状态</string>
     <string name="sample_ui_xml_recognition_test">识别验证</string>
-    <string name="sample_ui_xml_sdk_pending">识物 SDK · 待连接</string>
+    <string name="sample_ui_xml_sdk_pending">识物 SDK 待连接</string>
     <string name="sample_ui_xml_live_preview">实时预览</string>
     <string name="sample_ui_xml_example_label">示例标签预览</string>
     <string name="sample_ui_xml_manual_grams">手工输入克数</string>

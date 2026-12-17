@@ -4,17 +4,34 @@
     <string name="sample_records_search">菜名 / 留样人 / 档口 / 条码</string>
     <string name="sample_records_columns">留样信息 / 时间</string>
     <string name="sample_records_start">开始留样</string>
+    <string name="sample_records_search_action">搜索</string>
     <string name="sample_records_date">留样日期</string>
     <string name="sample_records_all_dates">全部日期</string>
+    <string name="sample_records_date_range_title">选择日期区间</string>
+    <string name="sample_records_last_7_days">近 7 天</string>
+    <string name="sample_records_last_30_days">近 30 天</string>
+    <string name="sample_records_month_title">%1$d 年 %2$d 月</string>
+    <string name="sample_records_range_value">%1$s 至 %2$s</string>
+    <string-array name="sample_calendar_weekdays">
+        <item>日</item>
+        <item>一</item>
+        <item>二</item>
+        <item>三</item>
+        <item>四</item>
+        <item>五</item>
+        <item>六</item>
+    </string-array>
     <string name="sample_records_today">仅看今日</string>
     <string name="sample_records_empty">暂无留样记录</string>
     <string name="sample_records_no_match">未找到匹配记录，请调整搜索或筛选条件</string>
-    <string name="sample_records_count">共 %1$d 条 · 最多显示500条</string>
+    <string name="sample_records_count">共 %1$d 条，最多显示 500 条</string>
     <string name="sample_records_info">%1$s / %2$s / 留样人：%3$s\n%4$s</string>
     <string name="sample_records_details">查看详情</string>
     <string name="sample_records_label_title">留样详情</string>
     <string name="sample_records_details_title">留样资料</string>
     <string name="sample_records_home">回到主页</string>
+    <string name="sample_records_back_sampling">返回留样</string>
+    <string name="sample_records_back_list">返回列表</string>
     <string name="sample_records_loading_label">读取留样详情</string>
     <string name="sample_records_dish">菜品</string>
     <string name="sample_records_weight">留样重量</string>
@@ -24,4 +41,5 @@
     <string name="sample_records_operator">留样人</string>
     <string name="sample_records_time">留样时间</string>
     <string name="sample_records_barcode">条码</string>
+    <string name="sample_face_evidence_none">当前没有人脸照片</string>
 </resources>

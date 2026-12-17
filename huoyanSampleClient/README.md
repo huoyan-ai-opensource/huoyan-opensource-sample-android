@@ -26,6 +26,6 @@
 
 Word 固定为 `huoyan-sample-client-2.0.2-integration-guide.zh-CN.docx` 和 `.en.docx`，由 `scripts/build-integration-guides.py` 从两份完整 Markdown 生成到 `app/src/main/libs/`。源码、ZIP `docs/` 和 Release Assets 保持同名同字节；文档内嵌规范化为 LF 的 Markdown 及来源摘要，修改指南须重新生成并审阅 Word。GitHub 发版的六项附件和校验步骤见[发布](../docs/releasing.md)，构建要求见[构建](../docs/build.md)和[测试](../docs/testing.md)。
 
-迁移时删除旧 `huoyan-sdk-client-2.0.0.jar` 和 `huoyan-receipt-client-2.1.0.jar`，避免重复类。此前收菜 facade 的包改为 `cc.huoyan.sample.sdk.client`，类改为 `HuoyanSampleClient`；物料兼容接口包名不变。
+如从早期双 JAR 版本升级，请删除旧版通信 JAR 以避免重复类冲突。统一留样与人脸入口为 `cc.huoyan.sample.sdk.client.HuoyanSampleClient`，物料兼容接口包名 `cc.huoyan.sdk.client` 保持不变。
 
 自有源码沿用根 [LICENSE](../LICENSE)；第三方和供应商构件见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。SDK APK、模型和激活需另行取得。

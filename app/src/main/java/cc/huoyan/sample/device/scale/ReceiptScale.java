@@ -264,6 +264,36 @@ public final class ReceiptScale implements AutoCloseable {
         listener.reading(reading, stable);
     }
 
+    /**
+     * 发送硬件去皮指令（当前支持顶尖 Aclas 电子秤）。
+     */
+    public boolean tare() {
+        aclasdriver.AclasScale current = aclas;
+        if (!running || current == null) return false;
+        io.execute(() -> {
+            try {
+                current.SetTare();
+            } catch (Exception ignored) {
+            }
+        });
+        return true;
+    }
+
+    /**
+     * 发送硬件置零指令（当前支持顶尖 Aclas 电子秤）。
+     */
+    public boolean zero() {
+        aclasdriver.AclasScale current = aclas;
+        if (!running || current == null) return false;
+        io.execute(() -> {
+            try {
+                current.SetZero();
+            } catch (Exception ignored) {
+            }
+        });
+        return true;
+    }
+
     private synchronized void release() {
         if (aclas != null) {
             try {

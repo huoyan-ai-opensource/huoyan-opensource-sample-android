@@ -1,6 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sample_entry_details_title">Sample details</string>
+    <string name="sample_entry_dish_switch">Switch</string>
+    <string name="sample_weight_status_stable">Stable</string>
+    <string name="sample_weight_status_changing">Weighing</string>
+    <string name="sample_weight_status_negative">Below 0</string>
+    <string name="sample_weight_status_offline">Offline</string>
+    <string name="sample_scale_tare">Tare</string>
+    <string name="sample_scale_zero">Zero</string>
+    <string name="sample_scale_command_sent">%1$s command sent</string>
+    <string name="sample_scale_command_unsupported">Current scale does not support %1$s</string>
+    <string name="sample_inline_face_step">Step 1 / 2 Verify operator</string>
+    <string name="sample_inline_dish_step">Step 2 / 2 Weigh and recognize dish</string>
+    <string name="sample_inline_face_guide">Face the camera to verify your identity, then proceed to weighing and sampling.</string>
+    <string name="sample_inline_face_confirm_start">Confirm &amp; Start</string>
+    <string name="sample_inline_face_retry">Retry</string>
+    <string name="sample_inline_face_manual_pick">Select staff manually</string>
+    <string name="sample_inline_face_title">Sampling Verify Identity</string>
+    <string name="sample_face_confirm_identity">Verify operator identity and confirm</string>
     <string name="sample_entry_dish">Dish</string>
     <string name="sample_entry_choose_dish">Select a dish</string>
     <string name="sample_entry_stall">Serving station</string>

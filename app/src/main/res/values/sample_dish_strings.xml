@@ -19,6 +19,9 @@
     <string name="sample_dish_delete_title">删除菜品</string>
     <string name="sample_dish_delete_confirm">删除“%1$s”？历史留样记录保留。</string>
     <string name="sample_dish_deleted">菜品已删除</string>
+    <string name="sample_stall_delete_title">删除档口</string>
+    <string name="sample_stall_delete_confirm">删除“%1$s”？关联菜品将清空档口，历史留样记录保留。</string>
+    <string name="sample_stall_deleted">档口已删除</string>
     <string name="sample_dish_sample_count">样本量：%1$d 张</string>
     <string name="sample_dish_load_failed">读取菜品失败，请重新选择</string>
 </resources>

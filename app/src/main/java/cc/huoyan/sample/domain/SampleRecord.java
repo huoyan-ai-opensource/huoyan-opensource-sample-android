@@ -26,9 +26,11 @@ public final class SampleRecord {
     public String faceEvidencePath = "", faceEvidenceSha256 = "";
 
     public void validate() {
-        for (String text : new String[]{stall, meal, chef, dish, operator})
-            if (text == null || text.trim().isEmpty() || text.trim().length() > 40)
-                throw new IllegalArgumentException("请完整填写留样信息，每项最多40字");
+        requireField(dish, "菜品");
+        requireField(stall, "档口");
+        requireField(meal, "餐次");
+        requireField(chef, "厨师");
+        requireField(operator, "留样人");
         BigDecimal value;
         try {
             value = new BigDecimal(grams);
@@ -38,6 +40,13 @@ public final class SampleRecord {
         if (value.signum() <= 0 || value.compareTo(new BigDecimal("100000")) > 0)
             throw new IllegalArgumentException("留样克数须大于0且不超过100000g");
         grams = value.stripTrailingZeros().toPlainString();
+    }
+
+    private static void requireField(String value, String label) {
+        if (value == null || value.trim().isEmpty())
+            throw new IllegalArgumentException("请选择" + label);
+        if (value.trim().length() > 40)
+            throw new IllegalArgumentException(label + "最多40字");
     }
 
     /**

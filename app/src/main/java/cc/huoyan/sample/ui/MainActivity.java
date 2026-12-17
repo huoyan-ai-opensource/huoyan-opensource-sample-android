@@ -64,6 +64,8 @@ public final class MainActivity extends ScreenActivity {
     private int operatorReceiptRevision;
     private int operatorAttempt;
     private boolean awaitingOperator, operatorPrompted, openingOperator, faceWasEnabled;
+    private boolean manualOperatorOverride;
+    private long lastSaveClickAt;
     private int faceSettingsRevision;
     private int operatorLaunchRevision;
     private long dishSelectionRevision, stallSelectionRevision, selectedDishId;
@@ -85,6 +87,14 @@ public final class MainActivity extends ScreenActivity {
      * 识别阶段文案，显示在视频下方，与确认区的菜品选择分开。
      */
     private String phaseText = "";
+    /**
+     * 固定状态提示（如检测到多个菜品）：新一轮后台识别发起时不覆盖，避免提示来回跳动。
+     */
+    private boolean stickyPhase;
+    /**
+     * 内嵌留样人脸核验步骤控制器（替代原弹窗式人脸核验）。
+     */
+    private InlineFaceGate inlineFaceGate;
 
     private final Runnable freshness = new Runnable() {
         @Override
@@ -122,14 +132,47 @@ public final class MainActivity extends ScreenActivity {
         findViewById(R.id.previewCard).setOnClickListener(v -> ensureCamera());
         findViewById(R.id.saveSample).setOnClickListener(v -> save());
         findViewById(R.id.reRecognize).setOnClickListener(v -> retryRecognize());
+        findViewById(R.id.scaleTare).setOnClickListener(v -> sendScaleCommand(true));
+        findViewById(R.id.scaleZero).setOnClickListener(v -> sendScaleCommand(false));
         findViewById(R.id.dishRow).setOnClickListener(v -> pickDish());
         findViewById(R.id.stallRow).setOnClickListener(v -> pickCatalog("stall", getString(R.string.sample_entry_stall), "pickstall"));
         findViewById(R.id.mealRow).setOnClickListener(v -> pickMeal());
         findViewById(R.id.chefRow).setOnClickListener(v -> pickCatalog("staff", getString(R.string.sample_entry_chef), "pickstaffChef"));
-        findViewById(R.id.operatorRow).setOnClickListener(v -> {
-            if (faceEnabled()) identifyOperator();
-            else
-                pickCatalog("staff", getString(R.string.sample_entry_operator), "pickstaffOperator");
+        // 已经进入识别菜品流程后，点击留样人直接弹窗手动选择，不再退回上一步重新刷脸。
+        findViewById(R.id.operatorRow).setOnClickListener(v ->
+                pickCatalog("staff", getString(R.string.sample_entry_operator), "pickInlineOperator"));
+        inlineFaceGate = new InlineFaceGate(this, findViewById(R.id.inlineFaceGate), new InlineFaceGate.Listener() {
+            @Override
+            public void onOperatorVerified(SampleStaff staff, long verifiedAt, String connectionKey,
+                                           SampleFaceProofStore.Proof proof) {
+                onInlineOperatorVerified(staff, verifiedAt, connectionKey, proof);
+            }
+
+            @Override
+            public void onManualPickRequested() {
+                pickCatalog("staff", getString(R.string.sample_entry_operator), "pickInlineOperator");
+            }
+        });
+        getSupportFragmentManager().setFragmentResultListener("inlineFaceCamera", this, (key, result) ->
+                inlineFaceGate.applyCameraChoice(result.getString("id", "")));
+        getSupportFragmentManager().setFragmentResultListener("inlineFaceCameraDismiss", this, (key, result) ->
+                inlineFaceGate.onCameraDialogDismissed());
+        getSupportFragmentManager().setFragmentResultListener("pickInlineOperator", this, (key, result) -> {
+            String picked = result.getString("id", "").trim();
+            if (picked.isEmpty()) return;
+            boolean fromFaceGate = inlineFaceGate.isActive();
+            clearOperatorSession();
+            operatorText = picked;
+            manualOperatorOverride = true;
+            awaitingOperator = false;
+            if (fromFaceGate) {
+                showWorkstation();
+                render();
+                if (resumed && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                    startCamera();
+            } else {
+                renderOperator();
+            }
         });
         listen();
         if (state == null && getIntent().hasExtra("dish")) {
@@ -147,6 +190,7 @@ public final class MainActivity extends ScreenActivity {
             String savedWeight = state.getString("completedWeight", "");
             if (!savedWeight.isEmpty()) completedWeight = new BigDecimal(savedWeight);
             operatorText = state.getString("manualOperator", "");
+            manualOperatorOverride = state.getBoolean("manualOperatorOverride");
             chefText = state.getString("manualChef", "");
             stallText = state.getString("manualStall", "");
             selectedDishId = state.getLong("selectedDishId");
@@ -168,6 +212,12 @@ public final class MainActivity extends ScreenActivity {
         }
         faceWasEnabled = faceEnabled();
         faceSettingsRevision = state == null ? prefs.getInt("sample_face_revision", 0) : state.getInt("faceSettingsRevision");
+        // 首帧即决定展示人脸核验步骤还是留样工作台，避免进入页面时先闪一下再切换。
+        if (faceWasEnabled && !operatorReady()) {
+            findViewById(R.id.sampleWorkstation).setVisibility(View.GONE);
+            findViewById(R.id.inlineFaceGate).setVisibility(View.VISIBLE);
+            ((TextView) findViewById(R.id.navTitle)).setText(R.string.sample_inline_face_title);
+        }
         render();
         SampleApplication.getInstance().sdkState.observe(this, status -> renderOperator());
         if (state != null && state.getBoolean("loadingDishSelection"))
@@ -282,14 +332,21 @@ public final class MainActivity extends ScreenActivity {
                 SampleApplication.getInstance().sdk.connectionKey());
     }
 
+    private boolean operatorReady() {
+        return identifiedOperator() || (manualOperatorOverride && !operatorText.isEmpty());
+    }
+
     private void renderOperator() {
         boolean identified = identifiedOperator();
+        boolean ready = !faceEnabled() || operatorReady();
         TextView operator = findViewById(R.id.operatorValue);
-        operator.setText(faceEnabled() ? identified
-                ? getString(R.string.sample_operator_confirmed, operatorSession.name)
-                : getString(R.string.sample_operator_identify) : operatorText.isEmpty() ? getString(R.string.sample_dish_stall_unset) : operatorText);
+        operator.setText(faceEnabled()
+                ? identified ? getString(R.string.sample_operator_confirmed, operatorSession.name)
+                : (manualOperatorOverride && !operatorText.isEmpty()) ? operatorText
+                : getString(R.string.sample_operator_identify)
+                : operatorText.isEmpty() ? getString(R.string.sample_dish_stall_unset) : operatorText);
         cc.huoyan.sample.sdk.SdkState status = SampleApplication.getInstance().sdkState.getValue();
-        boolean canSave = !loadingDishSelection && status != null && status.ready() && (!faceEnabled() || identified)
+        boolean canSave = !loadingDishSelection && status != null && status.ready() && ready
                 && pending != null && completedWeight == null && !dishText.isEmpty()
                 && !pending.learningUnknown
                 && cycle.canConfirm(SystemClock.elapsedRealtime());
@@ -298,21 +355,91 @@ public final class MainActivity extends ScreenActivity {
     }
 
     private void identifyOperator() {
-        if (busy || awaitingOperator || openingOperator || !faceEnabled()) return;
-        // 人脸页和物料页共用物理相机，跳转前由 onPause 释放当前预览。
+        if (busy || openingOperator || !faceEnabled()) return;
+        // 留样人脸核验内嵌到登记页第一步：先释放物料相机，再切入人脸核验工作台。
         clearOperatorSession();
+        manualOperatorOverride = false;
         operatorPrompted = true;
         awaitingOperator = true;
         operatorLaunchRevision = prefs.getInt("sample_face_revision", 0);
+        stopMaterialCamera();
+        findViewById(R.id.sampleWorkstation).setVisibility(View.GONE);
+        ((TextView) findViewById(R.id.navTitle)).setText(R.string.sample_inline_face_title);
         renderOperator();
-        startActivityForResult(new Intent(this, FaceActivity.class).putExtra("mode", "identify"), IDENTIFY_OPERATOR);
+        inlineFaceGate.start();
+    }
+
+    /**
+     * 内嵌人脸核验人工确认后，认领一次性凭证并无缝切回留样称重识别工作台。
+     */
+    private void onInlineOperatorVerified(SampleStaff staff, long verifiedAt, String connectionKey,
+                                          SampleFaceProofStore.Proof proof) {
+        awaitingOperator = false;
+        showWorkstation();
+        if (!faceEnabled()) {
+            discardUnclaimedProof(proof.token);
+            if (resumed && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                startCamera();
+            return;
+        }
+        int currentRevision = prefs.getInt("sample_face_revision", 0);
+        if (operatorLaunchRevision != currentRevision) {
+            discardUnclaimedProof(proof.token);
+            clearOperatorSession();
+            renderOperator();
+            error(getString(R.string.sample_operator_invalid));
+            return;
+        }
+        try {
+            SampleOperatorSession receipt = new SampleOperatorSession(staff.id, staff.personId,
+                    staff.name, verifiedAt, connectionKey, SystemClock.elapsedRealtime(),
+                    proof.token, proof.sha256, operatorProofOwner);
+            if (!receipt.hasProof())
+                throw new IllegalArgumentException(getString(R.string.sample_operator_invalid));
+            claimOperator(receipt, currentRevision);
+        } catch (IllegalArgumentException invalid) {
+            discardUnclaimedProof(proof.token);
+            error(getString(R.string.sample_operator_invalid));
+            renderOperator();
+        }
+        if (resumed && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+            startCamera();
+    }
+
+    private void showWorkstation() {
+        inlineFaceGate.stop();
+        findViewById(R.id.sampleWorkstation).setVisibility(View.VISIBLE);
+        View step = findViewById(R.id.sampleDishStep);
+        if (step != null) step.setVisibility(faceEnabled() ? View.VISIBLE : View.GONE);
+        ((TextView) findViewById(R.id.navTitle)).setText(R.string.sample_ui_entry_title);
+    }
+
+    /**
+     * 发送电子秤去皮或置零指令，并重置当前识别等待周期。
+     */
+    private void sendScaleCommand(boolean tare) {
+        String actionName = getString(tare ? R.string.sample_scale_tare : R.string.sample_scale_zero);
+        if (scale == null) {
+            error(scaleFailure.isEmpty() ? getString(R.string.sample_ui_weight_waiting) : scaleFailure);
+            return;
+        }
+        boolean sent = tare ? scale.tare() : scale.zero();
+        if (sent) {
+            success(getString(R.string.sample_scale_command_sent, actionName));
+        } else {
+            error(getString(R.string.sample_scale_command_unsupported, actionName));
+        }
+    }
+
+    private void stopMaterialCamera() {
+        latest = null;
+        camera.removeListener(listener);
+        camera.unbind(preview);
     }
 
     @Override
     protected void onPostResume() {
         super.onPostResume();
-        if (faceEnabled() && !identifiedOperator() && !awaitingOperator && !operatorPrompted)
-            getWindow().getDecorView().post(this::identifyOperator);
     }
 
     @Override
@@ -443,17 +570,22 @@ public final class MainActivity extends ScreenActivity {
     }
 
     private void pickMeal() {
+        if (busy || hasSelectionDialog()) return;
+        cc.huoyan.sample.common.ui.ToastEx.dismiss();
         String[] labels = new String[MEALS.length];
         for (int i = 0; i < MEALS.length; i++) labels[i] = AppText.meal(MEALS[i]);
         ChoiceDialog.create(getString(R.string.sample_ui_choose_meal), "pickMeal", labels, MEALS).show(getSupportFragmentManager(), "pickMeal");
     }
 
     private void pickDish() {
-        if (busy) return;
+        if (busy || hasSelectionDialog()) return;
+        cc.huoyan.sample.common.ui.ToastEx.dismiss();
         SampleDishPickerDialog.create(dishText).show(getSupportFragmentManager(), "pickDish");
     }
 
     private void pickCatalog(String kind, String label, String key) {
+        if (busy || hasSelectionDialog()) return;
+        cc.huoyan.sample.common.ui.ToastEx.dismiss();
         task(getString(R.string.sample_ui_read_catalog, label), () -> SampleApplication.getInstance().store.catalog(kind, ""), rows -> {
             if (rows.isEmpty()) {
                 error(getString(R.string.sample_ui_catalog_missing, label));
@@ -493,9 +625,14 @@ public final class MainActivity extends ScreenActivity {
         }
         renderOperator();
         refreshOperator();
-        // 权限由用户点击打开相机后请求，初次浏览不弹权限遮挡。
-        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
-            startCamera();
+        // 开启人脸核验且当前无有效会话时，直接进入内嵌人脸核验步骤，避免首帧闪跳并避免抢占物料相机。
+        if (!enabled || operatorReady()) {
+            showWorkstation();
+            if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+                startCamera();
+        } else if (!openingOperator) {
+            identifyOperator();
+        }
         startScale();
         // 每次进入都允许重新识别一次；没有菜品时给出引导文案
         if (dishText.isEmpty()) {
@@ -622,18 +759,56 @@ public final class MainActivity extends ScreenActivity {
         long now = SystemClock.elapsedRealtime();
         boolean fresh = freshWeight();
         BigDecimal weight = pending != null && cycle.canConfirm(now) ? pending.weight : fresh ? reading.kg : null;
-        ((TextView) findViewById(R.id.gramsValue)).setText(weight == null ? "-- g" : SampleRecord.grams(weight) + " g");
+        TextView gramsView = findViewById(R.id.gramsValue);
+        gramsView.setText(weight == null ? "-- g" : SampleRecord.grams(weight) + " g");
+        View weightCard = findViewById(R.id.weightRow);
+        TextView badge = findViewById(R.id.weightStatusBadge);
+        if (weightCard != null && badge != null) {
+            int bgColor;
+            int fgColor;
+            int labelRes;
+            if (!fresh || weight == null) {
+                bgColor = 0xFFEEF2F7;
+                fgColor = 0xFF637187;
+                labelRes = R.string.sample_weight_status_offline;
+            } else if (weight.signum() < 0) {
+                bgColor = 0xFFFEE2E2;
+                fgColor = 0xFFDC2626;
+                labelRes = R.string.sample_weight_status_negative;
+            } else if (!stable) {
+                bgColor = 0xFFFEF9C3;
+                fgColor = 0xFFB45309;
+                labelRes = R.string.sample_weight_status_changing;
+            } else {
+                bgColor = 0xFFE6F7EC;
+                fgColor = 0xFF15803D;
+                labelRes = R.string.sample_weight_status_stable;
+            }
+            weightCard.setBackgroundTintList(android.content.res.ColorStateList.valueOf(bgColor));
+            badge.setText(labelRes);
+            badge.setTextColor(fgColor);
+            gramsView.setTextColor(fgColor);
+        }
         String hint;
-        if (!fresh)
+        if (!fresh) {
+            stickyPhase = false;
             hint = scaleFailure.isEmpty() ? getString(R.string.sample_ui_weight_waiting) : scaleFailure;
-        else if (!stable) hint = getString(R.string.sample_ui_weight_changing);
-        else if (completedWeight != null) hint = getString(R.string.sample_ui_sample_already_saved);
-        else if (pending != null) hint = pending.learningUnknown
-                ? getString(R.string.sample_ui_correction_unknown_hint) : getString(R.string.sample_ui_sample_frozen);
-        else if (cycle.count() > 0)
+        } else if (!stable) {
+            stickyPhase = false;
+            hint = getString(R.string.sample_ui_weight_changing);
+        } else if (completedWeight != null) {
+            hint = getString(R.string.sample_ui_sample_already_saved);
+        } else if (pending != null) {
+            hint = pending.learningUnknown
+                    ? getString(R.string.sample_ui_correction_unknown_hint) : getString(R.string.sample_ui_sample_frozen);
+        } else if (cycle.count() > 0) {
+            stickyPhase = false;
             hint = getString(R.string.sample_ui_dish_confirming, cycle.count(), cycle.requiredMatches());
-        else if (recognizing) hint = getString(R.string.sample_ui_dish_recognizing);
-        else hint = phaseText.isEmpty() ? getString(R.string.sample_ui_sample_waiting) : phaseText;
+        } else if (recognizing && !stickyPhase) {
+            hint = getString(R.string.sample_ui_dish_recognizing);
+        } else {
+            hint = phaseText.isEmpty() ? getString(R.string.sample_ui_sample_waiting) : phaseText;
+        }
         ((TextView) findViewById(R.id.sampleHint)).setText(hint);
         renderOperator();
     }
@@ -655,14 +830,16 @@ public final class MainActivity extends ScreenActivity {
             armed = true;
         }
         if (!resumed || recognizing || busy || loadingDishSelection || completedWeight != null
-                || (faceEnabled() && !identifiedOperator()) || hasSelectionDialog()) return;
+                || (faceEnabled() && !operatorReady()) || hasSelectionDialog()) return;
         if (!cycle.ready(now, frameAt)) return;
         recognizeOnce();
     }
 
     private boolean hasSelectionDialog() {
         for (androidx.fragment.app.Fragment fragment : getSupportFragmentManager().getFragments())
-            if (fragment instanceof androidx.fragment.app.DialogFragment && fragment.isAdded())
+            if (fragment instanceof androidx.fragment.app.DialogFragment
+                    && !(fragment instanceof cc.huoyan.sample.common.ui.LoadingDialog)
+                    && fragment.isAdded() && !fragment.isRemoving())
                 return true;
         return false;
     }
@@ -677,6 +854,7 @@ public final class MainActivity extends ScreenActivity {
         clearPending(true);
         cycle.restart(SystemClock.elapsedRealtime());
         completedWeight = null;
+        stickyPhase = false;
         phaseText = getString(R.string.sample_ui_sample_retrying);
         render();
         armed = true;
@@ -699,7 +877,7 @@ public final class MainActivity extends ScreenActivity {
         String manualClass = recognizedClass;
         int token = generation;
         armed = false;
-        phaseText = getString(R.string.sample_ui_recognizing);
+        if (!stickyPhase) phaseText = getString(R.string.sample_ui_recognizing);
         render();
         final int frameWidth = frame.getWidth(), frameHeight = frame.getHeight();
         worker.execute(() -> {
@@ -775,6 +953,7 @@ public final class MainActivity extends ScreenActivity {
                 }
                 if (fFailure != null) {
                     cycle.reject(ticket);
+                    stickyPhase = true;
                     phaseText = fFailure;
                     if (frozen != null) frozen.recycle();
                     render();
@@ -784,7 +963,10 @@ public final class MainActivity extends ScreenActivity {
                 boolean locked = fCount == 1 && sampleRgb != null
                         && cycle.accept(ticket, matched, SystemClock.elapsedRealtime());
                 if (locked) {
-                    pending = new PendingRecognition(fullJpeg, sampleRgb, frozen, fClazz, fName,
+                    stickyPhase = false;
+                    String originalClass = manualSelection ? manualClass : fClazz;
+                    String originalName = manualSelection ? dishText : fName;
+                    pending = new PendingRecognition(fullJpeg, sampleRgb, frozen, originalClass, originalName,
                             ticket.kg, connection, ticket.generation);
                     if (!manualSelection) {
                         dishText = fName == null ? "" : fName;
@@ -798,14 +980,19 @@ public final class MainActivity extends ScreenActivity {
                     frozenImage.setVisibility(View.VISIBLE);
                     boxes.setLabel(dishText.isEmpty() ? getString(R.string.sample_ui_choose_dish_manually) : dishText);
                     phaseText = getString(R.string.sample_ui_sample_check_dish);
+                } else if (fCount == 1 && sampleRgb != null) {
+                    stickyPhase = false;
                 } else if (fCount == 0) {
                     cycle.reject(ticket);
+                    stickyPhase = true;
                     phaseText = getString(R.string.sample_ui_sample_no_match);
                 } else if (fCount > 1) {
                     cycle.reject(ticket);
+                    stickyPhase = true;
                     phaseText = fMultiple;
                 } else if (sampleRgb == null) {
                     cycle.reject(ticket);
+                    stickyPhase = true;
                     phaseText = getString(R.string.sample_ui_sample_invalid_box);
                 }
                 if (!locked && frozen != null) frozen.recycle();
@@ -851,6 +1038,7 @@ public final class MainActivity extends ScreenActivity {
             recognizedClass = "";
             recognizedName = "";
             manualDish = false;
+            stickyPhase = false;
             phaseText = getString(R.string.sample_ui_sample_weight_changed);
         }
     }
@@ -883,7 +1071,9 @@ public final class MainActivity extends ScreenActivity {
     }
 
     private void save() {
-        if (busy || loadingDishSelection) return;
+        long clickNow = SystemClock.elapsedRealtime();
+        if (busy || loadingDishSelection || clickNow - lastSaveClickAt < 500L) return;
+        lastSaveClickAt = clickNow;
         // 提交前再次消费真实秤状态，旧偏好或伪造的手工克数结果不能绕过称重。
         long now = SystemClock.elapsedRealtime();
         if (reading == null) cycle.unavailable();
@@ -904,12 +1094,12 @@ public final class MainActivity extends ScreenActivity {
             error(getString(R.string.sample_ui_correction_unconfirmed));
             return;
         }
-        if (faceEnabled() && !identifiedOperator()) {
+        if (faceEnabled() && !operatorReady()) {
             error(getString(R.string.sample_operator_required));
             identifyOperator();
             return;
         }
-        SampleOperatorSession operatorSnapshot = faceEnabled() ? new SampleOperatorSession(operatorSession.staffId,
+        SampleOperatorSession operatorSnapshot = (faceEnabled() && identifiedOperator()) ? new SampleOperatorSession(operatorSession.staffId,
                 operatorSession.personId, operatorSession.name, operatorSession.verifiedAt, operatorSession.connectionKey,
                 operatorSession.lastActive(), operatorSession.proofToken, operatorSession.proofSha256, operatorSession.proofOwner) : null;
         int operatorRevision = prefs.getInt("sample_face_revision", 0);
@@ -954,7 +1144,10 @@ public final class MainActivity extends ScreenActivity {
                 throw new IllegalStateException(getString(R.string.sample_dish_missing));
             row.dish = selectedDish.name;
             row.clazz = selectedDish.clazz;
-            if (!row.clazz.equals(snapshot.originalClass) && !snapshot.learnedClasses.contains(row.clazz)) {
+            // 仅当自动识别出明确菜品分类且人工改为另一道不同菜品时，才触发纠错学习。
+            if (snapshot.originalClass != null && !snapshot.originalClass.isEmpty()
+                    && !row.clazz.equals(snapshot.originalClass)
+                    && !snapshot.learnedClasses.contains(row.clazz)) {
                 if (snapshot.learningUnknown)
                     throw new IllegalStateException(getString(R.string.sample_ui_correction_check_samples));
                 // 在调用前标记未知；回执丢失时禁止再次点击确认重放同一张小图。
@@ -965,7 +1158,12 @@ public final class MainActivity extends ScreenActivity {
                     snapshot.learnedClasses.add(row.clazz);
                     snapshot.learningUnknown = false;
                 } catch (Exception failure) {
-                    throw new java.io.IOException(getString(R.string.sample_ui_correction_save_failed), failure);
+                    android.util.Log.w("SampleMain", "纠错学习失败: clazz=" + row.clazz, failure);
+                    String detail = failure.getMessage();
+                    String message = detail == null || detail.trim().isEmpty()
+                            ? getString(R.string.sample_ui_correction_save_failed)
+                            : getString(R.string.sample_ui_correction_save_failed) + " (" + AppText.diagnostic(detail) + ")";
+                    throw new java.io.IOException(message, failure);
                 }
             }
             store.putEntry("stall", row.stall);
@@ -987,8 +1185,11 @@ public final class MainActivity extends ScreenActivity {
             waitingForRemoval = true;
             render();
             success(getString(R.string.sample_ui_sample_saved));
-            startActivity(new Intent(this, LabelActivity.class).putExtra("id", saved.id).putExtra("autoPrint", autoPrint));
-            finish();
+            // 保留留样识别页在返回栈中，详情页返回时可直接回到留样识别页。
+            startActivity(new Intent(this, LabelActivity.class)
+                    .putExtra("id", saved.id)
+                    .putExtra("autoPrint", autoPrint)
+                    .putExtra("fromSampling", true));
         });
     }
 
@@ -1013,6 +1214,7 @@ public final class MainActivity extends ScreenActivity {
         state.putBoolean("loadingDishSelection", loadingDishSelection);
         state.putBoolean("applyDishStall", applyDishStall);
         state.putString("manualOperator", operatorText);
+        state.putBoolean("manualOperatorOverride", manualOperatorOverride);
         state.putString("manualChef", chefText);
         state.putString("manualStall", stallText);
         state.putBoolean("awaitingOperator", awaitingOperator);
@@ -1042,11 +1244,13 @@ public final class MainActivity extends ScreenActivity {
 
     @Override
     protected void onTaskFailure(Exception error) {
+        boolean claiming = openingOperator;
         openingOperator = false;
         SampleOperatorSession failedReceipt = pendingOperator;
         pendingOperator = null;
-        discardOperatorProof(failedReceipt);
-        refreshOperator();
+        if (failedReceipt != null) discardOperatorProof(failedReceipt);
+        // 仅在认领人脸身份失败时刷新身份；普通保存/纠错失败不误清已确认的留样人会话。
+        if (claiming) refreshOperator();
         renderOperator();
         super.onTaskFailure(error);
     }
@@ -1056,9 +1260,8 @@ public final class MainActivity extends ScreenActivity {
         resumed = false;
         ++generation;
         main.removeCallbacks(freshness);
-        latest = null;
-        camera.removeListener(listener);
-        camera.unbind(preview);
+        inlineFaceGate.stop();
+        stopMaterialCamera();
         if (scale != null) {
             scale.close();
             scale = null;
@@ -1071,6 +1274,7 @@ public final class MainActivity extends ScreenActivity {
 
     @Override
     protected void onDestroy() {
+        inlineFaceGate.destroy();
         worker.shutdownNow();
         // 配置重建仍属于同次登记；真正退出时按应用串行队列清理，排在正在保存的读取之后。
         if (!isChangingConfigurations()) clearOperatorSession();
@@ -1082,6 +1286,8 @@ public final class MainActivity extends ScreenActivity {
         super.onRequestPermissionsResult(request, permissions, result);
         if (request == 71 && result.length > 0 && result[0] == PackageManager.PERMISSION_GRANTED)
             startCamera();
+        else if (request == 72 && result.length > 0 && result[0] == PackageManager.PERMISSION_GRANTED)
+            inlineFaceGate.onCameraPermissionGranted();
         else error(getString(R.string.sample_ui_camera_permission_manual));
     }
 }

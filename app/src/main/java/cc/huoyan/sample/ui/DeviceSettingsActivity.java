@@ -233,7 +233,7 @@ public final class DeviceSettingsActivity extends ScreenActivity {
                         reading = v;
                         stable = isStable;
                         if (scaleLabel != null)
-                            scaleLabel.setText(v.kg.toPlainString() + " kg · " + getString(isStable ? R.string.text_stable : R.string.sample_ui_weight_unstable));
+                            scaleLabel.setText(v.kg.toPlainString() + " kg  " + getString(isStable ? R.string.text_stable : R.string.sample_ui_weight_unstable));
                     });
                 }
 

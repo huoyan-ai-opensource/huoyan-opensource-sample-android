@@ -271,6 +271,13 @@ public final class ToastEx {
     }
 
     /**
+     * 主动隐藏当前提示；用户打开新选择弹窗或开始新操作时清理旧错误提示，避免旧提示重新置顶干扰。
+     */
+    public static void dismiss() {
+        MAIN.post(ToastEx::hideOnMain);
+    }
+
+    /**
      * 主线程移除窗口、监听和自动关闭任务；包内设备测试也使用此入口清理。
      */
     static void hideOnMain() {

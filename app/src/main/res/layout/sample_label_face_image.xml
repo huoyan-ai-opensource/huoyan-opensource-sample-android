@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:visibility="gone">
+    android:visibility="visible">
 
     <TextView
         style="@style/SampleDetailTitle"
@@ -12,14 +12,14 @@
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/dp_0"
-        android:layout_weight="1">
+        android:layout_height="@dimen/dp_100"
+        android:background="@drawable/study_soft"
+        android:clipToOutline="true">
 
         <ImageView
             android:id="@+id/labelFaceEvidenceImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@drawable/receipt_control_surface"
             android:clickable="true"
             android:contentDescription="@string/sample_face_evidence_view"
             android:focusable="true"

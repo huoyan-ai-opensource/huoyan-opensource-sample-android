@@ -11,12 +11,24 @@ public class AutoFitTextureView extends TextureView {
      * 设置页完整展示取景范围；识别页保持其自身坐标约定。
      */
     private boolean fitInside;
+    /**
+     * 按容器完整宽高居中裁切铺满（无左右黑边、不拉伸变形）。
+     */
+    private boolean fillViewport;
 
     /**
      * 显式指定预览是否同时受容器宽高约束，须在主线程调用。
      */
     public void setFitInside(boolean fitInside) {
         this.fitInside = fitInside;
+        requestLayout();
+    }
+
+    /**
+     * 启用后按容器宽高比等比放大居中铺满，避免预览两侧留黑边。
+     */
+    public void setFillViewport(boolean fillViewport) {
+        this.fillViewport = fillViewport;
         requestLayout();
     }
 
@@ -61,7 +73,11 @@ public class AutoFitTextureView extends TextureView {
         int width = MeasureSpec.getSize(widthMeasureSpec);
         int height = MeasureSpec.getSize(heightMeasureSpec);
         if (mRatioWidth > 0 && mRatioHeight > 0) {
-            if (fitInside || getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT) {
+            if (fillViewport) {
+                float scale = Math.max(width / (float) mRatioWidth, height / (float) mRatioHeight);
+                width = Math.round(mRatioWidth * scale);
+                height = Math.round(mRatioHeight * scale);
+            } else if (fitInside || getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT) {
                 float scale = PreviewScale.compute(mRatioWidth, mRatioHeight, width, height, true);
                 width = Math.round(mRatioWidth * scale);
                 height = Math.round(mRatioHeight * scale);

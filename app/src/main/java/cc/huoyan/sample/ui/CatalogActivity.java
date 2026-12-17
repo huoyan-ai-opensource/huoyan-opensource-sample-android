@@ -52,9 +52,6 @@ public final class CatalogActivity extends ManagementActivity {
         ((TextView) findViewById(R.id.navTitle)).setText(R.string.sample_face_staff_title);
         search.setHint(R.string.sample_face_staff_search);
         ((TextView) findViewById(R.id.managementColumnTitle)).setText(R.string.sample_face_staff_columns);
-        ViewGroup columns = (ViewGroup) findViewById(R.id.managementColumnTitle).getParent();
-        if (columns.getChildCount() > 1)
-            columns.getChildAt(columns.getChildCount() - 1).setVisibility(View.GONE);
         ((TextView) findViewById(R.id.managementAdd)).setText(R.string.sample_face_staff_add);
         findViewById(R.id.managementPricing).setVisibility(View.VISIBLE);
         findViewById(R.id.managementPricing).setOnClickListener(v -> ChoiceDialog.create(
@@ -85,8 +82,14 @@ public final class CatalogActivity extends ManagementActivity {
         query(() -> {
             List<SampleStore.Entry> rows = app.store.catalog(kind, keyword);
             Map<Long, Integer> counts = new HashMap<>();
-            if ("dish".equals(kind)) for (SampleStore.Entry row : rows)
-                counts.put(row.id, row.clazz == null ? 0 : app.store.learnedCount(endpoint, row.clazz));
+            if ("dish".equals(kind)) {
+                Map<String, Integer> sdkCounts = readSdkClassCounts(app);
+                for (SampleStore.Entry row : rows) {
+                    if (row.clazz == null) counts.put(row.id, 0);
+                    else if (sdkCounts != null) counts.put(row.id, sdkCounts.getOrDefault(row.clazz, 0));
+                    else counts.put(row.id, app.store.learnedCount(endpoint, row.clazz));
+                }
+            }
             return new CatalogRows(rows, counts);
         }, data -> {
             List<SampleStore.Entry> rows = data.rows;
@@ -128,8 +131,8 @@ public final class CatalogActivity extends ManagementActivity {
                     action.setOnClickListener(dish ? v -> startActivity(new Intent(CatalogActivity.this, LearningActivity.class)
                             .putExtra("dish", row.name).putExtra("clazz", row.clazz)) : null);
                     View delete = holder.itemView.findViewById(R.id.entryDelete);
-                    delete.setVisibility(dish ? View.VISIBLE : View.GONE);
-                    delete.setOnClickListener(dish ? v -> deleteDish(row) : null);
+                    delete.setVisibility(View.VISIBLE);
+                    delete.setOnClickListener(dish ? v -> deleteDish(row) : v -> deleteStall(row));
                 }
 
                 @Override
@@ -145,6 +148,36 @@ public final class CatalogActivity extends ManagementActivity {
         });
     }
 
+    /**
+     * 优先从当前已连接的 SDK 实时读取各分类样本数，避免本地计数表与真实底库不一致；未就绪时返回 null 回退本地表。
+     */
+    private Map<String, Integer> readSdkClassCounts(SampleApplication app) {
+        try {
+            cc.huoyan.sdk.client.HuoyanSdkClient client = app.sdk.client();
+            if (client == null || !client.isConnected()) return null;
+            Map<String, Integer> result = new HashMap<>();
+            int page = 1;
+            int totalPages = 1;
+            while (page <= totalPages && page <= 50) {
+                cc.huoyan.sdk.client.model.ItemClazzList response = client.listClasses(page, 100);
+                if (response == null || response.getCode() != 0) return null;
+                String[] clazzes = response.getClazz();
+                long[] uidCounts = response.getUidCount();
+                if (clazzes != null && uidCounts != null) {
+                    int len = Math.min(clazzes.length, uidCounts.length);
+                    for (int i = 0; i < len; i++) {
+                        result.put(clazzes[i], (int) Math.max(0L, uidCounts[i]));
+                    }
+                }
+                totalPages = Math.max(1, response.getPages());
+                page++;
+            }
+            return result;
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     private void deleteDish(SampleStore.Entry dish) {
         confirm(getString(R.string.sample_dish_delete_title), getString(R.string.sample_dish_delete_confirm, dish.name),
                 () -> task(getString(R.string.sample_dish_delete_title), () -> {
@@ -152,6 +185,20 @@ public final class CatalogActivity extends ManagementActivity {
                     return true;
                 }, deleted -> {
                     success(getString(R.string.sample_dish_deleted));
+                    load();
+                }));
+    }
+
+    /**
+     * 确认后删除本地档口，保留历史留样记录快照。
+     */
+    private void deleteStall(SampleStore.Entry stall) {
+        confirm(getString(R.string.sample_stall_delete_title), getString(R.string.sample_stall_delete_confirm, stall.name),
+                () -> task(getString(R.string.sample_stall_delete_title), () -> {
+                    SampleApplication.getInstance().store.deleteStall(stall.id);
+                    return true;
+                }, deleted -> {
+                    success(getString(R.string.sample_stall_deleted));
                     load();
                 }));
     }

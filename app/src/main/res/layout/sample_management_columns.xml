@@ -11,13 +11,15 @@
         android:layout_width="@dimen/dp_0"
         android:layout_weight="1"
         android:layout_marginEnd="@dimen/dp_8"
+        android:gravity="start|center_vertical"
         android:text="@string/sample_ui_xml_name_details"
         android:textSize="@dimen/sp_7_5"
         android:textColor="#637187" />
 
     <TextView
         style="@style/ReceiptText"
-        android:layout_width="@dimen/dp_112"
+        android:layout_width="wrap_content"
+        android:gravity="end|center_vertical"
         android:text="@string/goods_columns_actions"
         android:textSize="@dimen/sp_7_5"
         android:textColor="#637187" />

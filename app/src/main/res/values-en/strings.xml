@@ -42,7 +42,7 @@
 
     <string name="home_back">Home</string>
 
-    <string name="home_camera_subtitle">Camera selection · Live preview</string>
+    <string name="home_camera_subtitle">Camera selection / Live preview</string>
 
     <string name="home_camera_title">Camera settings</string>
 
@@ -60,21 +60,21 @@
 
     <string name="home_enter_checkout">Start sampling</string>
 
-    <string name="home_goods_subtitle">Chefs · Sampling staff</string>
+    <string name="home_goods_subtitle">Chefs / Sampling staff</string>
 
     <string name="home_goods_title">Staff management</string>
 
-    <string name="home_maintenance_subtitle">License details · About device</string>
+    <string name="home_maintenance_subtitle">License details / About device</string>
 
     <string name="home_maintenance_title">System settings</string>
 
     <string name="home_more_features">↑  Swipe up for more features</string>
 
-    <string name="home_print_subtitle">Printer setup · Sample records</string>
+    <string name="home_print_subtitle">Printer setup / Sample records</string>
 
     <string name="home_print_title">Label printing</string>
 
-    <string name="home_recognition_subtitle">Local records · Search and reprint</string>
+    <string name="home_recognition_subtitle">Local records / Search and reprint</string>
 
     <string name="home_recognition_title">Sample records</string>
 
@@ -82,13 +82,13 @@
 
     <string name="home_rotation_pending">Waiting for key rotation approval</string>
 
-    <string name="home_scale_subtitle">Device connection · Stable weight</string>
+    <string name="home_scale_subtitle">Device connection / Stable weight</string>
 
     <string name="home_scale_title">Scale</string>
 
     <string name="home_sdk_starting">Starting SDK, please wait…</string>
 
-    <string name="home_sdk_subtitle">Connection status · License</string>
+    <string name="home_sdk_subtitle">Connection status / License</string>
 
     <string name="home_sdk_title">SDK connection</string>
 
@@ -296,7 +296,7 @@
 
     <string name="receipt_home_enter">Start sampling</string>
 
-    <string name="receipt_home_ready_hint">Recognize · Weigh · Print labels</string>
+    <string name="receipt_home_ready_hint">Recognize / Weigh / Print labels</string>
 
     <string name="receipt_activation_working">Activating. Please wait</string>
 
@@ -316,7 +316,7 @@
 
     <string name="home_learning_title">Dish management</string>
 
-    <string name="home_learning_subtitle">Dish details · Capture to learn</string>
+    <string name="home_learning_subtitle">Dish details / Capture to learn</string>
 
     <string name="receipt_authorization">License details</string>
 

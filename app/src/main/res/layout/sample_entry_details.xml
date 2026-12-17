@@ -9,7 +9,7 @@
     <!-- 横屏受卡片高度约束时滚动资料；竖屏随外层页面展开，操作栏始终独立。 -->
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/dp_0"
         android:layout_weight="1"
         android:fillViewport="true">
 
@@ -22,88 +22,153 @@
                 style="@style/ReceiptText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/dp_10"
+                android:layout_marginBottom="@dimen/dp_6"
                 android:text="@string/sample_entry_details_title"
-                android:textColor="#293A51"
-                android:textSize="@dimen/sp_9"
+                android:textColor="#637187"
+                android:textSize="@dimen/sp_8"
                 android:textStyle="bold" />
 
+            <!-- 核心识别对象：当前菜品高亮主卡 -->
             <LinearLayout
                 android:id="@+id/dishRow"
-                style="@style/SampleEntryChoiceRow">
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/dp_8"
+                android:background="@drawable/land_soft"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/dp_10"
+                android:paddingVertical="@dimen/dp_8">
 
-                <TextView
-                    style="@style/SampleEntryChoiceLabel"
-                    android:text="@string/sample_entry_dish" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/ReceiptText"
+                        android:layout_width="@dimen/dp_0"
+                        android:layout_weight="1"
+                        android:text="@string/sample_entry_dish"
+                        android:textColor="#3F3EED"
+                        android:textSize="@dimen/sp_7"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/ReceiptText"
+                        android:layout_width="wrap_content"
+                        android:text="@string/sample_entry_dish_switch"
+                        android:textColor="#3F3EED"
+                        android:textSize="@dimen/sp_7" />
+                </LinearLayout>
 
                 <TextView
                     android:id="@+id/dishValue"
-                    style="@style/SampleEntryChoiceValue"
-                    android:text="@string/sample_entry_choose_dish" />
+                    style="@style/ReceiptText"
+                    android:layout_width="match_parent"
+                    android:layout_marginTop="@dimen/dp_4"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:text="@string/sample_entry_choose_dish"
+                    android:textColor="#293A51"
+                    android:textSize="@dimen/sp_13"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- 批次上下文：2x2 紧凑网格，减少单调纵向表单感 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/stallRow"
+                    style="@style/SampleEntryChoiceRow"
+                    android:layout_width="@dimen/dp_0"
+                    android:layout_marginBottom="@dimen/dp_6"
+                    android:layout_weight="1">
+
+                    <TextView
+                        style="@style/SampleEntryChoiceLabel"
+                        android:text="@string/sample_entry_stall" />
+
+                    <TextView
+                        android:id="@+id/stallValue"
+                        style="@style/SampleEntryChoiceValue"
+                        android:text="@string/sample_entry_unset" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/mealRow"
+                    style="@style/SampleEntryChoiceRow"
+                    android:layout_width="@dimen/dp_0"
+                    android:layout_marginStart="@dimen/dp_6"
+                    android:layout_marginBottom="@dimen/dp_6"
+                    android:layout_weight="1">
+
+                    <TextView
+                        style="@style/SampleEntryChoiceLabel"
+                        android:text="@string/sample_entry_meal" />
+
+                    <TextView
+                        android:id="@+id/mealValue"
+                        style="@style/SampleEntryChoiceValue"
+                        android:text="@string/sample_entry_lunch" />
+                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/stallRow"
-                style="@style/SampleEntryChoiceRow">
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
-                <TextView
-                    style="@style/SampleEntryChoiceLabel"
-                    android:text="@string/sample_entry_stall" />
+                <LinearLayout
+                    android:id="@+id/chefRow"
+                    style="@style/SampleEntryChoiceRow"
+                    android:layout_width="@dimen/dp_0"
+                    android:layout_marginBottom="@dimen/dp_6"
+                    android:layout_weight="1">
 
-                <TextView
-                    android:id="@+id/stallValue"
-                    style="@style/SampleEntryChoiceValue"
-                    android:text="@string/sample_entry_unset" />
-            </LinearLayout>
+                    <TextView
+                        style="@style/SampleEntryChoiceLabel"
+                        android:text="@string/sample_entry_chef" />
 
-            <LinearLayout
-                android:id="@+id/mealRow"
-                style="@style/SampleEntryChoiceRow">
+                    <TextView
+                        android:id="@+id/chefValue"
+                        style="@style/SampleEntryChoiceValue"
+                        android:text="@string/sample_entry_unset" />
+                </LinearLayout>
 
-                <TextView
-                    style="@style/SampleEntryChoiceLabel"
-                    android:text="@string/sample_entry_meal" />
+                <LinearLayout
+                    android:id="@+id/operatorRow"
+                    style="@style/SampleEntryChoiceRow"
+                    android:layout_width="@dimen/dp_0"
+                    android:layout_marginStart="@dimen/dp_6"
+                    android:layout_marginBottom="@dimen/dp_6"
+                    android:layout_weight="1">
 
-                <TextView
-                    android:id="@+id/mealValue"
-                    style="@style/SampleEntryChoiceValue"
-                    android:text="@string/sample_entry_lunch" />
-            </LinearLayout>
+                    <TextView
+                        style="@style/SampleEntryChoiceLabel"
+                        android:text="@string/sample_entry_operator" />
 
-            <LinearLayout
-                android:id="@+id/chefRow"
-                style="@style/SampleEntryChoiceRow">
-
-                <TextView
-                    style="@style/SampleEntryChoiceLabel"
-                    android:text="@string/sample_entry_chef" />
-
-                <TextView
-                    android:id="@+id/chefValue"
-                    style="@style/SampleEntryChoiceValue"
-                    android:text="@string/sample_entry_unset" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/operatorRow"
-                style="@style/SampleEntryChoiceRow">
-
-                <TextView
-                    style="@style/SampleEntryChoiceLabel"
-                    android:text="@string/sample_entry_operator" />
-
-                <TextView
-                    android:id="@+id/operatorValue"
-                    style="@style/SampleEntryChoiceValue"
-                    android:text="@string/sample_entry_unset" />
+                    <TextView
+                        android:id="@+id/operatorValue"
+                        style="@style/SampleEntryChoiceValue"
+                        android:text="@string/sample_entry_unset" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
+    <!-- 底部操作栏：与左侧底栏统一 dp_32 高度，主次权重 3:7 突出“确认留样”主动作 -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/dp_8"
+        android:layout_marginTop="@dimen/dp_6"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
@@ -111,19 +176,22 @@
             android:id="@+id/reRecognize"
             style="@style/ReceiptAction.Secondary"
             android:layout_width="@dimen/dp_0"
-            android:layout_height="@dimen/dp_24"
+            android:layout_height="@dimen/dp_32"
             android:layout_marginBottom="@dimen/dp_0"
-            android:layout_weight="1"
+            android:layout_weight="3"
+            android:minHeight="@dimen/dp_32"
             android:text="@string/sample_entry_retry" />
 
         <TextView
             android:id="@+id/saveSample"
             style="@style/ReceiptAction.Primary"
             android:layout_width="@dimen/dp_0"
-            android:layout_height="@dimen/dp_24"
+            android:layout_height="@dimen/dp_32"
             android:layout_marginStart="@dimen/dp_6"
             android:layout_marginBottom="@dimen/dp_0"
-            android:layout_weight="1"
-            android:text="@string/sample_entry_confirm" />
+            android:layout_weight="7"
+            android:minHeight="@dimen/dp_32"
+            android:text="@string/sample_entry_confirm"
+            android:textSize="@dimen/sp_10" />
     </LinearLayout>
 </LinearLayout>

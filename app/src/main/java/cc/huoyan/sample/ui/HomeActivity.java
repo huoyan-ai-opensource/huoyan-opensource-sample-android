@@ -32,7 +32,7 @@ public final class HomeActivity extends ScreenActivity {
         bind(R.id.homeScale, () -> settings("scale"));
         bind(R.id.homeCamera, () -> settings("camera"));
         bind(R.id.homeSdk, () -> open(SdkActivity.class));
-        bind(R.id.aboutDevice, () -> settings("system"));
+        bind(R.id.aboutDevice, () -> startActivity(new Intent(this, MaintenanceActivity.class).putExtra("authorization", true)));
         bind(R.id.enterCheckout, () -> {
             HomeSampleState entry = HomeSampleState.from(status);
             if (entry == HomeSampleState.ACTIVATION_REQUIRED) activation.open();

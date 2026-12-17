@@ -19,6 +19,9 @@
     <string name="sample_dish_delete_title">Delete dish</string>
     <string name="sample_dish_delete_confirm">Delete “%1$s”? Past sample records will be kept.</string>
     <string name="sample_dish_deleted">Dish deleted</string>
+    <string name="sample_stall_delete_title">Delete station</string>
+    <string name="sample_stall_delete_confirm">Delete “%1$s”? Linked dishes will clear their station and past records will be kept.</string>
+    <string name="sample_stall_deleted">Station deleted</string>
     <string name="sample_dish_sample_count">Samples: %1$d</string>
     <string name="sample_dish_load_failed">Could not load the dish. Select it again.</string>
 </resources>

@@ -18,6 +18,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.fragment.app.DialogFragment;
@@ -45,8 +46,25 @@ import cc.huoyan.sample.data.SampleStore;
  */
 public final class SampleDishPickerDialog extends DialogFragment {
     public static final String RESULT = "pickDish", DISMISS = "pickDishDismiss";
+    private static long lastShownAt;
+
+    @Override
+    public void show(androidx.fragment.app.FragmentManager manager, String tag) {
+        if (manager == null || manager.isStateSaved()) return;
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - lastShownAt < 350L) return;
+        for (androidx.fragment.app.Fragment f : manager.getFragments()) {
+            if (f instanceof DialogFragment
+                    && !(f instanceof cc.huoyan.sample.common.ui.LoadingDialog)
+                    && f.isAdded() && !f.isRemoving()) return;
+        }
+        lastShownAt = now;
+        cc.huoyan.sample.common.ui.ToastEx.dismiss();
+        super.show(manager, tag);
+    }
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private final DishAvatarLoader dishAvatars = new DishAvatarLoader();
     private List<Dish> all = Collections.emptyList(), visible = Collections.emptyList();
     private List<Category> categories = Collections.emptyList();
     private String query = "", category, selectedName = "";
@@ -58,9 +76,17 @@ public final class SampleDishPickerDialog extends DialogFragment {
     private final ViewTreeObserver.OnGlobalLayoutListener windowLayout = this::fitWindow;
 
     public static SampleDishPickerDialog create(String selectedName) {
+        return create(selectedName, null);
+    }
+
+    /**
+     * 创建带自定义标题的菜品搜索选择弹窗，供登记页和学习页复用。
+     */
+    public static SampleDishPickerDialog create(String selectedName, String title) {
         SampleDishPickerDialog dialog = new SampleDishPickerDialog();
         Bundle args = new Bundle();
         args.putString("selectedName", selectedName == null ? "" : selectedName);
+        if (title != null && !title.trim().isEmpty()) args.putString("title", title.trim());
         dialog.setArguments(args);
         return dialog;
     }
@@ -74,6 +100,9 @@ public final class SampleDishPickerDialog extends DialogFragment {
         selectedName = saved.getString("selectedName", "");
         selectedId = saved.getLong("selectedId");
         root = inflater.inflate(R.layout.sample_dish_picker, parent, false);
+        String customTitle = requireArguments().getString("title");
+        if (customTitle != null && !customTitle.isEmpty())
+            ((TextView) root.findViewById(R.id.materialPickerTitle)).setText(customTitle);
         RecyclerView items = root.findViewById(R.id.materialPickerItems);
         items.setLayoutManager(new GridLayoutManager(requireContext(), getResources().getInteger(R.integer.receipt_material_columns)));
         itemAdapter = new ItemAdapter();
@@ -298,10 +327,9 @@ public final class SampleDishPickerDialog extends DialogFragment {
             topMargin(R.id.materialPickerSearchRow, keyboard ? R.dimen.dp_4 : R.dimen.dp_10);
             topMargin(R.id.materialPickerFooter, keyboard ? R.dimen.dp_4 : R.dimen.dp_10);
         }
-        int width = Math.min(getResources().getDimensionPixelSize(R.dimen.dp_520),
-                getResources().getDisplayMetrics().widthPixels - getResources().getDimensionPixelSize(R.dimen.dp_16));
-        int height = Math.min(getResources().getDimensionPixelSize(R.dimen.dp_300),
-                available - getResources().getDimensionPixelSize(R.dimen.dp_24));
+        int screenWidth = getResources().getDisplayMetrics().widthPixels;
+        int width = Math.max(1, (int) (screenWidth * 0.88f));
+        int height = Math.max(1, Math.min((int) (screenHeight * 0.86f), available - getResources().getDimensionPixelSize(R.dimen.dp_16)));
         if (height > 0 && (window.getAttributes().width != width || window.getAttributes().height != height))
             window.setLayout(width, height);
     }
@@ -340,6 +368,7 @@ public final class SampleDishPickerDialog extends DialogFragment {
 
     @Override
     public void onDestroyView() {
+        dishAvatars.clear();
         if (root != null) root.getViewTreeObserver().removeOnGlobalLayoutListener(windowLayout);
         if (activityDecor != null)
             activityDecor.getViewTreeObserver().removeOnGlobalLayoutListener(windowLayout);
@@ -352,6 +381,7 @@ public final class SampleDishPickerDialog extends DialogFragment {
 
     @Override
     public void onDestroy() {
+        dishAvatars.close();
         worker.shutdownNow();
         super.onDestroy();
     }
@@ -365,6 +395,8 @@ public final class SampleDishPickerDialog extends DialogFragment {
         @Override
         public void onBindViewHolder(Holder holder, int position) {
             Dish dish = visible.get(position);
+            ImageView avatar = holder.itemView.findViewById(R.id.materialPickerItemAvatar);
+            dishAvatars.bind(avatar, dish.entry.clazz);
             ((TextView) holder.itemView.findViewById(R.id.materialPickerItemName)).setText(dish.entry.name);
             ((TextView) holder.itemView.findViewById(R.id.materialPickerItemStall)).setText(getString(
                     R.string.sample_dish_picker_stall, dish.entry.stallName.isEmpty()
@@ -377,6 +409,11 @@ public final class SampleDishPickerDialog extends DialogFragment {
                 notifyDataSetChanged();
                 selection();
             });
+        }
+
+        @Override
+        public void onViewRecycled(Holder holder) {
+            dishAvatars.unbind(holder.itemView.findViewById(R.id.materialPickerItemAvatar));
         }
 
         @Override

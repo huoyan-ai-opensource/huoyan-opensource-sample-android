@@ -38,7 +38,7 @@ public final class MaintenanceActivity extends ScreenActivity {
     public static final String SDK_APK_URL = cc.huoyan.sdk.client.deployment.SdkShell.DEFAULT_APK_URL;
     public static final String CLIENT_APK_URL = "http://f.huoyan.cc/apk/sample_app_lastest.apk";
     private static final String SDK_PACKAGE = "cc.huoyan";
-    private boolean authorization, awaitingPermission;
+    private boolean authorization, startedInAuthorization, awaitingPermission;
     private ActivationController activation;
     private InstallTarget pendingApk;
 
@@ -84,7 +84,8 @@ public final class MaintenanceActivity extends ScreenActivity {
             LocalePreference.set(this, value);
             recreate();
         });
-        if (state == null) authorization = getIntent().getBooleanExtra("authorization", false);
+        startedInAuthorization = getIntent().getBooleanExtra("authorization", false);
+        if (state == null) authorization = startedInAuthorization;
         activation = new ActivationController(this, () -> {
             if (authorization) readAuthorization();
         });
@@ -435,7 +436,8 @@ public final class MaintenanceActivity extends ScreenActivity {
     @Override
     public void onBackPressed() {
         if (busy || activation.working()) return;
-        if (authorization) {
+        // 直接从首页等外部入口打开授权信息页时，点击返回应回到来源页；从系统设置切入时才返回系统设置。
+        if (authorization && !startedInAuthorization) {
             authorization = false;
             render();
         } else super.onBackPressed();

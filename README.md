@@ -60,6 +60,4 @@ GitHub `v2.0.1` 提供六项附件：签名 Release APK、客户端 ZIP、独立
 
 [架构](docs/architecture.md) · [版本兼容](docs/version-compatibility.md) · [通信 JAR](huoyanSampleClient/README.md) · [截图](docs/images/README.md) · [安全反馈](SECURITY.md)
 
-界面、相机和称重实现参考[火眼收菜开源 App](https://github.com/huoyan-ai-opensource/huoyan-opensource-receipt-android)；物料通信接口与部分硬件组件沿用火眼识物客户端。保留的 `receipt_*` 资源名用于统一控件规范，业务代码独立于收菜工程。
-
 激活、包名登记、私密问题请通过[火眼官网](https://www.huoyan.cc)联系。普通问题请提供 App / JAR / SDK 版本、设备和脱敏日志；不要公开激活码、人脸、留样照片、业务记录或正式签名。

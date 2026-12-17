@@ -24,7 +24,7 @@ final class PreviewSession {
 
     PreviewSession(AutoFitTextureView view) {
         this.view = view;
-        view.setFitInside(true);
+        view.setFillViewport(true);
     }
 
     void start() {
