@@ -1,6 +1,6 @@
 # 火眼留样客户端接入指南
 
-适用：客户端 JAR 2.0.2；配套完整 App 为火眼留样客户端v2.0.2（versionCode 3）。
+适用：客户端 JAR 2.0.2；配套完整 App 为火眼留样客户端v2.0.3（versionCode 4）。
 
 [English](INTEGRATION_GUIDE.en.md) · [可编译 Java 示例](samples/SampleClientExample.java)
 
