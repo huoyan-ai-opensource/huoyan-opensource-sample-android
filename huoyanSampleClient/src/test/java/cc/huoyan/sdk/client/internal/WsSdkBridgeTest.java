@@ -86,7 +86,7 @@ public class WsSdkBridgeTest {
 
     @Test
     public void 载体映射_bytes带几何_rgb直传() {
-        byte[] rgb = new byte[6];   // 1x1 像素 * 3 字节，双倍余量
+        byte[] rgb = new byte[3];   // 1x1 像素 * 3 字节紧凑 RGB888
         ImageRequestParcel image = new ImageRequestParcel(
                 null, rgb, rgb.length, 1, 1, ImageRequestParcel.FORMAT_RGB888);
 

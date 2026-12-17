@@ -44,7 +44,7 @@ public class AidlSdkBridgeTest {
      * 通道生命周期方法（bridge 自有，不属于 SDK 契约 18 业务方法）。
      */
     private static final Set<String> LOCAL_METHODS =
-            new HashSet<>(Arrays.asList("connect", "disconnect", "isConnected", "createImageRequest", "createJpegImageRequest", "createEncodedImageRequest", "createPhotoRequest"));
+            new HashSet<>(Arrays.asList("connect", "disconnect", "isConnected", "createImageRequest", "createJpegImageRequest", "createEncodedImageRequest", "createPhotoRequest", "reportClientAppInfo"));
 
     private final RecordingBindOps ops = new RecordingBindOps();
     private final CapturingScheduler scheduler = new CapturingScheduler();

@@ -25,7 +25,7 @@ public class SdkChannelBridgeTest {
      * 通道本地方法（生命周期、图像构造，不属于 SDK 契约业务方法）。
      */
     private static final Set<String> LOCAL_METHODS =
-            new HashSet<>(Arrays.asList("connect", "disconnect", "isConnected", "createImageRequest", "createJpegImageRequest", "createEncodedImageRequest", "createPhotoRequest"));
+            new HashSet<>(Arrays.asList("connect", "disconnect", "isConnected", "createImageRequest", "createJpegImageRequest", "createEncodedImageRequest", "createPhotoRequest", "reportClientAppInfo"));
 
     /**
      * 桥已暴露的业务方法数（初始化、识别、分页、备份及商品写入）。

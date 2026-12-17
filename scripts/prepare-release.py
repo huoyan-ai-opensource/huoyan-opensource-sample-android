@@ -290,14 +290,16 @@ def prepare(output, report, tag=None, require_clean=False, root=ROOT):
             shutil.copyfile(source, target)
     checksums = ''.join(f'{digest((output / source.name).read_bytes())}  {source.name}\n'
                         for source in sorted(assets, key=lambda source: source.name))
-    (output / 'SHA256SUMS').write_text(checksums, encoding='utf-8', newline='\n')
+    with (output / 'SHA256SUMS').open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(checksums)
     hashes = verify_asset_directory(output, versions)
     evidence = dict(schema=1, sourceCommit=commit, sourceDirty=bool(changes), sourceChanges=changes,
                     tag=tag, versions=versions, apk=apk_info, wordSources=provenance,
                     runtimeDependencies=dependencies['dependencies'], assetSha256=hashes,
                     checksumSha256=digest((output / 'SHA256SUMS').read_bytes()))
     report.parent.mkdir(parents=True, exist_ok=True)
-    report.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    with report.open('w', encoding='utf-8', newline='\n') as handle:
+        handle.write(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n')
     print(f"源码 {commit}；App {versions['appVersion']} / code {versions['versionCode']} / JAR {versions['clientVersion']}")
     print(f'已核对签名、真实 APK、JAR、双 Word、ZIP 运行库、文档及摘要；六项附件：{output}')
     for name in sorted(expected):

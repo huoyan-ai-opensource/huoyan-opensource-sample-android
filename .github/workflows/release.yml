@@ -1,10 +1,13 @@
-name: Android 实验版本发布
+name: Android 版本发布
 
 on:
+  push:
+    tags:
+      - 'v*.*.*'
   workflow_dispatch:
     inputs:
       tag:
-        description: '要发布的现有版本 tag，例如 v2.0.0'
+        description: '要发布的现有版本 tag，例如 v2.0.2'
         required: true
         type: string
 
@@ -12,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ inputs.tag }}
+  group: release-${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
   cancel-in-progress: false
 
 jobs:
@@ -21,22 +24,25 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 45
     outputs:
+      release_tag: ${{ steps.source.outputs.tag }}
       source_sha: ${{ steps.source.outputs.sha }}
       app_version: ${{ steps.version.outputs.app_version }}
       app_code: ${{ steps.version.outputs.app_code }}
       client_version: ${{ steps.version.outputs.client_version }}
     env:
       TZ: Asia/Shanghai
-      RELEASE_TAG: ${{ inputs.tag }}
+      RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
     steps:
       - name: 获取版本源码
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-          ref: refs/tags/${{ inputs.tag }}
+          ref: refs/tags/${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
       - name: 记录源码版本
         id: source
-        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: 核对 tag 与源码默认版本
         id: version
         run: |
@@ -113,7 +119,7 @@ jobs:
           retention-days: 14
 
   publish:
-    name: 创建 GitHub Release
+    name: 创建或更新 GitHub Release
     needs: build
     runs-on: ubuntu-22.04
     timeout-minutes: 10
@@ -122,13 +128,13 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RELEASE_TAG: ${{ inputs.tag }}
+      RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
       RELEASE_COMMIT: ${{ needs.build.outputs.source_sha }}
       APP_VERSION: ${{ needs.build.outputs.app_version }}
       APP_CODE: ${{ needs.build.outputs.app_code }}
       CLIENT_VERSION: ${{ needs.build.outputs.client_version }}
     steps:
-      - name: 获取同一版本的校验脚本
+      - name: 获取同一版本的校验脚本与变更记录
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -140,21 +146,48 @@ jobs:
           path: release
       - name: 再次核对六附件与摘要
         run: python3 -B scripts/prepare-release.py --tag "$RELEASE_TAG" --verify-assets-only --output release
-      - name: 发布实验版本
+      - name: 生成版本更新说明并发布 Release
         shell: bash
         run: |
-          printf '本版本由提交 `%s` 构建。\n\n' "$RELEASE_COMMIT" > release-notes.md
-          printf '留样 App %s（versionCode %s），客户端 JAR %s。\n\n' "$APP_VERSION" "$APP_CODE" "$CLIENT_VERSION" >> release-notes.md
-          cat >> release-notes.md <<'EOF'
-          - 菜品、档口和人员管理；菜品学习保留同帧检测框小图。
-          - 稳定称重后连续识别并冻结原图，用户确认后保存留样记录及图片。
-          - 可选人员人脸核验，保留本次确认完整帧；标签打印及历史补打。
-          - 中文 / English 界面和独立物料、人脸通信 JAR。
+          python3 -B - <<'PY'
+          import os
+          import pathlib
+          import re
 
-          APK 使用仓库公开的 Demo 签名，仅供非商业开源实验与测试。识别需另行安装并激活配套火眼 SDK；App 和客户端 JAR 不包含识别引擎或模型。生产集成须使用自己的私有签名。
+          app_version = os.environ['APP_VERSION']
+          app_code = os.environ['APP_CODE']
+          client_version = os.environ['CLIENT_VERSION']
+          commit = os.environ['RELEASE_COMMIT']
 
-          Assets 恰好包含签名 Release APK、客户端交付 ZIP、独立 JAR、中英文 Word 接入指南及 SHA256SUMS。Word 在源码、ZIP docs/ 和 Assets 同名同字节，Assets 不设置自定义展示名。SHA256SUMS 仅列五个实际附件。源码与校验报告可追溯到上方提交；升级和签名说明见 CHANGELOG.md、docs/version-compatibility.md、docs/releasing.md。
-          EOF
-          gh release create "$RELEASE_TAG" --repo "$GH_REPO" --verify-tag \
-            --title "火眼留样客户端 ${RELEASE_TAG}" \
-            --notes-file release-notes.md release/*
+          changelog = pathlib.Path('CHANGELOG.md').read_text(encoding='utf-8')
+          pattern = re.compile(rf'^##\s+{re.escape(app_version)}\b[^\n]*\n(.*?)(?=^##\s+|\Z)', re.M | re.S)
+          match = pattern.search(changelog)
+          section = match.group(1).strip() if match else ''
+
+          lines = [
+              f'本版本由提交 `{commit}` 构建。',
+              '',
+              f'留样 App `{app_version}`（`versionCode` {app_code}），配套客户端 JAR `{client_version}`。',
+              '',
+          ]
+          if section:
+              lines.extend(['### 更新内容', '', section, ''])
+          lines.extend([
+              '### 说明与附件',
+              '',
+              '- APK 使用仓库公开的 Demo 签名，仅供非商业开源实验与测试；生产集成须使用自有私有签名。',
+              '- 识别需另行安装并激活配套火眼 SDK；App 和客户端 JAR 不包含识别引擎或模型。',
+              '- Assets 包含签名 Release APK、客户端交付 ZIP、独立 JAR、中英文 Word 接入指南及 `SHA256SUMS`。完整说明见 `CHANGELOG.md`、`docs/version-compatibility.md`、`docs/releasing.md`。',
+          ])
+          pathlib.Path('release-notes.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+          PY
+          if gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --repo "$GH_REPO" \
+              --title "火眼留样客户端 ${RELEASE_TAG}" \
+              --notes-file release-notes.md
+            gh release upload "$RELEASE_TAG" --repo "$GH_REPO" --clobber release/*
+          else
+            gh release create "$RELEASE_TAG" --repo "$GH_REPO" --verify-tag \
+              --title "火眼留样客户端 ${RELEASE_TAG}" \
+              --notes-file release-notes.md release/*
+          fi

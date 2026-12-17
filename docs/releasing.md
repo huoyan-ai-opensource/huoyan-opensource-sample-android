@@ -45,7 +45,7 @@ python -B scripts/prepare-release.py --output build/distributions/release
 ## 手动 GitHub Actions
 
 - `build.yml`：仅 `workflow_dispatch`。从选择的分支提交执行单测、示例、App / 客户端 Lint、Debug / Release 打包和完整六附件校验，上传附件及独立报告，不创建 tag 或 Release。
-- `release.yml`：仅 `workflow_dispatch`，输入现有的 `vMAJOR.MINOR.PATCH` tag。检出该 tag，核对它与 App 默认版本，记录实际源码提交，再构建并验证。发布 job 重新检出同一提交，下载已核附件，再核六文件集合及 SHA256SUMS 后创建 Release。
+- `release.yml`：支持推送 `vMAJOR.MINOR.PATCH` tag 自动触发，也支持 `workflow_dispatch` 手动输入现有 tag 触发。检出该 tag，核对它与 App 默认版本，执行全量测试、打包与六项附件校验，自动从 `CHANGELOG.md` 提取当前版本更新内容并创建/更新 GitHub Release。
 
 所有外部 Actions 均固定到明确提交哈希。推送代码或 tag 都不会自动发布；发布权限只授予 `publish` job，检出不保留凭证。没有真实运行结果时，不把静态校验或本地结果写成 GitHub CI 已通过。
 
