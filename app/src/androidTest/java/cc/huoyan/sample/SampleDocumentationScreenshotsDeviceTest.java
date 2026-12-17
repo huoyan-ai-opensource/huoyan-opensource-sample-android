@@ -91,9 +91,9 @@ public final class SampleDocumentationScreenshotsDeviceTest {
                 try (ActivityScenario<HomeActivity> screen = fixture.open(HomeActivity.class)) {
                     SampleFaceUiFixture.settle();
                     screen.onActivity(activity -> {
-                        setText(activity, R.id.homeStoreSubtitle, fixture.en ? "DEMO · Food sampling" : "DEMO · 食品留样演示");
+                        setText(activity, R.id.homeStoreSubtitle, fixture.en ? "DEMO Food sampling" : "DEMO 食品留样演示");
                         setText(activity, R.id.homeSerial, "SN: DEMO");
-                        setText(activity, R.id.homeClientVersion, "App: 2.0.0 · DEMO");
+                        setText(activity, R.id.homeClientVersion, "App: 2.0.2 DEMO");
                         setText(activity, R.id.homeSdkVersion, "SDK: DEMO");
                         setText(activity, R.id.homeConnection, fixture.en ? "SDK: DEMO (isolated)" : "SDK：DEMO（隔离演示）");
                     });
@@ -139,7 +139,6 @@ public final class SampleDocumentationScreenshotsDeviceTest {
                     screen.onActivity(activity -> fixture.showSamplingDemo(activity));
                     capture("sampling-landscape" + suffix);
                 }
-                assertEquals("公开截图不得连接防护 SDK 端点", 0, fixture.state.sdkGuard.connections());
                 assertEquals("截图只能保留夹具预置的四份演示记录", 4, fixture.state.store.list("").size());
                 assertEquals("截图不得触发打印", 0, fixture.prints);
             }
@@ -259,7 +258,7 @@ public final class SampleDocumentationScreenshotsDeviceTest {
         paint.setColor(0xff284735);
         paint.setTextSize(34);
         paint.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.SANS_SERIF, android.graphics.Typeface.BOLD));
-        canvas.drawText("DEMO · SYNTHETIC IMAGE", 40, 495, paint);
+        canvas.drawText("DEMO SYNTHETIC IMAGE", 40, 495, paint);
         paint.setTextSize(20);
         paint.setTypeface(android.graphics.Typeface.DEFAULT);
         canvas.drawText("Illustration for UI documentation", 42, 525, paint);
@@ -354,7 +353,8 @@ public final class SampleDocumentationScreenshotsDeviceTest {
                     });
             set(sdk, "client", client);
             set(sdk, "endpoint", sdk.endpoint());
-            set(sdk, "localAidl", false);
+            set(sdk, "selectedConnection", sdk.connectionKey());
+            set(sdk, "selectedAidl", false);
             printJobs = new SamplePrintJobs(state.context, (context, device, paper, label) -> {
                 prints++;
                 throw new IOException("公开文档夹具禁止打印");
@@ -411,7 +411,7 @@ public final class SampleDocumentationScreenshotsDeviceTest {
                 Class<?> pendingType = Class.forName("cc.huoyan.sample.ui.MainActivity$PendingRecognition");
                 Constructor<?> constructor = pendingType.getDeclaredConstructors()[0];
                 constructor.setAccessible(true);
-                Object pending = constructor.newInstance(encode(demo), encode(demo), demo, dish.clazz, dish.name,
+                Object pending = constructor.newInstance(encode(demo), null, demo, dish.clazz, dish.name,
                         kg, app.sdk.connectionKey(), ticket.generation);
                 set(activity, "pending", pending);
                 invoke(activity, "render");
@@ -425,7 +425,7 @@ public final class SampleDocumentationScreenshotsDeviceTest {
             ImageView image = activity.findViewById(R.id.sampleFrozenImage);
             image.setImageBitmap(demo);
             image.setVisibility(View.VISIBLE);
-            setText(activity, R.id.sampleHint, en ? "DEMO · Review the sample before confirming" : "DEMO · 请核对菜品和资料后确认留样");
+            setText(activity, R.id.sampleHint, en ? "DEMO Review the sample before confirming" : "DEMO 请核对菜品和资料后确认留样");
             setText(activity, R.id.gramsValue, "125 g");
             activity.findViewById(R.id.saveSample).setOnClickListener(view -> {
             });

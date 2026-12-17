@@ -1,8 +1,8 @@
 # 界面截图 / Screenshots
 
-本目录保存火眼留样客户端v2.0.0 的公开展示截图。由 App 实际切换中文和英文后，在目标设备采集；示例资料和图像均为演示或合成内容，不使用设备真实人脸、留样记录或已有学习照片。
+本目录保存火眼留样客户端v2.0.2 的公开展示截图。由 App 实际切换中文和英文后，在目标设备采集；示例资料和图像均为演示或合成内容，不使用设备真实人脸、留样记录或已有学习照片。
 
-This directory contains public screenshots for HuoYan Food Sampling Client v2.0.0. The App runs in its actual Chinese and English language settings, with demonstration records and synthetic images. No private face photos, sample evidence or existing learning library is used.
+This directory contains public screenshots for FireEyes Food Sampling Client v2.0.2. The App runs in its actual Chinese and English language settings, with demonstration records and synthetic images. No private face photos, sample evidence or existing learning library is used.
 
 截图可由 `SampleDocumentationScreenshotsDeviceTest` 重现：该设备夹具使用独立数据库、进程内只读 SDK 替身、随机回环图片服务和虚拟相机。餐盘与蔬菜由 Canvas 绘制并标记 `DEMO · SYNTHETIC IMAGE`；留样候选由测试受控装载，按钮不执行业务写入。所示就绪状态、重量和候选仅用于展示界面，不是实际识别、电子秤或打印回执。
 
