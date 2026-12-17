@@ -40,7 +40,7 @@ App 只引用 `app/src/main/libs/huoyan-sample-client-2.0.2.jar`，不会在普�
 
 | 产物 | 路径 |
 | --- | --- |
-| Debug APK | `app/build/outputs/apk/debug/huoyan-sample-2.0.1-debug.apk` |
+| Debug APK | `app/build/outputs/apk/debug/huoyan-sample-2.0.2-debug.apk` |
 | Release APK | `app/build/outputs/apk/release/`，文件名以实际签名构建输出为准 |
 | 通信 JAR | `huoyanSampleClient/build/outputs/jar/huoyan-sample-client-2.0.2.jar` |
 | 客户端 ZIP | `huoyanSampleClient/build/distributions/huoyan-sample-client-2.0.2.zip` |
@@ -57,4 +57,4 @@ Debug 和默认 Release 使用本项目公开的 [Demo 签名](../signing/README
 
 升级已安装应用时，包名、签名及递增的 `versionCode` 必须兼容。无法覆盖安装时先检查这些值，不用卸载或清数据来掩盖问题。
 
-当前 2.0.1 的 versionCode 为 2；曾安装更高安装版本号的内部开发包时，不能直接覆盖降级，见[版本兼容](version-compatibility.md)。中文安装名为“火眼留样客户端v2.0.1”，英文为“FireEyes Food Sampling Client v2.0.1”，构建按 versionName 生成。
+当前 2.0.2 的 versionCode 为 3；曾安装更高安装版本号的内部开发包时，不能直接覆盖降级，见[版本兼容](version-compatibility.md)。中文安装名为“火眼留样客户端v2.0.2”，英文为“FireEyes Food Sampling Client v2.0.2”，构建按 versionName 生成。

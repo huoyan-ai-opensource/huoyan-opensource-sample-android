@@ -1,6 +1,6 @@
 # 火眼留样客户端接入指南
 
-适用：客户端 JAR 2.0.2；配套完整 App 为火眼留样客户端v2.0.1（versionCode 2）。
+适用：客户端 JAR 2.0.2；配套完整 App 为火眼留样客户端v2.0.2（versionCode 3）。
 
 [English](INTEGRATION_GUIDE.en.md) · [可编译 Java 示例](samples/SampleClientExample.java)
 
@@ -25,7 +25,7 @@ Word 由 `scripts/build-integration-guides.py` 从本指南及英文指南生成
 
 ## 2. 宿主配置
 
-将唯一客户端 JAR 放入 `app/libs/`，不要同时引入旧识物或收菜通信 JAR。普通 JAR 没有运行时依赖元数据；选用下列 Gradle 依赖，或完整采用发行 ZIP 的 `libs/`，不能重复引入两套。
+将唯一客户端 JAR 放入 `app/libs/`，不要同时引入旧版或重复通信 JAR。普通 JAR 没有运行时依赖元数据；选用下列 Gradle 依赖，或完整采用发行 ZIP 的 `libs/`，不能重复引入两套。
 
 ```groovy
 android {

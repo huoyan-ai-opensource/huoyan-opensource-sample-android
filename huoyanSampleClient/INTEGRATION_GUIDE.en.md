@@ -1,6 +1,6 @@
 # HuoYan Sample Client integration guide
 
-Applies to client JAR 2.0.2. The complete application is FireEyes Food Sampling Client v2.0.1, versionCode 2.
+Applies to client JAR 2.0.2. The complete application is FireEyes Food Sampling Client v2.0.2, versionCode 3.
 
 [简体中文](INTEGRATION_GUIDE.md) · [Compilable Java example](samples/SampleClientExample.java)
 
@@ -25,7 +25,7 @@ The standard release includes a signed APK, the client ZIP, the standalone JAR, 
 
 ## 2. Configure the host
 
-Place the single client JAR in `app/libs/`. Remove the old material and receiving communication JARs to avoid duplicate classes. Plain JARs carry no Gradle runtime dependency metadata. Use the dependencies below, or the complete `libs/` supplied in the distribution ZIP; do not include both copies.
+Place the single client JAR in `app/libs/`. Remove any legacy split communication JARs to avoid duplicate classes. Plain JARs carry no Gradle runtime dependency metadata. Use the dependencies below, or the complete `libs/` supplied in the distribution ZIP; do not include both copies.
 
 ```groovy
 android {
